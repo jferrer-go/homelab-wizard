@@ -273,6 +273,14 @@ The one backlog during the stop-the-line reliability reset (`CLAUDE.md`, `lanes.
 - **Tests:** `cmd/homelab/heal_test.go` (`TestRestartAppliesChangedSettings`); `app/preview/shoot.mjs`: the × test and the Apply test (new), two layout cases (new), and the checks that expected the removed words now say the new ones and that the old ones are gone.
 - **Next:** Part 3: the tunnel off, UPnP, the relay's future (`owner.md`, *Parked*).
 
+### The web page on a server that isn't in a home, `COMPANION_TAILNET_AWAY` (Javi Ferrer, Dec 1, blooch)
+
+- **Owner notice:** on a server in a datacenter, `COMPANION_TAILNET_AWAY=yes` makes the companion's web page open on a phone or computer on the tailnet, where every device got *this device is away from the home network*.
+- **Found:** `tailnet.AtHome` calls a device at home when Tailscale reaches it straight at a private address. A datacenter machine reaches every device over the internet or a relay, so none is ever at home and the web page answers nobody over the tailnet.
+- **Changed:** `cmd/homelab/serve_home.go` (`tailnetAway`, read from `.env` on each request, before Tailscale is asked), `cmd/homelab/serve.go` (`phoneConnects`), `.env.example`, `docs/Environment.md`, `services/system/Phone companion.md` (*Troubleshooting*), `CHANGELOG.md`, `.claude/prompts/{owner,reset-progress}.md`. Empty by default: no machine changes until someone sets it.
+- **Tests:** `cmd/homelab/tailnetaway_test.go` (new: the values taken; the companion as `homelab serve` builds it, empty, yes, no, without a restart; a public address still refused; a call still needs a pairing), `cmd/homelab/serve_test.go` (a phone's SaveSettings refuses it).
+- **Next:** a Settings label for the key (needs `web/dist` rebuilt).
+
 ## Open risks
 
 - **Two timing tests fail under `-race` in the agent's cloud container, on `main` too (Dec 1, PR 39):** `TestAChangeWaitsForAnotherProcesssTurn` (a preview within 5 s: 7.3 s) and `TestUpWaitsForTheDriveBeforeItsTurn` (up within 20 s of the drive: 21.5 s). Without `-race` both pass. Their limits are not loosened (rule 1). `cmd/homelab` under `-race` also takes over 30 minutes here as one run; it passed split by test name into parts of under 30 minutes each.
