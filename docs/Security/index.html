@@ -1,0 +1,3625 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Your household's photos, passwords, documents, money, music, and books, on a computer you own.">
+      
+      
+      
+        <link rel="canonical" href="https://snooper42.github.io/homelab-wizard/docs/Security/">
+      
+      
+        <link rel="prev" href="../Networking/">
+      
+      
+        <link rel="next" href="../Usability/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Security - Homelab Wizard</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#security" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Homelab Wizard" class="md-header__button md-logo" aria-label="Homelab Wizard" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Homelab Wizard
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Security
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="blue"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="blue"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Snooper42/homelab-wizard" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Snooper42/homelab-wizard
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Homelab Wizard" class="md-nav__button md-logo" aria-label="Homelab Wizard" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    Homelab Wizard
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Snooper42/homelab-wizard" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Snooper42/homelab-wizard
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Tour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A tour of the app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Getting%20Started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Everyday%20Tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everyday tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing a new build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Upgrading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run it
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Run it
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Runbooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runbooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Automation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Backups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Tidy%20Up/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tidy Up
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Private%20Finances/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Private Finances
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Disaster%20Recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Disaster Recovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Known%20Issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Known Issues
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How it works
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#posture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Posture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#public-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Public apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#crowdsec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CrowdSec
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accounts-and-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accounts and secrets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker-socket" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker socket
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-october-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review (October 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-apps-own-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The app's own code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threat-review-of-the-app-october-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threat review of the app (October 2026)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Threat review of the app (October 2026)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-was-looked-at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was looked at
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Findings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threat-review-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threat review (November 2026)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Threat review (November 2026)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#findings_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Findings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-the-phone-companion-through-the-tunnel-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review: the phone companion through the tunnel (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-the-record-of-what-was-done-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review: the record of what was done (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#independent-review-of-544-to-560-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Independent review of #544 to #560 (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-leaves-this-computer-and-on-whose-click-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What leaves this computer, and on whose click (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#finances-one-outside-source-card-prices-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Finances' one outside source: card prices (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sre-audit-data-loss-and-the-phones-powers-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SRE audit: data loss and the phone's powers (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#incident-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Incident response
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Usability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Redesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Redesign
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What each device can do
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../apple-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The iPhone and iPad app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The apps
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The apps
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Savings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Savings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Service%20Organization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Service Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Feature%20Roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What's new
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing (services)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Homelab%20Manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Homelab Manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Homelab%20Context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Homelab Context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Maintainer%20Guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintainer Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../To-do/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    To-do
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge base index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#posture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Posture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#public-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Public apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#crowdsec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CrowdSec
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accounts-and-secrets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accounts and secrets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker-socket" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker socket
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-october-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review (October 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-apps-own-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The app's own code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threat-review-of-the-app-october-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threat review of the app (October 2026)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Threat review of the app (October 2026)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-was-looked-at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was looked at
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Findings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threat-review-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Threat review (November 2026)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Threat review (November 2026)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#findings_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Findings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-the-phone-companion-through-the-tunnel-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review: the phone companion through the tunnel (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-the-record-of-what-was-done-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review: the record of what was done (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#independent-review-of-544-to-560-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Independent review of #544 to #560 (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-leaves-this-computer-and-on-whose-click-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What leaves this computer, and on whose click (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#finances-one-outside-source-card-prices-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Finances' one outside source: card prices (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sre-audit-data-loss-and-the-phones-powers-november-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SRE audit: data loss and the phone's powers (November 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#incident-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Incident response
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h1>
+<h2 id="posture">Posture<a class="headerlink" href="#posture" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inbound</td>
+<td>No router ports. Public apps go through the Cloudflare Tunnel, which only connects outward</td>
+</tr>
+<tr>
+<td>Edge</td>
+<td>Cloudflare proxy with the free managed ruleset, Full (strict) TLS</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>Every request, LAN or tunnel, passes Nginx Proxy Manager with the CrowdSec bouncer</td>
+</tr>
+<tr>
+<td>Detection</td>
+<td>CrowdSec reads the proxy's logs, bans attackers, pulls the community blocklist, and checks requests against virtual-patching rules (AppSec)</td>
+</tr>
+<tr>
+<td>App ports</td>
+<td>Bound to 127.0.0.1; only 53, 80, and 443 listen on the LAN</td>
+</tr>
+<tr>
+<td>Containers</td>
+<td><code>no-new-privileges</code>, no container that can change Docker, read-only mounts where possible</td>
+</tr>
+<tr>
+<td>Databases</td>
+<td>Only reachable from their own stack's private network</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td><code>.env</code> (0600, never committed) and Vaultwarden</td>
+</tr>
+<tr>
+<td>Backups</td>
+<td>Encrypted by Duplicati before they leave the Mac</td>
+</tr>
+<tr>
+<td>Alerts</td>
+<td>ntfy with deny-all access; only the alert topics are writable</td>
+</tr>
+<tr>
+<td>Tidy Up's lookups</td>
+<td>Only for music, and only what a lookup needs: LRCLIB (lrclib.net) gets a song's title, artist, album and length, for songs without time-synced lyrics, from <strong>Add lyrics</strong> or new music (<code>TIDY_LYRICS_NEW_MUSIC=off</code> stops the second); MusicBrainz gets an album's tags (beets' matching) or the release picked; AcoustID gets a song's sound fingerprint and length, only when <code>fpcalc</code> is installed; a music cleanup also asks Cover Art Archive, iTunes, Amazon and AlbumArt.org for an album's cover (beets' <code>fetchart</code>) and Last.fm for its genre (<code>lastgenre</code>), by artist and album; the books review asks the metadata sources enabled in Calibre's own preferences (<code>fetch-ebook-metadata</code>) by a book's title and first author, and its ISBN for a cover. No file, path, account or key of the household's goes with them</td>
+</tr>
+</tbody>
+</table>
+<h2 id="public-apps">Public apps<a class="headerlink" href="#public-apps" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>Hostname</th>
+<th>Authentication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vaultwarden</td>
+<td>passwords</td>
+<td>Master password, 2FA required for every account</td>
+</tr>
+<tr>
+<td>Immich</td>
+<td>photos</td>
+<td>Immich accounts</td>
+</tr>
+<tr>
+<td>Paperless-ngx</td>
+<td>docs</td>
+<td>Paperless accounts, 2FA available</td>
+</tr>
+<tr>
+<td>Navidrome</td>
+<td>navidrome</td>
+<td>Navidrome accounts</td>
+</tr>
+<tr>
+<td>Feishin</td>
+<td>music</td>
+<td>Signs in to Navidrome</td>
+</tr>
+<tr>
+<td>Audiobookshelf</td>
+<td>audiobooks</td>
+<td>Audiobookshelf accounts</td>
+</tr>
+<tr>
+<td>Calibre-Web</td>
+<td>books</td>
+<td>Calibre-Web accounts (change the default admin first)</td>
+</tr>
+<tr>
+<td>Komga</td>
+<td>comics</td>
+<td>Komga accounts</td>
+</tr>
+<tr>
+<td>ntfy</td>
+<td>ntfy</td>
+<td>Deny-all; only the alert tokens and the phone's login (published once <code>notify setup</code> has made the token)</td>
+</tr>
+<tr>
+<td>Nextcloud (optional)</td>
+<td>cloud</td>
+<td>Nextcloud accounts, 2FA available</td>
+</tr>
+</tbody>
+</table>
+<p>Any of these can be kept <strong>home only</strong> (<code>data/home-only.json</code>): an app's page › <strong>Reach it away from home</strong> off, or <code>homelab away off &lt;app&gt;</code>, takes it off the internet, removing only what the homelab put there (its tunnel rule, its service in the proxy, and the CNAME when it points at this tunnel; the household's own rules and records are left and named). A public app installed new starts home only until the switch is turned on; apps installed before stay as they were. The switch shows once the domain has the Cloudflare tunnel. The generated list of public hostnames is in <a href="../Inventory/">Inventory</a>. Everything else is LAN-only: its hostname is not in public DNS and not in the tunnel. Making an app public is one line (<code>public: true</code>) and must meet the <a href="../Contributing/">Contributing</a> checklist first. Admin apps are never public: <code>homelab validate</code> (and CI) refuses <code>public: true</code> on an infrastructure app (the proxy, AdGuard, Duplicati, Dozzle, and the like) or one marked <code>admin: true</code> (Uptime Kuma). Publishing one would first need Cloudflare Access in front of it, signing in at Cloudflare before the page loads.</p>
+<h2 id="crowdsec">CrowdSec<a class="headerlink" href="#crowdsec" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engine</td>
+<td><code>crowdsec</code> container, collections <code>crowdsecurity/nginx-proxy-manager</code> and <code>crowdsecurity/appsec-virtual-patching</code></td>
+</tr>
+<tr>
+<td>Log source</td>
+<td><code>npm-logs</code> volume, read-only, via <code>config/crowdsec/acquis.yaml</code></td>
+</tr>
+<tr>
+<td>Bouncer</td>
+<td>Lua bouncer inside the proxy image, stream mode, refreshed every 10 seconds</td>
+</tr>
+<tr>
+<td>Bouncer key</td>
+<td><code>CROWDSEC_BOUNCER_KEY</code>, registered by the engine at start</td>
+</tr>
+<tr>
+<td>Whitelist</td>
+<td>Private addresses are never banned (CrowdSec's default)</td>
+</tr>
+<tr>
+<td>AppSec</td>
+<td>The bouncer sends each request to CrowdSec's AppSec listener (<code>crowdsec:7422</code>, <code>config/crowdsec/appsec.yaml</code>) and blocks those matching a virtual-patching rule: exploits of known vulnerabilities in common apps. Generic rules are not loaded, to keep normal traffic untouched</td>
+</tr>
+<tr>
+<td>Failure mode</td>
+<td>If CrowdSec is down, the proxy keeps serving from its last list, and requests skip AppSec (fails open)</td>
+</tr>
+</tbody>
+</table>
+<p>Test it with the ban runbook in <a href="../Runbooks/">Runbooks</a>.</p>
+<p>Bans only hold while the proxy's bouncer pulls them, so <code>./homelab doctor</code> says when it last did, and the watchdog alerts when it stops (missing, revoked, or no pull for 5 minutes). The app's Status screen shows <strong>Protection</strong>: bans enforced or not, and what CrowdSec caught this week.</p>
+<h2 id="accounts-and-secrets">Accounts and secrets<a class="headerlink" href="#accounts-and-secrets" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every password is 40 random characters, generated by Vaultwarden, unique per app.</li>
+<li>Turn on 2FA wherever an app offers it (Vaultwarden, Paperless, the personal Nginx Proxy Manager admin). Setup's <strong>Two-step sign-in</strong> step walks through Vaultwarden and the proxy.</li>
+<li>The Proxy Manager automation account (<code>NPM_API_EMAIL</code>) cannot use 2FA because the CLI signs in with it. Keep a separate personal admin with 2FA.</li>
+<li>Close Vaultwarden sign-ups (<code>VAULTWARDEN_SIGNUPS_ALLOWED=false</code>) once accounts exist.</li>
+<li>Secrets never go into git, notes, chats, command arguments, or logs. The CLI reads them from <code>.env</code> and sends them only to the service they belong to.</li>
+<li>Keep an offline copy of the Vaultwarden master password and <code>DUPLICATI_SECRETS_PASSPHRASE</code> (the Homelab Secrets job's passphrase, from <code>.env</code>). Without them, nothing can be restored.</li>
+</ul>
+<h2 id="docker-socket">Docker socket<a class="headerlink" href="#docker-socket" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Consumer</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Homarr, Dozzle (optional)</td>
+<td><code>docker-socket-proxy</code>, read-only: container list, logs, and engine info</td>
+</tr>
+<tr>
+<td>Beszel agent (optional)</td>
+<td>The socket mounted read-only: it runs on the host's network, where it cannot reach the socket proxy by name. A read-only mount does not limit what Docker's API allows, so treat it like the raw socket; pinned (<code>BESZEL_AGENT_VERSION</code>) and updated by hand, as the socket proxy is (N18)</td>
+</tr>
+<tr>
+<td>Everything else</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<h2 id="updates">Updates<a class="headerlink" href="#updates" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The background agent updates the apps nightly, outside any container, copying each first; the proxy, databases, MoneyMatter, <code>docker-socket-proxy</code>, and the Beszel agent (both hold Docker's socket) are updated by hand.</li>
+<li><code>./homelab update nginx-proxy-manager</code> rebuilds the proxy on the newest <code>NPM_VERSION</code> you set.</li>
+<li>macOS and OrbStack: install updates by hand, then log in straight away.</li>
+</ul>
+<h2 id="review-october-2026">Review (October 2026)<a class="headerlink" href="#review-october-2026" title="Permanent link">&para;</a></h2>
+<p>Everything reachable from outside this machine, what guards it, and what is left. Reviewed against the code, not only the docs; re-run it before each release.</p>
+<table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Who can reach it</th>
+<th>Controls</th>
+<th>What is left</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public apps through the Cloudflare Tunnel</td>
+<td>Anyone on the internet</td>
+<td>Outbound-only tunnel; Cloudflare's managed rules; the proxy with CrowdSec bans and AppSec virtual patching; each app's own sign-in (2FA on Vaultwarden); <code>validate</code> refuses <code>public: true</code> on admin apps; new public installs start home only, and <code>homelab away off</code> (an app's <strong>Reach it away from home</strong>) takes one off the tunnel and DNS</td>
+<td>A flaw in a public app before its patch: nightly updates and virtual patching narrow the window, they do not close it. Away from home, a public app's pages pass Cloudflare decrypted. Keep the public list short: turn off what isn't needed away</td>
+</tr>
+<tr>
+<td>ntfy (public, for phone alerts)</td>
+<td>Anyone on the internet</td>
+<td>Deny-all by default; publishing and reading need tokens (<code>NTFY_PUBLISH_TOKEN</code>, <code>NTFY_READ_TOKEN</code>, the phone's login); only published once the token exists</td>
+<td>A leaked phone login reads the alerts (which name apps, never secrets): rotate it with <code>homelab notify setup</code></td>
+</tr>
+<tr>
+<td>The proxy and DNS on the LAN (80, 443, 53)</td>
+<td>Every device on the home network</td>
+<td>TLS with the wildcard certificate; app ports bound to <code>127.0.0.1</code> (<code>BIND_IP</code>); the same per-app sign-in</td>
+<td>CrowdSec never bans private addresses, so a compromised device at home is not stopped by it; admin apps (the proxy, AdGuard, Duplicati) are reachable from the LAN behind their own passwords</td>
+</tr>
+<tr>
+<td>Home mode: Tailscale Serve</td>
+<td>Devices signed in to your tailnet</td>
+<td>Tailnet only: Funnel is never turned on, so nothing is on the internet; WireGuard end to end</td>
+<td>Every device in the tailnet reaches every app, admin apps included. Share the tailnet only with the household, set <code>TAILNET_ADMIN_APPS=false</code> to keep the admin apps on this machine only, or limit the <code>homelab</code> machine with Tailscale's access controls</td>
+</tr>
+<tr>
+<td>Phone companion (<code>homelab serve</code>, 8099)</td>
+<td>Home network and tailnet; through the tunnel, the iPhone app looking only (ADR-0023)</td>
+<td>Refuses public addresses; through Cloudflare (<code>Cf-Ray</code>/<code>Cf-Connecting-Ip</code>) only <code>/api/tunnel</code>, and only with Access's signed pass for the household's service token (RS256 against the team's keys, audience, issuer, <code>common_name</code>, expiry), sealed end to end with the key the phone agreed when it paired at home (X25519, AES-256-GCM, 2 minutes' skew, each message once), carrying its device token, for a method that only looks (no change, Settings, stream, pairing, or page); 10 wrong attempts lock an address or a phone out for 10 minutes; without Access set up, nothing through Cloudflare; one-time pairing codes (8 characters, 10 minutes, 10 wrong codes lock pairing for 10 minutes); device tokens stored as SHA-256 hashes and compared in constant time; read-only unless allowed, and allowed only to a phone paired over an encrypted link (M5); Finances (the household's money) only to a phone picked for them, only over an encrypted connection, never to a kiosk screen, and changed only by one picked for <strong>Changes Finances</strong>; Settings (<code>.env</code>) only over an encrypted connection and never to a kiosk screen, a secret only as set or not, and only everyday ones changed by a phone allowed changes: secrets and the settings a phone connects through (the companion, its bind addresses, the domain and proxy key, the proxy's ports, AdGuard's DNS address, Tailscale) are changed on the computer only; strict CSP and no framing</td>
+<td>Anyone on the home Wi-Fi can try to pair, at the rate limit; a phone that is lost needs <strong>Remove</strong> in Settings › Phones (or <strong>No Finances</strong> at least)</td>
+</tr>
+<tr>
+<td>The desktop app</td>
+<td>This machine only</td>
+<td>Opens no port; secrets are copied to the clipboard (cleared after 90 seconds) and never sent to the page; Finances (<code>data/finance.json</code>), the household, and the paired phones are written 0600 and go off-site only inside the encrypted Secrets job</td>
+<td>Anything running as you on this Mac can read <code>.env</code> and Finances, as with any local secret store</td>
+</tr>
+<tr>
+<td>Self-update (the latest build or a <code>v*</code> release)</td>
+<td>Whoever controls the GitHub repository</td>
+<td>HTTPS from GitHub; the download is checked against GitHub's SHA-256 of it before it is opened; the old app is kept until the new one is in place; on Windows an administrator's approval is asked only when the app is in Program Files; build provenance attestations for tagged releases</td>
+<td>Builds are unsigned until the Apple Developer ID is in place, so a compromised repository or GitHub account could ship a bad build. Signing and notarisation (1.0) close this; until then, keep 2FA on the GitHub account</td>
+</tr>
+<tr>
+<td>Release workflow</td>
+<td>Pushes to <code>main</code> and tags</td>
+<td><code>contents: read</code> by default; write only in the nightly and release jobs; no secrets in pull-request runs</td>
+<td>The nightly job replaces the <code>nightly</code> release on every app change to <code>main</code>: review what merges</td>
+</tr>
+<tr>
+<td>Diagnostics reports</td>
+<td>Whoever you send one to</td>
+<td>Passwords, tokens, emails, your account name, and the home folder are redacted (<code>homelab report</code>)</td>
+<td>Read it before sending; app logs can still name hosts and IPs</td>
+</tr>
+</tbody>
+</table>
+<p>Findings that changed code in this review: none needed. Follow-ups: signed builds (1.0), and a second person's review of this table before 1.0.</p>
+<h2 id="the-apps-own-code">The app's own code<a class="headerlink" href="#the-apps-own-code" title="Permanent link">&para;</a></h2>
+<p>The review above covers what can be reached from outside. This part covers the homelab's own code: the <code>homelab</code> CLI, the desktop app, and the frontend. <code>make security</code> runs three scanners, and CI runs it on every pull request (the <em>security</em> job):</p>
+<table>
+<thead>
+<tr>
+<th>Scanner</th>
+<th>What it looks for</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://go.dev/doc/security/vuln/">govulncheck</a></td>
+<td>Known vulnerabilities in the Go standard library and the Go packages the code uses, counted only when the code can reach the flawed function</td>
+<td>The CLI for macOS, Linux, and Windows; the app for Linux and Windows (its Mac build needs a Mac to compile, so its Mac-only Wails code is not scanned)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/securego/gosec">gosec</a></td>
+<td>Risky patterns in the Go code: weak randomness, unsafe conversions, hard-coded secrets, unbounded decompression</td>
+<td>Both Go modules</td>
+</tr>
+<tr>
+<td><code>npm audit</code></td>
+<td>Known vulnerabilities in the frontend's packages</td>
+<td>Fails on any advisory in what is bundled into the app (Preact), and on high or critical ones in the build tools (esbuild, TypeScript)</td>
+</tr>
+</tbody>
+</table>
+<p>The builds use a current Go (<code>toolchain</code> in <code>go.mod</code> and <code>app/go.mod</code>), so fixes to Go itself reach the app. Until October 2026 the release builds were made with Go 1.25.0, which no longer gets security fixes.</p>
+<p><strong>gosec rules left out</strong>, because the homelab does these on purpose, as the person running it, with paths and commands it builds itself:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What it flags</th>
+<th>Why it is left out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G204, G702</td>
+<td>Running a program named by a variable</td>
+<td>Running Docker, Compose, and the system's own tools is the homelab's job. Arguments go as a list. The few places that build a shell or PowerShell script from values are checked one by one in the <a href="#threat-review-of-the-app-october-2026">threat review</a></td>
+</tr>
+<tr>
+<td>G304, G703</td>
+<td>Opening a file whose path is a variable</td>
+<td>The paths are inside the homelab folder or the user's own settings. Unpacking an archive made elsewhere (a move file, a kit) is checked in the <a href="#threat-review-of-the-app-october-2026">threat review</a></td>
+</tr>
+<tr>
+<td>G301, G302, G306</td>
+<td>Folders and files readable by other users (0755, 0644)</td>
+<td>Logs, schedules, and generated pages are meant to be readable; <code>.env</code>, backups, and anything holding a secret are written 0600</td>
+</tr>
+<tr>
+<td>G104</td>
+<td>An error not checked</td>
+<td>Low severity; the unchecked ones are best-effort clean-up (removing a temporary file, closing a window)</td>
+</tr>
+</tbody>
+</table>
+<p>The 14 other places gosec flagged were checked and marked in the code with <code>#nosec</code> and the reason (a percentage that cannot overflow, the names of settings mistaken for passwords, random numbers that only pick which backed-up files to test).</p>
+<p><strong>When the security job turns red</strong> without a change of yours, a new advisory was published. govulncheck names the package and the fixed version: update it (<code>go get &lt;package&gt;@&lt;version&gt;</code>, then <code>go mod tidy</code>; for Go itself, the <code>toolchain</code> line), or for npm, <code>npm update &lt;package&gt;</code>. If no fix exists yet, write it up in <a href="../Known%20Issues/">Known Issues</a> with why it does or does not reach the homelab.</p>
+<h2 id="threat-review-of-the-app-october-2026">Threat review of the app (October 2026)<a class="headerlink" href="#threat-review-of-the-app-october-2026" title="Permanent link">&para;</a></h2>
+<p>Every way into the homelab's own code: what can reach it, what guards it, and what was found. Read against the code in October 2026 (0.6.0); the <a href="#review-october-2026">review above</a> covers the apps and the network around them. Each finding is fixed in its own pull request, highest risk first, and ticked here when merged.</p>
+<p><strong>Result: no high findings.</strong> Six medium, five low, and the rest fine as they are.</p>
+<h3 id="what-was-looked-at">What was looked at<a class="headerlink" href="#what-was-looked-at" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Way in</th>
+<th>Who can reach it</th>
+<th>What guards it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phone companion (<code>homelab serve</code>, port 8099)</td>
+<td>Anything on the same network as the computer (home Wi-Fi, or a café's), and the tailnet</td>
+<td>Private addresses only, nothing through Cloudflare; one-time 8-character codes, 10 wrong codes lock pairing for 10 minutes; device tokens stored hashed, compared in constant time; a fixed list of methods, read-only unless allowed, and allowed only to a phone paired over an encrypted link (M5); Finances only to a phone picked for them and only over an encrypted connection, never to a kiosk screen; Settings only over an encrypted connection, never to a kiosk screen, secrets never sent, and a phone changes only everyday settings (never a secret, nor what it connects through); strict CSP, no framing; tokens are sent as a header, never a cookie, so another website cannot act for a phone</td>
+</tr>
+<tr>
+<td>Kiosk mode (<code>&amp;kiosk</code> on the pairing link)</td>
+<td>Anyone standing at the TV or wall screen</td>
+<td>A screen paired in kiosk mode is read-only on the computer's side (M4), so showing the buttons again changes nothing</td>
+</tr>
+<tr>
+<td>The engine's local socket</td>
+<td>Programs running as you on this computer</td>
+<td>Owner-only folder and socket; read-only (<code>/v1/status</code>, <code>/v1/status/last</code>, <code>/v1/events</code>, <code>/v1/cards</code>)</td>
+</tr>
+<tr>
+<td>The desktop app's page</td>
+<td>Only the app's own frontend, bundled into the app</td>
+<td>Opens no port; outside text (release notes, logs, the model's answer) is shown as text, never as HTML; the only raw HTML is the app's own icons</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td>Whatever can use Docker's socket</td>
+<td>No container can change Docker (Watchtower, which could, is gone); the optional Beszel agent reads the socket mounted read-only; Homarr and Dozzle go through <code>docker-socket-proxy</code>, which allows no changes. On a Mac, Docker (OrbStack or Docker Desktop) can open the files in your home folder, so control of Docker is control of your files</td>
+</tr>
+<tr>
+<td>Update downloads</td>
+<td>Whoever controls the GitHub repository or its release workflow</td>
+<td>HTTPS; the download checked against GitHub's SHA-256; opt-in install on quit. Unsigned until the Developer ID (1.0)</td>
+</tr>
+<tr>
+<td>GitHub release notes</td>
+<td>Each app's GitHub project, which writes its own notes</td>
+<td>Shown as plain text; size-capped; cached 6 hours</td>
+</tr>
+<tr>
+<td>Explain this (Ollama)</td>
+<td>The model on this machine</td>
+<td>Passwords and tokens taken out of the log first; the answer is shown as advice, nothing it says is run</td>
+</tr>
+<tr>
+<td>Input from the page and the phone</td>
+<td>The app's page; paired phones</td>
+<td><code>.env</code> values with line breaks are refused; app names are checked against the catalog before any command; phone actions are a fixed list</td>
+</tr>
+</tbody>
+</table>
+<h3 id="findings">Findings<a class="headerlink" href="#findings" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Risk</th>
+<th>Finding</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>Medium</td>
+<td><strong>The release workflow uses actions by movable tags</strong>, one of them third-party (<code>softprops/action-gh-release</code>) with write access to releases. A hijacked action could swap the builds that every copy's <strong>Update</strong> installs, and the checksum the app checks would come from the same release</td>
+<td><strong>Fixed:</strong> every action is pinned to a commit, and Dependabot proposes updates once a month; <code>TestWorkflowActionsArePinned</code> (November 2026) fails on any step that is not</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Medium</td>
+<td><strong>Unpacking a move file follows links</strong>: a crafted move file can put a link to a folder outside the homelab, then write through it (into <code>~/Library/LaunchAgents</code>, say, which runs at login). Needs you to move in a file someone else made</td>
+<td><strong>Fixed:</strong> unpacked through <code>os.Root</code>, which cannot leave the folder, with a test of such a file</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>Medium</td>
+<td><strong>Any paired device reads raw app logs</strong>, a read-only phone or a kiosk TV included, and logs can hold passwords and tokens</td>
+<td><strong>Fixed:</strong> a log sent to a phone has <code>.env</code>'s secrets and anything shaped like a password or token taken out, as in a diagnostics report</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>Medium</td>
+<td><strong>Kiosk mode is only a look</strong>: a TV paired with <em>Can make changes</em> keeps that power, and <code>#kiosk=off</code> brings the buttons back</td>
+<td><strong>Fixed:</strong> a screen paired in kiosk mode is made read-only on the computer, whatever its code allowed</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>Medium</td>
+<td><strong>The phone companion uses plain HTTP on the home network</strong>: the pairing code and the device's token cross the Wi-Fi unencrypted, so someone on the same Wi-Fi who knows its password could copy a token. The tailnet link is encrypted (WireGuard)</td>
+<td><strong>Fixed:</strong> a phone paired over plain HTTP from the home network may only look, for good; changes need an encrypted link (Tailscale, the domain's https, or this computer), and a change sent over plain HTTP is refused</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>Medium</td>
+<td><strong>The two containers that control Docker update themselves</strong> from <code>:latest</code> every night (Watchtower, <code>docker-socket-proxy</code>). Whoever controls those images controls the computer</td>
+<td><strong>Fixed:</strong> both pinned and updated by hand after reading their notes, like the proxy and the databases; since then Watchtower is gone, and <code>docker-socket-proxy</code> stays pinned (<code>SOCKET_PROXY_VERSION</code>)</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>Low</td>
+<td><code>docker-socket-proxy</code> lets dashboards read each container's details, its settings from <code>.env</code> included, and Dozzle (optional) has no sign-in on the home network and tailnet</td>
+<td><strong>Fixed:</strong> Dozzle is kept to this computer: no tailnet or domain address (<code>local: true</code>), and <code>domain setup</code> removes the <code>logs.</code> proxy host an earlier setup made. The socket proxy itself has no published port; only the homelab's own containers reach it</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Low</td>
+<td><code>HOMELAB_DOMAIN</code> reaches an administrator prompt unchecked: an elevated PowerShell script on Windows, a file path under <code>/etc/resolver</code> on the Mac. Only someone who can already edit <code>.env</code> could abuse it</td>
+<td><strong>Fixed:</strong> the domain and the address are checked before any prompt, and anything else is refused</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Low</td>
+<td>The app's <strong>Open</strong> opens any address its page asks for, not only web links. Needs another bug in the page first</td>
+<td><strong>Fixed:</strong> only <code>http</code>, <code>https</code>, and <code>mailto</code> addresses are opened</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Low</td>
+<td>An update without GitHub's checksum is installed unchecked (GitHub now gives one for every release file)</td>
+<td><strong>Fixed:</strong> a download without GitHub's checksum is refused</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>Low</td>
+<td>On Linux, the Ollama note says to listen on <code>0.0.0.0</code>, which opens Ollama (no password) to the home network</td>
+<td><strong>Fixed</strong> with Docker Engine: Ollama listens on Docker's own address (<code>docker0</code>, <code>172.17.0.1</code>), which the containers reach and the home network does not, and the homelab's Explain, doctor, and Setup find it there. On SteamOS, Docker run as you reaches the computer only through its home-network address, so Ollama stays open to the home network there, as its note says</td>
+</tr>
+</tbody>
+</table>
+<p>Fine as they are: the engine's socket (yours only, read-only); another website pointing its name at this computer (DNS rebinding: without a code or a token it gets only the page); guessing a pairing code (31⁸ codes, 10 tries per 10 minutes, and only while one is waiting); the companion answering on a café's Wi-Fi (the page and pairing only); Explain with <code>OLLAMA_HOST</code> set to another computer (refused unless <code>HOMELAB_OLLAMA_ELSEWHERE=yes</code> allows it, SRE audit M5; the log then leaves this one, with secrets taken out); the menu bar item's lock port (another program could keep it from starting, nothing more).</p>
+<h2 id="threat-review-november-2026">Threat review (November 2026)<a class="headerlink" href="#threat-review-november-2026" title="Permanent link">&para;</a></h2>
+<p>What was added since the <a href="#threat-review-of-the-app-october-2026">0.6.0 review</a>, read against the code by the security audit loop (<code>.claude/prompts/audit-loop.md</code>), one way in per round. Each finding is fixed in its own commit, with a test that fails without the fix, and ticked here when merged.</p>
+<h3 id="findings_1">Findings<a class="headerlink" href="#findings_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Risk</th>
+<th>Finding</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>Low</td>
+<td><strong>The phone companion trusts <code>X-Forwarded-Proto: https</code> from anyone</strong> when it decides whether a request was encrypted. Checked against the M5 attacker (someone on the home Wi-Fi who copied a token): a phone paired over plain HTTP is made look-only and without Finances when it pairs (<code>MarkUnencrypted</code>), and <code>SetCanChange</code> and <code>SetFinances</code> refuse it later, so a copied token with a forged header gets nothing it did not have. A phone paired over an encrypted link keeps its token per address, so that token never crosses plain HTTP. The per-request check is a second layer, not the guard</td>
+<td><strong>Fine as it is, now tested:</strong> <code>TestAForgedHTTPSHeaderGivesACopiedTokenNothingMore</code>, which fails if pairing stops marking such a phone (checked by removing that step)</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>Low</td>
+<td><strong>Two generated secrets were not taken out of reports and phones' logs</strong>: <code>HOMEBOX_API_KEY_PEPPER</code> and <code>GHOSTFOLIO_ACCESS_TOKEN_SALT</code> are secret by their placeholder in <code>.env.example</code>, not by their name, and the redaction behind a diagnostics report and a log sent to a phone (M3) went by the name alone; their values are plain text that no token pattern catches. It needs an app's log or the report to print one</td>
+<td><strong>Fixed:</strong> what is secret is read as Settings reads it, by the name or by <code>.env.example</code> (<code>settings.SecretKeys</code>); <code>TestEverySecretIsRedacted</code> puts a value in every secret <code>.env.example</code> names and fails if any is left in a report or a phone's log (it named both before the fix)</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>Low</td>
+<td><strong>The Windows update unpacks as an administrator from a file in your account's folder.</strong> Between the checksum check and the approval prompt, a program already running as you could swap the zip, and it would be unpacked into Program Files with the administrator's approval. The script itself is fixed text with the paths as parameters, and the one command built from text (the elevated unpack) quotes both paths (<code>'</code> doubled) and is passed encoded</td>
+<td><strong>Fine as it is:</strong> it needs a program already running as you, which can already do anything you can; Windows does not hold its approval prompt to be a security boundary. Signed builds (1.0) let the app check the file again as the administrator</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>Low</td>
+<td><strong>Set up the domain could move the household's own <code>*</code> record to this machine.</strong> The home record (0.16.6) took over any <code>*.domain</code> A record at a private address, though the homelab never wrote one without its comment before: one a household made by hand for another machine (a NAS) was pointed here, and the watchdog would keep it here</td>
+<td><strong>Fixed:</strong> a record without the homelab's comment becomes the homelab's only when it already points at this machine; any other is left as it is and Set up the domain says so (<code>TestHomeRecord</code>, which moved a NAS's record before)</td>
+</tr>
+<tr>
+<td>N6</td>
+<td>Low</td>
+<td><strong>Explain took out only what looks like a token</strong> before sending an app's log to the model, not the secrets in <code>.env</code> themselves; with <code>OLLAMA_HOST</code> on another computer, a secret an app printed plainly (a generated pepper looks like nothing) would leave this one, though the review above said secrets are taken out</td>
+<td><strong>Fixed:</strong> the log loses every secret value in <code>.env</code> first (<code>settings.Hide</code>, <code>settings.SecretValues</code>, which reports and phones' logs now share), then anything shaped like a token; <code>TestExplainSendsNoSecret</code> failed before (a password in the log reached the model's text)</td>
+</tr>
+<tr>
+<td>N7</td>
+<td>—</td>
+<td><strong>What a pull request from a fork can do in the workflows</strong>: CI and Nightly run on <code>pull_request</code> (never <code>pull_request_target</code> or <code>workflow_run</code>), read-only and without secrets; Release runs only on pushes to main, tags, and by hand; no step puts a pull request's title, branch, or text into a script</td>
+<td><strong>Fine as it is, now tested:</strong> <code>TestWorkflowsGiveAPullRequestNothing</code> fails on either trigger, on a workflow without top-level permissions, or on such text in a step (checked by adding both to ci.yml)</td>
+</tr>
+<tr>
+<td>N8</td>
+<td>—</td>
+<td><strong>The agent's socket since 0.6.0</strong> (<code>/v1/cards</code> added): it serves Status and its cards, the same as the window shows, read-only, to whoever can open it; it lives in your own runtime or cache folder, 0600 in a 0700 folder</td>
+<td><strong>Fine as it is, now tested:</strong> <code>TestTheSocketIsYoursAlone</code> fails if the socket or its folder is open to others (checked with 0666)</td>
+</tr>
+<tr>
+<td>N9</td>
+<td>—</td>
+<td><strong>The homelab's own records in <code>data/</code></strong> (Finances' plan, ledger, and receipts; people's welcome pages; sso; the paired phones): each written 0600, and off-site only inside the encrypted Secrets job (copied into its staging each night); Duplicati's other jobs read only <code>data/appdata</code> and <code>appdata</code>. <code>home-address.json</code> is 0644 and holds only this machine's address at home</td>
+<td><strong>Fine as it is, now tested:</strong> <code>TestNoOtherJobReadsTheRecords</code> fails if another job's source would take <code>data/</code> (checked by mounting <code>./data</code>)</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>Low</td>
+<td><strong>Any paired device can make a diagnostics report</strong> (<code>Report</code>, up to 3 minutes of work each), a look-only phone or a wall screen included, and several at once</td>
+<td><strong>Fine as it is:</strong> the report has every secret taken out (as a phone's logs, M3), it is how a household member sends one to their helper, and it changes nothing; a paired device is the household's</td>
+</tr>
+<tr>
+<td>N10</td>
+<td>Low</td>
+<td><strong>The record of apps stopped on purpose could lose a stop, or be read half-written</strong> (<code>data/stopped.json</code>, 0.17). Three writers change it (the awake job each minute, <code>homelab stop</code>, and a phone's <code>StopUntil</code>), each by reading it, changing it, and writing it whole in place with no lock. The awake job held its copy through the seconds a <code>compose start</code> takes and saved it over a stop made meanwhile, and a reader in that moment could see an empty file: either way the watchdog, the battery saver, or a drive coming back started an app the household had stopped. It needs a paired phone that may make changes, or two things done on the computer at once</td>
+<td><strong>Fixed:</strong> changes go through <code>stopped.Update</code>, which holds a lock beside the record from reading to saving, and the awake job drops only entries no one changed meanwhile; the record is written to a new file and renamed in, 0600. <code>TestStartWhenDueKeepsAStopMadeMeanwhile</code>, <code>TestSaveReplacesTheRecordWhole</code>, and <code>TestUpdateLosesNoChange</code> each failed before</td>
+</tr>
+<tr>
+<td>N11</td>
+<td>Medium</td>
+<td><strong>Tidy Up's Undo moved whatever its trash log named</strong> (<code>data/media-trash.jsonl</code>, <code>homelab media restore</code>, 0.17). Each line says where a thing was (<code>from</code>) and where it went (<code>to</code>), and Undo moved <code>to</code> back to <code>from</code> whenever <code>to</code> was there and <code>from</code> was not, wherever either was. A homelab moved in from a file someone else made brings its <code>data/</code> (this log, and the run Undo offers), and the move file can bring the file too: one press of <strong>Undo</strong> then put it among the login items (<code>~/Library/LaunchAgents</code>, <code>~/.config/autostart</code>), which run at the next login, as M2 did through links</td>
+<td><strong>Fixed:</strong> Undo moves a thing back only from where Tidy Up puts what it throws away: directly in the Trash of its old place's drive, or that drive's <code>.tidy-trash</code> dated folder on Windows (<code>trashed_from</code>); anything else is named and left. <code>test_a_crafted_log_moves_nothing_that_is_not_in_the_trash</code> failed before (it planted two)</td>
+</tr>
+<tr>
+<td>N12</td>
+<td>Low</td>
+<td><strong>Tidy Up's screen could hand its jobs any argument</strong> (<code>TidyRun</code>'s <code>args</code>, 0.17): passed to <code>homelab media</code> as they came, so a page with a bug in it could add <code>--library</code> to point a job at any folder (sorting, renaming, and putting in the Trash what it found there), or name files for <code>file</code>. The screen itself sends only <code>--apply</code>, <code>--check</code>, <code>--skip</code> with book ids, and Undo's run. It needs another bug in the page first, as L3 did</td>
+<td><strong>Fixed:</strong> <code>tidyArgs</code> takes only those, and Undo exactly one run (<code>tidyScreenArgs</code>); anything else is refused before a command runs. <code>TestTidyArgsTakesOnlyWhatTheScreenSends</code> failed before (all 9 such arguments went through)</td>
+</tr>
+<tr>
+<td>N13</td>
+<td>Low</td>
+<td><strong>Changes from different places ran at once.</strong> The app, <code>homelab serve</code> for a phone, and the agent's nightly backup and update each kept only their own "one at a time", so an Update all in the app, a phone's Restart, and the nightly backup stopping a database could all reach Docker Compose together; and the watchdog could restart an app an update had just taken down. A paired phone that may make changes, or plain bad timing, was enough. It loses nothing on its own but can leave an update half done or a night's backup failed</td>
+<td><strong>Fixed:</strong> one queue for every process (<code>internal/turn</code>): a command that changes something takes a ticket in <code>data/turns</code> and waits its turn behind the others, saying what for, and a job's own children share its turn; previews never wait; the watchdog restarts nothing while a job has the turn. Tickets left by a process that died or by another machine hold no one up, and a move leaves them (and record locks) behind. <code>TestAChangeWaitsForAnotherProcesssTurn</code> and <code>TestWatchdogWaitsOutAJob</code> failed before. The queue itself was then attacked: a move file someone else made could hold a ticket for PID 1 dated in the future, which never grew too old and would have held every change up for good (the nightly backup included). A move now unpacks no ticket, lock, or half-made save, and a ticket more than 10 minutes ahead of the clock holds no one up (<code>TestUnpackLeavesOutAnotherMachinesJobs</code> and <code>TestATicketFromTheFutureHoldsNoOneUp</code> failed before)</td>
+</tr>
+<tr>
+<td>N14</td>
+<td>Low</td>
+<td><strong>The watchdog could stop an app an update was still bringing up</strong> (#427's restart loops). An app Docker restarted 3 times in an hour is stopped and kept stopped (<code>data/stopped.json</code>), so nothing starts it by itself. During an update or backup, an app can restart a few times while its database is down; the watchdog counted those, stopped it in the middle of the job, and left it stopped for good, though N13's queue already kept the watchdog's restarts away from a job's apps. It needs only bad timing</td>
+<td><strong>Fixed:</strong> the watchdog stops no restart loop while another job has the turn, as it heals nothing then, and counts again once the job is over. <code>TestWatchdogLeavesRestartLoopsToAJob</code> failed before</td>
+</tr>
+<tr>
+<td>N15</td>
+<td>Medium</td>
+<td><strong>A phone could read an app's own admin password from its log</strong> (a phone's Logs, #427's restart-loop alert, <code>homelab report</code>). Each took out the secrets in <code>.env</code> and some token shapes, but not what an app makes and prints itself: qBittorrent prints its Web UI admin password at every start until a permanent one is set (its docs page says to read it there), and Jellyfin logs request URLs with their <code>api_key</code>. Every paired device may read logs, a look-only phone and a kiosk included, and with a domain qBittorrent is reachable through the proxy</td>
+<td><strong>Fixed:</strong> what an app prints as a temporary, generated, or admin password, and <code>password</code>, <code>token</code>, <code>secret</code>, and <code>api_key</code> values in key=value or JSON form, are taken out of what a phone, an alert, or a report gets. The app on the computer, and <code>homelab logs</code>, still show the log as it is, so the household can read the temporary password there. <code>TestAnAppsOwnSecretsAreTakenOut</code> failed before. Explain's model, which <code>OLLAMA_HOST</code> may put on another computer, gets the same (<code>TestRedactAPrintedPassword</code> failed before)</td>
+</tr>
+<tr>
+<td>N16</td>
+<td>Medium</td>
+<td><strong>Moving in a file someone else made kept their reach, unsaid</strong> (<code>homelab move in</code>). A move file brings <code>.env</code> and <code>data/</code> whole: its maker's paired phones (some may make changes), its Cloudflare tunnel token (which puts the apps on the internet through their account) and domain, and its own apps in <code>stacks/custom</code>, which Docker runs as written. Moving your own homelab, that is the point; from a file someone else made, it lets them in, and the plan said only that it would unpack "the apps' data"</td>
+<td><strong>Fixed, by saying so:</strong> the plan names each paired phone (and whether it may make changes), the tunnel, the domain, and each own app with its image, and warns to move in only a file you made yourself, before it asks. They are kept, as a move between your own machines needs them (Decisions to look at). <code>TestMoveInNamesWhatReachesIn</code> failed before</td>
+</tr>
+<tr>
+<td>N17</td>
+<td>Low</td>
+<td><strong>The battery saver, the stop timer, and a drive coming back changed apps in the middle of a job</strong> (N13 left them out). Unplugged during the nightly update, the battery saver could stop an app the update had just started, which the update then saw down and rolled back; the stop timer and a drive coming back could start an app an update or backup had down on purpose. It needs only bad timing</td>
+<td><strong>Fixed:</strong> each leaves the apps alone while another job has the turn and looks again on its next run (a minute later, or the watchdog's next), as the watchdog's restarts do. <code>TestStartersWaitOutAJob</code> failed before</td>
+</tr>
+<tr>
+<td>N18</td>
+<td>Medium</td>
+<td><strong>The Beszel agent held Docker's socket and updated itself every night</strong> (optional, <code>stacks/beszel</code>). It mounts the socket read-only, which does not limit Docker's API, so it controls the computer, and it ran <code>:latest</code>, taken by the nightly update unattended: whoever controls the <code>henrygd/beszel-agent</code> image would control every machine running it, M6 again by another app</td>
+<td><strong>Fixed:</strong> pinned to 0.21.1 (<code>BESZEL_AGENT_VERSION</code>) and updated by hand after reading its notes, as <code>docker-socket-proxy</code> is. <code>TestWhatHoldsTheDockerSocketIsPinned</code> holds every app that mounts the socket to that, and failed before</td>
+</tr>
+<tr>
+<td>N19</td>
+<td>High</td>
+<td><strong>A public app went on the internet before anyone had claimed it</strong> (<code>homelab domain setup</code>, <code>AUTO_DOMAIN</code>). With a domain and the Cloudflare tunnel, installing a public app published it at once, but several are claimed by whoever opens them first: Immich's first sign-up is its administrator, Audiobookshelf's first visitor sets the root password, Komga's claims the server, Navidrome's makes the admin, and Calibre-Web starts as admin/admin123 (its page here says to change that "immediately"). Between the install and the household's first visit (for Calibre-Web, until someone changes the password), a stranger at <code>photos.example.com</code> could take the app and what is in it, without any secret</td>
+<td><strong>Fixed:</strong> before a public app goes through the tunnel, the homelab asks it, on this machine, whether it has its first account (Immich's <code>isInitialized</code>, Audiobookshelf's <code>isInit</code>, Komga's <code>isClaimed</code>, Navidrome's <code>firstTime</code>, and whether Calibre-Web still takes admin/admin123). The question is asked only on this machine's loopback (<code>internal/claim</code>), so Calibre-Web's default login never goes anywhere else. One that has not, or cannot say, stays off the internet, and the plan says why and what to do; the next Set up the domain looks again. <code>TestAnUnclaimedAppStaysOffTheInternet</code> failed before (an unclaimed Immich was listed public)</td>
+</tr>
+<tr>
+<td>N20</td>
+<td>Low</td>
+<td><strong>Hide amounts did not cover the phones' alerts</strong> (Finances' reminders, the weekly summary's Finances lines). With Hide amounts on, which promises every amount hidden "on your phones too", the nightly job still sent <em>Due tomorrow: Mortgage $1,845.00</em> and checking's balance to ntfy, which a lock screen shows and ntfy keeps; anyone beside a phone could read them</td>
+<td><strong>Fixed</strong> (in the Finances session's code, in its smallest form): with Hide amounts on, the alerts write each amount as <code>$•••</code>, as the screens do. <code>TestHiddenAmountsStayHiddenInAlerts</code> failed before</td>
+</tr>
+<tr>
+<td>N21</td>
+<td>Low</td>
+<td><strong>A device at home can choose the address the proxy sees</strong> (<code>dockerfiles/npm-crowdsec/homelab-init.sh</code>). Nginx Proxy Manager trusts a client-address header from every private network (<code>set_real_ip_from</code> 10/8, 172.16/12, 192.168/16 in its own nginx.conf), the home network included, and the homelab's <code>server_proxy.conf</code> makes that header <code>CF-Connecting-IP</code> for every proxy host. Meant for the tunnel, it is taken from anyone on the home Wi-Fi or the tailnet too: one sending <code>CF-Connecting-IP: 203.0.113.9</code> is that address to the proxy, CrowdSec, and the apps, so it can slip under an app's per-address sign-in limits (Vaultwarden, Nextcloud) or have CrowdSec ban someone else. Upstream NPM lets the same device do it with <code>X-Real-IP</code> already</td>
+<td><strong>Fixed (November 2026):</strong> cloudflared is on a network of its own, <code>homelab-tunnel</code> (198.18.89.0/29, RFC 2544's range, made by the CLI before any project starts, Docker handing out only .4 to .7), at 198.18.89.2 and on no other network, so everything the tunnel sends leaves from that address whatever its routes name; <code>server_proxy.conf</code> adds <code>set_real_ip_from 198.18.89.2;</code>, which at server level replaces NPM's private ranges (and its <code>X-Real-IP</code> trust with them). The old file the image wrote is rewritten at start; an edited one is kept and the log says the line to add. The image also sets <code>X-Forwarded-For</code> to that one address (NPM appended the client's own chain, which an app that trusts its proxy, Nextcloud among them, read as the visitor). Tests: <code>TestOnlyTheTunnelNamesAVisitorsAddress</code>, <code>TestTheTunnelsNetworkIsMadeBeforeAnythingStarts</code>, and the proxy job's real-Docker run (the tunnel's address names a visitor and a ban reaches only them; a container on <code>homelab</code>, another on the tunnel's network, and a request to the published port are each seen as themselves; an app behind the proxy is told one address, never the client's chain)</td>
+</tr>
+<tr>
+<td>N22</td>
+<td>Medium</td>
+<td><strong>A phone removed on the computer could come back</strong> (<code>data/phones.json</code>, <code>internal/companion/devices.go</code>; found by Account 2). <code>homelab serve</code> notes when each phone was last seen, at most once a minute a phone, by reading the whole store and saving it whole a moment later. <code>homelab phone remove</code>, turning <strong>Can make changes</strong> off, and lowering a phone's Finances run in another process and save the store the same way, and <code>Store.mu</code> holds only within one process. A removal made between serve's read and its save is saved over: the removed phone's token works again, and a permission taken away comes back, with nothing to say so. It needs a paired phone the household then removed (one lost or stolen) and the timing; both processes also write through the same <code>phones.json.tmp</code></td>
+<td><strong>Fixed</strong> (by Account 2, #460, the storage code): every change to the store, and each last-seen time, is made under the file's lock (<code>internal/lockedfile</code>), so a change another process makes meanwhile waits and is never saved over. Account 2's tests in <code>internal/companion/store_test.go</code> hold it; the round 51 test (a removal made between <code>Lookup</code>'s read and its save) keeps the phone removed on main, tried again when #460 merged</td>
+</tr>
+<tr>
+<td>N23</td>
+<td>Medium</td>
+<td><strong>A removed phone kept getting Status on a stream it had open</strong> (<code>/api/events</code>, <code>internal/companion/server.go</code>). The phone's token was checked once, when the stream opened, and a comment every half minute kept it open for good, so a phone removed on the computer (one lost, or whoever copied its token) went on receiving each change and the Status reading after it, though removing a phone says its token "stops working at once". It needs a phone that was paired, and only what a look-only phone sees</td>
+<td><strong>Fixed:</strong> while a stream is open the phone is looked up again every 5 seconds, and the stream ends once it is not paired, whichever process removed it. <code>TestARemovedPhonesStreamEnds</code> failed before</td>
+</tr>
+<tr>
+<td>N24</td>
+<td>Medium</td>
+<td><strong>A Mac update took any app the newest release held</strong> (<code>internal/selfupdate</code>, the app's Update). The download is checked against the SHA-256 GitHub gives for it, but that comes from the same release as the file, so it says the download arrived whole, not who made it; and the swap then takes the quarantine off the new app, so Gatekeeper never looks at it either. Whoever got at the repository's releases (a stolen token, a broken workflow) could put an app there that every Mac taking the update would run, as the household, with the homelab's keys</td>
+<td><strong>Fixed:</strong> when the installed app is signed with a Developer ID, the new one must pass <code>codesign --verify --deep --strict</code> and carry the same Team ID, or it is not installed and the app says why. An ad-hoc build (made without the signing secret) has no Team ID to keep and updates as before. <code>TestAMacUpdateKeepsItsSigner</code> failed before (another team's build, an ad-hoc one, and one with a broken signature were all taken). Windows and Linux builds are not signed, so they still rest on the release (backlog item 55)</td>
+</tr>
+<tr>
+<td>N25</td>
+<td>Medium</td>
+<td><strong>A device on the home Wi-Fi can say it came through the proxy's https</strong> (<code>companion.Encrypted</code>, <code>X-Forwarded-Proto</code>). The companion believes that header from anyone, as the proxy's way of saying the phone reached it over https (the first pairing link is <code>https://homelab.&lt;domain&gt;</code>, through the proxy). Read when a phone pairs, it decides whether the phone may make changes and see Finances, or only look: so whoever on the Wi-Fi catches a pairing code (it crosses the Wi-Fi in clear when a phone pairs on the plain <code>http://…:8099</code> link) and uses it first with the header gets every permission the code was made with, where without it they would get a phone that only looks. The proxy's own host for the companion also passes a client's header on (<code>trust_forwarded_proto</code>, set for the tunnel's sake on every route), so plain HTTP to <code>homelab.&lt;domain&gt;</code> with the header does the same. It needs the home network, a code in flight, and the timing. A copied token is not helped by the header (<code>TestAForgedHTTPSHeaderGivesACopiedTokenNothingMore</code>)</td>
+<td><strong>Fixed</strong> (the owner's call, Nov 6): the companion's own proxy host vouches for https itself. Its location sets <code>X-Forwarded-Proto</code> from the scheme NPM received (<code>$scheme</code>), never the client's, and adds the companion's key (<code>X-Homelab-Proxy</code>, <code>COMPANION_PROXY_KEY</code>, made by Set up the domain and saved once the proxy holds it); with the key set, the companion believes "https" from the proxy only with it, and a request with a wrong key counts as plain HTTP. Tried on a real Nginx Proxy Manager 2.16: plain HTTP with a forged <code>X-Forwarded-Proto: https</code> and a guessed key reached the app as <code>https</code> and <code>guess</code> through today's host, and as <code>http</code> and the real key through the companion's. <code>TestTheProxysWordNeedsItsKey</code> and <code>TestTheCompanionsProxyHostVouchesForHTTPS</code> failed before. A domain set up before this keeps its old behaviour until Set up the domain runs again, which the doctor says, so no phone loses what it may do in the meantime</td>
+</tr>
+<tr>
+<td>N26</td>
+<td>Low</td>
+<td><strong>A wall screen is not remembered as one</strong> (<code>internal/companion</code>, kiosk pairing). Pairing as a wall screen takes away making changes and Finances, as "anyone at the screen could show [the buttons] again", but the device record keeps no sign it is a screen, so Settings › Phones (or <code>homelab phone allow</code>) can later give it Can make changes or Finances like any phone, with nothing saying that anyone walking past it could then use them. It needs the owner to grant it, not knowing which device is the screen. What a screen may read is what any look-only phone may (Status, Logs with N15's redaction, a diagnostics report with its secrets removed)</td>
+<td><strong>Fixed</strong> (after N22's fix, #460, so the two did not collide): a screen is marked when it pairs, in one save (<code>MarkKiosk</code>, in place of two), and changes or Finances beyond the money card are refused for it (<code>ErrKiosk</code>), as they are for a phone paired without encryption. <code>TestAWallScreenStaysOne</code> failed before (changes and Finances view and edit were given back). A screen paired before this has no mark: remove it and pair it again to keep it to looking</td>
+</tr>
+<tr>
+<td>N27</td>
+<td>Medium</td>
+<td><strong>Any app could read every other app's secrets through Docker's socket proxy</strong> (<code>compose/system.yaml</code>, <code>docker-socket-proxy</code>). The proxy is "read-only", but read-only for containers is every <code>GET</code> under <code>/containers</code>: each container's settings with its environment (<code>/containers/{id}/json</code>: the passwords and keys apps are given) and its files (<code>/archive</code>, <code>/export</code>). It sat on the <code>homelab</code> network that every app's project joins, so any app, a custom one or one whose <code>:latest</code> image went bad, could ask <code>tcp://docker-socket-proxy:2375</code> for all of it. Tried on Docker 29.9: a container on the shared network read another's <code>ADMIN_TOKEN</code> and exported its files (200); only changes were refused (403)</td>
+<td><strong>Fixed:</strong> the proxy is on a network of its own (<code>socket</code>, internal), joined only by the apps that read it (Dozzle, Homarr, and Homepage for container status), and no longer on <code>homelab</code>. Tried again: an app on the shared network cannot even find the proxy, while a reader on both lists every container. <code>TestTheSocketProxyIsOnlyForItsReaders</code> failed before</td>
+</tr>
+<tr>
+<td>N28</td>
+<td>Medium</td>
+<td><strong>The music jobs install their Python packages unpinned</strong> (<code>tools/media/music_organizer.py</code>'s one-time setup). <code>beets</code>, <code>requests</code>, <code>pylast</code>, <code>Pillow</code>, and <code>pyacoustid</code> come from PyPI at whatever version is newest, with no hashes, and <code>pip</code> upgrades itself on the way; since #444 and #454 a venv whose Python went away is remade before a music job, unattended, fetching again. Whoever got at one of those packages (or one they pull in) would run code as the household, with its files: N18 again, by Python</td>
+<td><strong>Fixed</strong> (the owner's call, Nov 6): the music jobs need Python 3.10 or newer and install only what <code>tools/media/requirements/music-3.N.txt</code> pins for the venv's own Python (3.10 to 3.14), every package (dependencies too) at one version and checked against its hashes (<code>pip install --require-hashes</code>); <code>pip</code> no longer upgrades itself, and Pillow and pyacoustid are pinned with the rest. A venv made before this is brought to the pins once (its <code>homelab-pins</code> holds the pinned file's hash), and a Python with no pins (3.9 and older, or 3.15) installs nothing and says which Pythons work. Each file installed in a fresh venv made as the setup makes it (<code>python -m venv</code>, its own pip), for each Python, and beets 2.14.1 ran (<code>make music-pins-check</code>); 3.10's pins also with Ubuntu 22.04's pip 22.0.2; a wheel whose hash was changed was refused and nothing installed. <code>PinnedBeets</code> in <code>tools/media/tests</code> failed before (5 of 5). New versions come only by <code>make music-pins</code>, read and tried in a pull request</td>
+</tr>
+<tr>
+<td>N29</td>
+<td>Medium</td>
+<td><strong>Windows and Linux updates rest on the release alone</strong> (<code>internal/selfupdate</code>, after N24). Neither build is signed (<code>release.yml</code> signs only the Mac's), so the app checks only GitHub's checksum, from the same release as the download: whoever got at the repository's releases could put a build there that every Windows and Linux copy taking the update would run, as N24 was for the Mac</td>
+<td><strong>Fixed (the owner chose build provenance, Nov 6):</strong> the releases the app takes (<code>publish</code>, on main) now attest every file before publishing (<code>TestEveryReleaseIsAttested</code>; only the tag-only job had, and it never ran). A Windows or Linux update is then installed only when GitHub's attestation for that file's SHA-256 verifies against Sigstore's public roots the app carries (Fulcio's chain at the time Rekor logged it; the certificate naming this repository's <code>release.yml</code> on <code>refs/heads/main</code>, issued for GitHub Actions; the statement's signature; Rekor's signed timestamp for that very entry; SLSA provenance naming the file and its digest). No key of the owner's, nothing fetched but GitHub's API. Releases published before the first attested one (v0.28.10) keep the checksum alone, as before (GitHub sets the publish time, so a new release can't claim an older one). <code>TestBuildProvenance</code> verifies v0.28.10's real attestation and refuses it changed nine ways; <code>TestTheFourCases</code> refuses a build without it</td>
+</tr>
+<tr>
+<td>N30</td>
+<td>Low</td>
+<td><strong>Moving in did not say what a bundle's own apps take from the computer</strong> (<code>internal/move/reach.go</code>, after N16). The plan named each own app with its image only, so a service running privileged, with Docker's socket, this computer's network or processes, its whole disk mounted, or added powers read like any other, though each gives it the computer. It needs a move file someone else made, which N16 already warns against</td>
+<td><strong>Fixed:</strong> each such app is named with what it takes ("privileged: full control of this computer", "Docker's socket: control of every app", "its whole disk", …) before move in asks. Apps made with <code>homelab custom add</code> cannot ask for any of it: the homelab writes their service itself. <code>TestBringsNamesWhatAnOwnAppTakes</code> failed before</td>
+</tr>
+<tr>
+<td>N31</td>
+<td>Medium</td>
+<td><strong>Away from home, a phone allowed to edit Finances could change them</strong> (<code>/api/tunnel</code>, #544; found by the independent review of #544 to #560). The tunnel refused every method marked <code>Change</code>, but Finances' writes (<code>SaveFinances</code>, <code>SaveFinancesLedger</code>, <code>SaveFinancesReceipt</code>, adding, changing or deleting an investment) are guarded by the Finances edit level instead, so a look-only phone can still keep its own budget at home; through the tunnel they were served, though ADR-0023 promises that away from home the phone only looks. It needs the household's paired phone, its sealing key and the service token</td>
+<td><strong>Fixed:</strong> nothing at the Finances edit level is served through the tunnel; it says it waits until home. <code>TestTheTunnelNeverChangesFinances</code> pairs a phone allowed to edit Finances and fails if a change goes through (it went through before the fix)</td>
+</tr>
+<tr>
+<td>N32</td>
+<td>Low</td>
+<td><strong>A home-only list that couldn't be read published every app on it</strong> (<code>data/home-only.json</code>, #559; found by the independent review of #544 to #560). Set up the domain read the list as empty when the file was broken or unreadable, and put every public app on the internet again; turning one app's switch then wrote the list over with that app alone. It needs the file broken first</td>
+<td><strong>Fixed:</strong> Set up the domain stops, publishing nothing, until the list can be read, and a broken list is never written over (<code>applist.Read</code>; every list's writes). <code>TestDomainSetupEndToEnd</code> and <code>TestAnUnreadableRecordIsKept</code> fail without the fix (Vaultwarden was published, and the list replaced)</td>
+</tr>
+<tr>
+<td>N33</td>
+<td>Low</td>
+<td><strong>A home-only app could still be on the internet through the household's own wildcard</strong> (<code>domain.Unpublish</code>, #559). With their own <code>*.domain</code> record pointing at the tunnel and a tunnel rule that sends any name on (a <code>*.domain</code> rule, or a catch-all to the proxy), removing the app's own rule and record left it reachable, while its page said nobody outside could reach it</td>
+<td><strong>Fixed (said, not changed):</strong> Unpublish finds that pair and Set up the domain and <code>homelab away off</code> warn that the app still opens away from home and why; both are the household's, so they are left. <code>TestUnpublishSaysWhenAWildcardStillCarriesIt</code> fails without the fix</td>
+</tr>
+<tr>
+<td>N34</td>
+<td>Low</td>
+<td><strong>A wall screen could read what was done</strong> (the companion's <code>History</code>, #555). The record names the household's phones and what each did (<em>Sam's iPhone changed Finances' transactions</em>); the review said a wall screen can't call it, but it was a plain read that any paired device could make, a wall screen included</td>
+<td><strong>Fixed:</strong> <code>History</code> refuses a wall screen, as Settings does. <code>TestHistoryFromAPhone</code> fails without the fix</td>
+</tr>
+<tr>
+<td>N35</td>
+<td>Low</td>
+<td><strong>The apps with no sign-in followed Settings › Apps listen on</strong> (Dozzle, with every container's logs, and beets; backlog item 58). They are kept off the tailnet and the domain (<code>local: true</code>), but their ports were on <code>${BIND_IP}</code>, so setting it to the home network's address, as Settings allows, put them in front of anyone on the Wi-Fi. It needs that setting changed</td>
+<td><strong>Fixed:</strong> both listen on 127.0.0.1 whatever <code>BIND_IP</code> says. <code>TestAppsWithoutASignInListenOnThisComputerOnly</code> fails without the fix (it named both)</td>
+</tr>
+<tr>
+<td>N36</td>
+<td>Low</td>
+<td><strong>Any app could read every container's logs through Dozzle</strong> (backlog item 66). Dozzle has no sign-in and was on the shared <code>homelab</code> network, so any app there could ask <code>dozzle:8080</code> for every log, which can hold secrets (L1), as N27 was for the socket proxy's environment. It needs an app already broken into</td>
+<td><strong>Fixed:</strong> Dozzle is on a network of its own (and the socket proxy's), never <code>homelab</code>; it needs no proxy host, being local, and its port on this computer still answers. <code>TestDozzleIsNotOnTheSharedNetwork</code> fails without the fix; <code>validate</code> no longer asks a local app to join <code>homelab</code></td>
+</tr>
+<tr>
+<td>N37</td>
+<td>Low</td>
+<td><strong>Paperless-AI 4.0 (Nov 10) moved its data, and the backup kept copying the old file.</strong> Version 4 keeps its accounts, history and settings in <code>paperless-ai.db</code> (3.x's <code>documents.db</code> is imported once, then left as it was), but the homelab's nightly backup still dumped <code>documents.db</code>: on a new install it found none and skipped quietly, so Paperless-AI's data was in no backup. Upstream's notes also say 3.x's setup wizard could be used without signing in; the homelab never let Paperless-AI be public (<code>admin: true</code>), and the nightly update takes 4.0</td>
+<td><strong>Fixed:</strong> the backup dumps <code>paperless-ai.db</code>; the nightly's real-Docker test sets it up through 4.0's <code>POST /api/setup</code> (open only until the first account exists) and reads its new history, and failed on main with 3.x's <code>/setup</code> before this</td>
+</tr>
+<tr>
+<td>N38</td>
+<td>Medium</td>
+<td><strong>A stranger could make Paperless-ngx's first account, a superuser, once it was on the internet.</strong> Paperless is public by default, so with a domain <code>install</code> puts it through the tunnel at once. While it has no user and no document, Paperless-ngx opens sign-up to anyone and makes that first account a superuser (its own <code>is_open_for_signup</code> and <code>save_user</code>). Its setup tells the household to run <code>createsuperuser</code>, and until they did, whoever opened <code>docs.&lt;domain&gt;/accounts/signup/</code> first owned every document. Immich, Audiobookshelf, Komga, Navidrome and Calibre-Web were already held back by <code>internal/claim</code>; Paperless had no claim check</td>
+<td><strong>Fixed:</strong> Paperless gets a claim check. Its sign-up page is asked on this machine whether it still says it is the first account for this installation, and it goes through the tunnel only once it does not (the next Set up the domain looks again). <code>TestEveryPublicAppIsClaimedBeforeItIsPublic</code> now fails for any public app that neither makes its first account from <code>.env</code>, has a claim check, nor is named as having no web sign-up (Vaultwarden, ntfy, Feishin)</td>
+</tr>
+<tr>
+<td>N39</td>
+<td>Low</td>
+<td><strong>Any app could stop the VPN, or read its address, through Gluetun's control server</strong> (backlog item 72). Gluetun is on the shared <code>homelab</code> network, and its HTTP control server listened on <code>:8000</code> there. Its routes give the VPN's public address and forwarded port and stop or start the VPN (<code>PUT /v1/vpn/status</code>); whether they ask for a login depends on Gluetun's version, and its image floats (<code>latest</code>). Stopping the VPN would not leak the real address (Gluetun's firewall blocks qBittorrent's traffic while it is down), but it halts downloads, and any app could do it</td>
+<td><strong>Fixed:</strong> <code>HTTP_CONTROL_SERVER_ADDRESS: 127.0.0.1:8000</code>. qBittorrent shares Gluetun's network, so its loopback is still its own, and nothing in the homelab uses the control server. Test: <code>TestGluetunsControlServerIsItsOwn</code></td>
+</tr>
+<tr>
+<td>N40</td>
+<td>Low</td>
+<td><strong>Any app could read the music library through beets</strong> (backlog item 78). beets has no sign-in; N35 kept its port to this computer, but it stayed on the shared <code>homelab</code> network, so any app there could list the library and download its tracks at <code>beets:8337</code> (its web page is read-only, so nothing could be changed or deleted). Dozzle had been moved off for the same reason (N36), one app at a time</td>
+<td><strong>Fixed:</strong> beets has a network of its own (<code>music-tagging</code>), which still reaches the internet for its lookups; Tidy Up drives it with <code>docker exec</code>, not over the network. <code>TestAppsWithoutASignInAreOnNoSharedNetwork</code> now holds every <code>local: true</code> app to it, not one app at a time</td>
+</tr>
+<tr>
+<td>N41</td>
+<td>Low</td>
+<td><strong>A device at home could pick the address Nextcloud and Firefly III see</strong> (backlog item 68). Nextcloud trusted every private range to name a visitor (<code>TRUSTED_PROXIES: 172.16.0.0/12 192.168.0.0/16 10.0.0.0/8</code>), and Firefly III and its importer trusted everyone (<code>"**"</code>). With Settings › Apps listen on the home network, a device on the Wi-Fi reaches an app's own port through Docker's gateway, a private address, so its own <code>X-Forwarded-For</code> was believed: a new address for each password guess, past the sign-in limits. Firefly also takes <code>X-Forwarded-Host</code> from a trusted hop, which builds its reset links. It needs that setting changed</td>
+<td><strong>Fixed:</strong> the three are on a network of their own, <code>homelab-front</code> (fixed subnet <code>198.18.89.16/28</code>, made before any project starts, as N21's), and not on <code>homelab</code>. The proxy is at <code>198.18.89.18</code> there and Tailscale at <code>198.18.89.19</code>, outside the range Docker hands out, and the apps trust those two addresses alone. A device on an app's port, and every other app, is taken for who it is. The proxy's hosts and Tailscale Serve still name <code>nextcloud</code> and <code>firefly-iii</code>, which they now reach on the front network only, so nothing changes in the proxy. <code>TestOnlyTheProxyNamesAVisitorToTheApps</code> failed before; the nightly proxy case checks the proxy's address there and that it reaches an app on that network alone. Pocket ID's <code>TRUST_PROXY</code> and Home Assistant's <code>trusted_proxies</code> are the same kind: backlog item 89</td>
+</tr>
+<tr>
+<td>N42</td>
+<td>Low</td>
+<td><strong>A phone allowed changes could fill the snoozes with names the watchdog never gave</strong> (the security review of #556 onwards, Nov 11). <code>SnoozeCheck</code> from a phone (#590) took any name up to 128 characters and kept it for up to a week, in a file with no limit (<code>data/alerts-snoozed.json</code>): one phone sending name after name grew it without end, and marked alerts in the computer's record by those names. Its refusal said "that isn't one of the watchdog's checks" but never asked the watchdog. It needs a paired phone allowed changes (the owner's own, or one taken from them)</td>
+<td><strong>Fixed:</strong> a phone snoozes only a check the watchdog has now (failing, failed once and checked again, or snoozed already, to wake it: <code>watchdogHas</code> in <code>cmd/homelab/serve.go</code>), and the snoozes are a short list for every caller: past 256 a new name is refused, one already there can still be changed or woken (<code>maxSnoozes</code>, <code>ErrSnoozesFull</code> in <code>internal/notify</code>). Tests: <code>TestPhoneSnoozesOnlyTheWatchdogsChecks</code>, <code>TestSnoozesAreAShortList</code></td>
+</tr>
+<tr>
+<td>N43</td>
+<td>Medium</td>
+<td><strong>One impossible amount emptied the ledger, without an error</strong> (round 2 of the review of #556 onwards, Nov 11). A transaction's amount of <code>1e308</code> is valid JSON. <code>CleanLedger</code> keeps amounts as cents (<code>math.Round(x*100)/100</code>), which made it infinity; <code>SaveLedger</code> threw away the error from encoding it (<code>data, _ := json.MarshalIndent</code>) and wrote what it had, nothing, over <code>data/finance-ledger.json</code>: every transaction gone, and the save said it worked. A phone allowed to change Finances could send one, or a bank's file brought in with a number that large in its amount column. The plan's save had the same unchecked encoding; a balance that large saved, but then projecting the plan made infinities, so Finances opened on no device until the file was edited by hand</td>
+<td><strong>Fixed:</strong> both saves encode through <code>encode</code> (<code>internal/finance/finance.go</code>), which refuses a file it can't encode or with any number of a trillion or more (<code>maxMoney</code>, <code>ErrTooLarge</code>: "too large to be money"), and a refused save writes nothing, so what was there stays. Test: <code>TestNothingTooLargeToBeMoneyIsSaved</code> (it lost the ledger before)</td>
+</tr>
+<tr>
+<td>N44</td>
+<td>Low</td>
+<td><strong>A device at home could pick the address Pocket ID sees</strong> (backlog item 89, the Pocket ID half). Pocket ID, the household's sign-in, had <code>TRUST_PROXY: "true"</code>, which its own code reads as trusting every address (<code>0.0.0.0/0</code>, <code>::/0</code>) to name a visitor, and it was on the shared <code>homelab</code> network. With Settings › Apps listen on the home network, a device on the Wi-Fi reaching its port sent its own <code>X-Forwarded-For</code>: a new address for each sign-in try, past Pocket ID's limits, and a false one in its audit log. It needs that setting changed</td>
+<td><strong>Fixed:</strong> as N41: Pocket ID is on <code>homelab-front</code> alone and trusts only the proxy's and Tailscale Serve's fixed addresses there (<code>TRUST_PROXY: "198.18.89.18,198.18.89.19"</code>, which Pocket ID takes as a list). The apps still reach it through the proxy (<code>SSO_HOST</code>), which reaches it on the front network. <code>TestOnlyTheProxyNamesAVisitorToTheApps</code> now reads <code>TRUST_PROXY</code> too, and failed before. Home Assistant's half of item 89 is still open</td>
+</tr>
+<tr>
+<td>N45</td>
+<td>Low</td>
+<td><strong>A device at home could pick the address Home Assistant sees</strong> (backlog item 89, Home Assistant's half). Home Assistant reads the proxies it trusts from its own <code>configuration.yaml</code>, and the starter one trusted every private range; it was on the shared <code>homelab</code> network. With Settings › Apps listen on the home network, a device on the Wi-Fi reaches its port from a private address (Docker's gateway on a Mac, its own LAN address on Linux), so its own <code>X-Forwarded-For</code> was believed: a new address for each password guess, past its login ban when one is set (<code>ip_ban_enabled</code>), and a false one in its log. It needs that setting changed</td>
+<td><strong>Fixed:</strong> as N41: Home Assistant is on <code>homelab-front</code> alone and the starter trusts only <code>198.18.89.18</code> and <code>198.18.89.19</code>. The household owns the file, so before any project starts the homelab adds those two addresses to a <code>trusted_proxies</code> list it finds there and takes out the starter's three private ranges when all three are still there; anything else written there stays (<code>internal/docker</code> TrustFront). Without that, Home Assistant would refuse the proxy's requests on the new network. Frigate and its broker joined the front network, so the Frigate integration still names them. <code>TestOnlyTheProxyNamesAVisitorToTheApps</code> checks the starter and the networks, and failed before. <code>TestHomeAssistantTrustsOnlyTheProxyAfterAnUpdate</code> turns the old starter into exactly the new one</td>
+</tr>
+<tr>
+<td>N46</td>
+<td>Low</td>
+<td><strong>Get the real logo could be sent to the homelab's own networks</strong> (round 5). Finances' logo lookup (internal/sitelogo, asked only from the desktop app, by the person at the computer) refused this machine, the home network and the tailnet as it connected, but not the other ranges set aside for something other than websites. Among them is 198.18.0.0/15, where the homelab's tunnel and front networks are (N21, N41), which a Linux host reaches directly. A website the household typed, or one a brand's site had become, could redirect the lookup to the proxy, Pocket ID or another app there and get back whatever image it answered, or learn from the errors which addresses answer</td>
+<td><strong>Fixed:</strong> <code>Public</code> also refuses 0.0.0.0/8 (Linux takes it as this machine), 100.64.0.0/10, 192.0.0.0/24, the documentation ranges, 198.18.0.0/15, 240.0.0.0/4 with the broadcast address, and the IPv6 prefixes that carry an IPv4 address inside (NAT64, 6to4), as each connection is made, redirects included. <code>TestSiteAndPrivate</code> now names those addresses, and 11 of its 13 new ones were taken before</td>
+</tr>
+<tr>
+<td>N47</td>
+<td>Low</td>
+<td><strong>A message through the tunnel could be taken twice after a restart</strong> (round 6). A phone away from home seals each request with its time and a nonce; the computer takes one only within <code>TunnelSkew</code> (2 minutes) and only once. But its memory of what it had taken lived only in the running process: restarted (an update, a crash), it would take a sealed message captured a moment before once more. Through the tunnel that is a read only (it refuses every change), and capturing one means being on the tunnel's path</td>
+<td><strong>Fixed:</strong> the tunnel's guard notes when this run began taking messages and refuses any sealed before then, which an earlier run may have taken. It is not counted as a wrong attempt, so a phone whose clock is a little behind is refused only until its clock passes the restart, never locked out. <code>TestTheTunnelNeedsThePhone</code> takes a message, restarts the guard, and refuses it, then takes one sealed after; it failed before</td>
+</tr>
+<tr>
+<td>N48</td>
+<td>Low</td>
+<td><strong>Kopia's server password was on its command line</strong> (round 7, backlog item 108). <code>config/kopia/start.sh</code> started Kopia's server with <code>--server-password="$KOPIA_SERVER_PASSWORD"</code>. On Linux a container's processes, with their arguments, show in <code>ps</code> for every account on the computer, so another account could read it and sign in to Kopia's page on 127.0.0.1:51515: every backup Kopia keeps, the Secrets copy among them, to browse and restore</td>
+<td><strong>Fixed:</strong> the flag is gone; Kopia reads <code>KOPIA_SERVER_PASSWORD</code> from its environment (its own <code>Envar</code>, which the container already had), and the environment is readable only by the container's user and root. <code>TestNoSecretOnACommandLine</code> reads every script and compose file for an option named for a password, passphrase, token or secret given a variable, and failed before. Kopia's <code>--disable-csrf-token-checks</code> stays for now: backlog item 112</td>
+</tr>
+<tr>
+<td>N49</td>
+<td>Medium</td>
+<td><strong>A web page could post to Kopia's API with the password a browser keeps</strong> (round 8, backlog item 112). Kopia's server ran with <code>--disable-csrf-token-checks</code>. Its page signs in with basic auth, which a browser sends again by itself, so while the household was signed in to Kopia at 127.0.0.1:51515 another site they visited could send it a request: delete snapshots, change a policy, start a restore. The checks were off because the homelab's own client and the container's healthcheck called Kopia's API without the page's session</td>
+<td><strong>Fixed:</strong> the flag is gone, so Kopia checks every API call for its page's session cookie and the token made for it. The homelab's client (internal/kopia) signs in as the page does: it reads <code>/</code> with the password, keeps <code>Kopia-Session-Cookie</code> and the <code>kopia-csrf-token</code>, sends both with each call, and signs in once more when Kopia, started again, no longer knows them. The healthcheck reads the page itself. <code>TestTheClientSignsInAsKopiasPageDoes</code> runs the client against a Kopia that checks as the real one does (an HMAC of the session), through a restart, and shows a call with only the password refused; the real-Docker Kopia case uses the same client</td>
+</tr>
+<tr>
+<td>N50</td>
+<td>Low</td>
+<td><strong>Tailscale's sign-in link went to the system's opener unchecked</strong> (round 9, backlog item 111). When Tailscale needs a sign-in, <code>homelab</code> opens its link with <code>open</code>, <code>xdg-open</code> or <code>rundll32 url.dll,FileProtocolHandler</code>. A link found in Tailscale's log was held to <code>https://login.tailscale.com/a/…</code>, but the one from <code>tailscale status --json</code> (its <code>AuthURL</code>) was not, and each opener would as readily start a program or open a file (<code>/Applications/…</code>, <code>C:\…\calc.exe</code>, <code>file:///…</code>). It needs Tailscale's container, or the control server it signs in to, to hand back something else</td>
+<td><strong>Fixed:</strong> only an <code>https</code> link with a host, no user part and no leading <code>-</code>, is opened; anything else is shown and left. <code>TestOnlyAWebPageIsOpenedForTailscale</code> names the forms refused, and a self-hosted control server's https link is still opened. Found by running gosec with none of its rules left out (item 111): its taint rules (G702, G703) otherwise flag only commands given as lists and paths inside the homelab folder, as the exclusions say</td>
+</tr>
+<tr>
+<td>N51</td>
+<td>Medium</td>
+<td><strong>An ad-hoc Mac app took any disk image its release page listed</strong> (round 10). The desktop app's update on a Mac was checked against GitHub's checksum, which comes from the same release as the download, and against the installed app's signer (N24). An app with no Team ID, an ad-hoc build as made before the paid Apple program, has no signer to keep, so it took whatever disk image the release listed; Windows' and Linux's updates also check the build provenance (N29), the Mac's did not. Someone able to change a release (a stolen token) could have shipped a Mac household anything</td>
+<td><strong>Fixed:</strong> the Mac's update checks the disk image's build provenance as the others do (GitHub's attestation that this repository's release workflow built it, through Sigstore), before it is opened; a release from before builds were attested is taken as before. The release already attests every file, the disk image included. <code>TestAnAdHocMacUpdateNeedsItsProvenance</code> stages an attested image, refuses an unattested one, and failed before</td>
+</tr>
+<tr>
+<td>N52</td>
+<td>Medium</td>
+<td><strong>A phone allowed changes could change what an app is and where it reaches</strong> (round 10). <code>SaveSettings</code> refused a phone only secrets and the settings it connects through, so every other line of <code>.env</code> was a phone's to change: an app's image (<code>MONEYMATTER_FRONTEND_IMAGE</code>, run on the next start), its version, Vaultwarden's sign-ups, where the household signs in (<code>SSO_HOST</code>, <code>POCKET_ID_URL</code>), what the away tunnel checks (<code>COMPANION_ACCESS_*</code>), which Docker the homelab talks to (<code>DOCKER_API</code>), the folders mounted into apps (<code>MEDIA_ROOT=/</code>, <code>KOPIA_REPOSITORY</code>) and whose files they are (<code>PUID=0</code>). A phone that may make changes is the owner's, but one lost before Remove, at home, was the whole computer</td>
+<td><strong>Fixed:</strong> a phone may change only everyday settings, a list of what may change (<code>phoneEveryday</code>: the clock, staying awake, quiet hours, alerts, when updates run and whether they put themselves back, Tidy Up's choices, a model or a language), so a setting added later is the computer's until it is put there; everything else stays in the phone's list of ones changed on the computer, as before. <code>TestPhoneSettings</code> refuses each of the above and failed for all 13 before; <code>TestThePhonesEverydaySettingsAreReal</code> holds the list to <code>.env.example</code></td>
+</tr>
+<tr>
+<td>N53</td>
+<td>Low</td>
+<td><strong>A typed username could name a folder outside a member's own</strong> (round 11). <code>homelab person add &lt;name&gt; --username &lt;u&gt;</code> took <code>&lt;u&gt;</code> as typed, and a member's Finances live in <code>data/members/&lt;username&gt;</code>: <code>--username ../../elsewhere</code> made a member whose phone wrote its plan, ledger and receipts wherever that led, made 0700 and owned by the homelab. Only the owner adds people, from the computer; a household file edited by hand could do the same</td>
+<td><strong>Fixed:</strong> a username must be one <code>people.Username</code> could make (letters, digits and <code>._-</code>, starting and ending with a letter or digit, no <code>..</code>, at most 64), checked where it is typed and again where a member's folder is made, so one edited in later gets no folder. <code>TestValidUsernames</code>, <code>TestPersonAddAndRemove</code> and <code>TestAMembersFinancesAreTheirOwn</code> say so; the person test failed before</td>
+</tr>
+<tr>
+<td>N54</td>
+<td>Low</td>
+<td><strong>The apps that hold every password, every sign-in, and who is banned took each new release the night it came out</strong> (backlog items 87, 88; the owner's decision). Vaultwarden (<code>latest</code>), Pocket ID (<code>v2</code>) and CrowdSec (<code>latest</code>) follow moving tags, and the nightly update pulled whatever was newest; a release withdrawn for a fault in its first days, or one pushed by someone who should not have, reached the household by morning</td>
+<td><strong>Done, as the owner chose:</strong> a short hold. Each has <code>hold: 3</code>: before the nightly pull, the homelab reads the registry's newest digest without pulling (the engine's <code>/distribution</code> API, else <code>buildx imagetools</code>), notes when it first saw it (<code>data/update-holds.json</code>, 0600), and takes it only once it has been out 3 days, or once the app has waited 14 days in all, so a project releasing faster still updates. The image isn't pulled while it waits, so nothing else starts the app on it. A digest that can't be read updates as before, said; <code>homelab update &lt;app&gt;</code> takes it at once. <code>TestTheShortHold</code>, <code>TestTheNightlyUpdateHoldsANewRelease</code> and <code>TestRegistryDigest</code></td>
+</tr>
+<tr>
+<td>N55</td>
+<td>Low</td>
+<td><strong>A git checkout's upgrade took whatever its upstream branch held</strong> (backlog item 79; the owner's decision). <code>homelab upgrade</code> ran <code>git pull --ff-only</code> (or, on the stable channel, merged the newest <code>vX.Y.0</code> tag): HTTPS said the commits came from GitHub, not that the project's release workflow ever built them, while the app's own update checks build provenance (N29). A tag moved after its build, or commits pushed to the branch past the workflow, were taken as they were</td>
+<td><strong>Done, as the owner chose:</strong> both channels move only to a release tag on the upstream branch (testing: the newest <code>v*</code>; stable: the newest <code>vX.Y.0</code>), never the bare branch tip. Before the fast-forward, <code>selfupdate.ReleaseCommit</code> reads GitHub's attestation for one of that release's files, verifies it as N29 does (Fulcio chain, this repository's <code>release.yml</code> on <code>refs/heads/main</code>, Rekor's timestamp, the file's SHA-256), and reads the commit the workflow ran on from the certificate (Fulcio's source repository, ref and digest extensions); the checkout moves only when the tag points at that very commit, and by the commit, not the tag's name. Anything else, or a remote that isn't GitHub, is refused and nothing changes; commits past the newest release are listed as waiting for the next one. <code>TestReleaseCommit</code> (against v0.28.10's real attestation), <code>TestInspectAndPull</code>, <code>TestStableChannel</code></td>
+</tr>
+<tr>
+<td>N56</td>
+<td>Low</td>
+<td><strong>An image of one's own could be small in the file and enormous on the screen</strong> (backlog item 129, read in #627). Finances keeps a picture for an account, a payment or a payee as a data URL of at most 64 KB, and since #627 the iPhone and iPad app draws it too, unpacking it whole (ImageIO). A PNG of a few kilobytes can say 4,000 pixels square, about 64 MB unpacked, or 20,000, gigabytes; anyone allowed to edit Finances could set one, and the owner's phone (or a browser) would run out of memory on the Finances screen</td>
+<td><strong>Done:</strong> an image is kept only when its header says it is the type it claims and at most 1,024 pixels on a side (<code>MaxLogoSide</code>; the screen draws each into 96 before keeping it, so a real one is far smaller). PNG and JPEG are read with Go's own <code>DecodeConfig</code>; WebP from its header, where an image with an alpha channel must be no larger than the canvas it names, and an animation is refused. The check runs when a plan is saved and when it is read, so one kept before it is not handed to the phone. <code>TestOwnLogosHaveASmallSize</code> (Pillow's own WebPs, and a 4,000-pixel PNG under 64 KB)</td>
+</tr>
+<tr>
+<td>N57</td>
+<td>Low</td>
+<td><strong>A ticker could step out of Ghostfolio's address for it, and a followed one could be any size</strong> (backlog item 130, read in #632). Adding a holding, following a ticker (the Watchlist, new in #632) and pricing one built Ghostfolio's address from the data source and symbol given, escaped, so a <code>/</code> couldn't change it, but <code>.</code> and <code>..</code> were left as they were: <code>/admin/gather/../&lt;symbol&gt;</code> asks another of Ghostfolio's admin addresses, with the homelab's sign-in. A phone allowed to edit Finances sends these. The Watchlist also kept a followed ticker's name and currency whatever their length, in the plan every read carries</td>
+<td><strong>Done:</strong> one helper, <code>symbolPath</code>, makes every such address and refuses an empty part, <code>.</code> or <code>..</code>; pricing, gathering and following all go through it, so nothing is asked of Ghostfolio for one. The Watchlist drops a symbol that is <code>.</code>, <code>..</code> or over 64 characters, or a data source over 40, and keeps a name to 200 bytes and a currency to 8. <code>TestASymbolStaysInItsAddress</code> (fails without the check: Ghostfolio is asked) and <code>TestAFollowedTickerIsSmall</code></td>
+</tr>
+<tr>
+<td>N58</td>
+<td>Low</td>
+<td><strong>Undo could put a thing back anywhere the Trash's own drive reaches</strong> (backlog item 98). Tidy Up's Undo (<code>tools/media/trash_restore.py</code>) moves a thing back only from directly inside the Trash of its old place's drive (M2's neighbour, round 16), but took the old place (<code>from</code>) from the trash log as written. A line naming something real in the home Trash and an old place among the programs that start at sign-in (<code>~/.config/autostart</code>), the shell's start file by <code>../</code>, or a folder reached through a link in a library, put it there. The log is under <code>data/</code>, so writing one needs the machine already, or a homelab moved in from someone else's file</td>
+<td><strong>Done:</strong> Undo puts a thing back only inside a folder Tidy Up looks after: a library, an inbox folder, a scrubber root, or the reports folder (where a music cleanup sets duplicates aside), with links and <code>..</code> resolved first (<code>in_media_root</code>); anything else stays in the Trash, and Undo says so. <code>test_a_crafted_log_puts_back_only_into_a_folder_tidy_up_looks_after</code> (fails without the check: all three are put back) and <code>test_the_inbox_and_the_reports_folder_are_put_back_too</code></td>
+</tr>
+<tr>
+<td>N59</td>
+<td>Low</td>
+<td><strong>The Inbox's Undo could move any file of the account to any place</strong> (backlog item 131, N58's neighbour). <strong>What I did today</strong>'s Undo (<code>tools/media/inbox.py</code> <code>undo</code>) took both the files to move (<code>files</code>) and where to put them (<code>from</code>) from <code>data/media-filed.jsonl</code> as written, checking only that each file exists. The record is under <code>data/</code>, which a homelab moved in from someone else's file brings, so a line there, offered with <strong>Undo</strong> under What I did today, could move the account's SSH key into Downloads, or a file into the programs that start at sign-in</td>
+<td><strong>Done:</strong> Undo takes only files inside a library and puts them back only inside an inbox folder, links and <code>..</code> resolved first (<code>inside</code>, which N58's check now shares); any other line is refused, and says so. <code>test_a_crafted_record_moves_only_library_files_into_an_inbox_folder</code> (fails without the check: the key is moved)</td>
+</tr>
+<tr>
+<td>N60</td>
+<td>Medium</td>
+<td><strong>A download's tags could take every album out of beets</strong> (backlog item 132). When a download replaces an album already in the library, Tidy Up (<code>tools/media/music_tidy.py</code> <code>file_music</code>) found the old one and took it out of beets with <code>albumartist:&lt;artist&gt; album:&lt;album&gt;</code>, built from the download's own tags. beets reads that as "contains" (so <em>Queen + Adam Lambert – Greatest Hits Live</em> went with <em>Queen – Greatest Hits</em>), and a tag starting with <code>:</code> as a pattern: <code>albumartist::.</code> is every album. A download tagged <code>:.</code>, filed twice, took every album out of beets' records (the files stay; beets' matching, duplicates and lyrics lean on them). Tried on the pinned beets 2.14.1</td>
+<td><strong>Done:</strong> both the lookup and the removal ask for exactly those names (<code>field:=~value</code>, any case), which matches that one album alone, <code>:.</code> included (tried on 2.14.1). <code>test_a_replaced_album_is_found_and_removed_by_its_exact_names</code> (fails without it: the query goes as <code>albumartist::.</code>)</td>
+</tr>
+<tr>
+<td>N61</td>
+<td>Low</td>
+<td><strong>Tidy Up's keys followed a redirect to any host</strong> (backlog item 133). Every call Tidy Up makes to Jellyfin, Tdarr, Plex, Audiobookshelf and Navidrome (<code>tools/media/media_common.py</code> <code>http_json</code>) went through Python's <code>urlopen</code>, which on a redirect carries every header but the body's to wherever <code>Location</code> points. A server, or anything answering at its address (a Plex address typed in, a port another program took), could send Tidy Up on to another host with <code>X-Emby-Token</code>, <code>x-api-key</code>, <code>Authorization</code>, <code>X-Plex-Token</code> or Navidrome's token</td>
+<td><strong>Done:</strong> a redirect is still followed, but to another host, scheme or port only <code>Accept</code> and <code>User-Agent</code> go along. <code>KeysOnARedirect</code> (fails without it: all five keys reach the other host; a redirect within the same host keeps them)</td>
+</tr>
+<tr>
+<td>N62</td>
+<td>Low</td>
+<td><strong>Needs a look could name and file anything its record listed</strong> (backlog item 134, N59's neighbour). <strong>It's a film…</strong>, <strong>It's an episode…</strong> and naming an album (<code>tools/media/inbox.py</code> <code>name_as</code>) act on the path Needs a look lists, and the app checks only that the path is in the needs record, which is under <code>data/</code> and comes with a homelab moved in from someone else's file. A crafted entry would rename and move a video, or a folder of songs, from anywhere in the account into a library</td>
+<td><strong>Done:</strong> <code>name_as</code> acts only on something inside an inbox folder, links and <code>..</code> resolved (<code>inside</code>, as N58 and N59). <code>test_only_what_is_in_an_inbox_folder_is_named_and_filed</code> (fails without it: the private video is filed)</td>
+</tr>
+<tr>
+<td>N63</td>
+<td>Low</td>
+<td><strong>An answer from outside was read whole, however large</strong> (backlog item 138). Every call Tidy Up makes over HTTP (<code>tools/media/media_common.py</code> <code>http_json</code>: lrclib.net for lyrics, MusicBrainz for an album, and the apps at home) read the whole reply into memory with no limit. A server that answers without end (a broken one, or anything answering at lrclib.net's or an app's address) could take the job's memory</td>
+<td><strong>Done:</strong> every reply is read to at most <code>MAX_ANSWER</code> (64 MB, room for a large library's list from Jellyfin); lrclib.net asks for 2 MB and MusicBrainz for 8 MB. Past the cap the call fails plainly: lyrics notes it and goes on to the next song, and naming an album says it couldn't ask MusicBrainz. <code>test_an_answer_is_read_only_up_to_its_cap</code> (a local server sending 5 MB to a 1 MB cap)</td>
+</tr>
+<tr>
+<td>N64</td>
+<td>Low</td>
+<td><strong>A move file carried Tidy Up's records of another computer's files</strong> (backlog item 135; closes the way in for N58, N59 and N62). <code>homelab move</code> packed, and move in unpacked, all of <code>data/</code>: Tidy Up's Trash log, its record of what it filed today, and Needs a look's list. Each names paths on the computer it was made on, which mean nothing on another; one someone else made is what N58, N59 and N62 had Undo and Needs a look act on</td>
+<td><strong>Done:</strong> neither end of a move carries <code>data/media-trash.jsonl</code>, <code>media-filed.jsonl</code> or <code>media-needs.json</code> (<code>internal/move</code> <code>skip</code>, used by both Pack and Unpack, so a bundle made elsewhere can't bring them either). <code>TestTidyUpsRecordsStayOnTheirComputer</code> (fails without it: all three go in the bundle and come out of a crafted one)</td>
+</tr>
+<tr>
+<td>N65</td>
+<td>Low</td>
+<td><strong>A zip in Downloads could fill the drive it was unpacked to</strong> (backlog item 137, seen in item 127). The Inbox (<code>tools/media/inbox.py</code> <code>unzip</code>) refused links, <code>../</code> and absolute paths, but unpacked however much a zip said it held: a download of a few kilobytes that says gigabytes would fill the drive, the homelab's own included when Downloads is on it</td>
+<td><strong>Done:</strong> the sizes the zip lists are added up first (Python's <code>zipfile</code> reads each file only to its listed size, so they hold), and a zip that would leave its drive less than 1 GB free (<code>UNZIP_SPARE</code>) isn't unpacked: the sweep says so and leaves it where it is. <code>test_a_zip_too_big_for_the_drive_is_not_unpacked</code> (fails without it: a 20 MB file from a zip under 1 MB is written to a drive with too little room)</td>
+</tr>
+<tr>
+<td>N66</td>
+<td>Low</td>
+<td><strong>Two Tidy Up jobs saving the same record could leave it damaged</strong> (backlog item 142, as item 19 was for <code>stopped.json</code>). The engines' records (<code>~/.homelab-media/&lt;name&gt;.json</code>, <code>tools/media/media_common.py</code> <code>save_state</code>) were saved through one fixed <code>&lt;name&gt;.tmp</code>. A film or TV scan (no lock) and Collect (locked) both keep <code>movies.json</code>/<code>tv.json</code>, so one could rename the other's half-written file into place; the next read finds it damaged and starts a fresh record, forgetting which videos Tdarr is shrinking</td>
+<td><strong>Done:</strong> each save writes a temporary file of its own (<code>mkstemp</code>, 0600, in the same folder) and renames it into place, removing it if the save fails. <code>test_a_save_leaves_another_writers_temporary_file_alone</code> (fails without it: the other writer's file is overwritten and moved)</td>
+</tr>
+<tr>
+<td>N67</td>
+<td>Low</td>
+<td><strong>A download built to hang a decoder could hold Tidy Up for good</strong> (backlog item 148). Filing new music runs beets on the download (<code>tools/media/music_tidy.py</code> <code>Beet</code>), which decodes and fingerprints it, under Tidy Up's lock and with no time limit: a crafted file that hung the decoder would hold the lock, and every Tidy Up job behind it, until someone pressed Stop</td>
+<td><strong>Done:</strong> each beets call has an hour, room for a big album with every lookup, and past it the job says so plainly. Left: <code>books_organizer.py</code>'s <code>sips</code> (a cover) and <code>calibredb set_metadata</code>/<code>embed_metadata</code> have none either, but that engine is vendored and kept unchanged (<code>test_vendored_engines_are_unchanged</code>). <code>test_the_inbox_beets_call_has_a_timeout</code></td>
+</tr>
+<tr>
+<td>N68</td>
+<td>Low</td>
+<td><strong>Lyrics from outside went into songs as they came</strong> (backlog item 151). <strong>Add lyrics</strong> writes LRCLIB's text into each song's tags or a <code>.lrc</code> (<code>tools/media/music_tidy.py</code> <code>write_lyrics</code>), which Navidrome, Jellyfin and every player show. Only line endings and a byte-order mark were cleaned: control characters (a NUL, which ends some players' reading; an escape sequence) went in, at any length up to the 2 MB an answer may be (N63)</td>
+<td><strong>Done:</strong> lyrics are stripped of control characters but the newline and tab, and lyrics longer than any song's (<code>MAX_LYRICS</code>, 100,000 characters) aren't written: the job counts the song as one it couldn't write. <code>test_lyrics_from_outside_are_plain_text_of_a_sensible_size</code></td>
+</tr>
+<tr>
+<td>N69</td>
+<td>Low</td>
+<td><strong>Two secrets were handed to programs as arguments</strong> (backlog item 113). Frigate's broker made its password file with <code>mosquitto_passwd -b … "$FRIGATE_MQTT_PASSWORD"</code> at each start, and Firefly III's cron called <code>/api/v1/cron/&lt;token&gt;</code> with <code>wget</code> each night, the token written into its crontab. On Linux every account on the computer sees a container's command lines (<code>ps</code>), so each was readable for a moment, as N48 was for Kopia</td>
+<td><strong>Done:</strong> the broker's password goes through the shell's own <code>printf</code> (no process of its own) into <code>mosquitto_passwd</code>'s prompt; the cron keeps the token in a 0600 file, its crontab runs a job file, and the job sends the request with <code>printf</code> and <code>cat</code> into <code>nc</code>, holding it open up to 15 minutes (as <code>wget</code>'s own read timeout) since busybox's <code>nc</code> hangs up when its input ends, before Firefly answers. Tried on real Docker with the rendered compose commands, Firefly III itself (<code>fireflyiii/core</code>) answering the cron: <code>200</code> with its jobs' report, as <code>wget</code> got; the broker takes the right password (a colon and a <code>$</code> in it) and refuses a wrong one, its file holds only the hash; the cron's crontab and every process's arguments hold no token while the job runs, and without the held input nginx logged <code>499</code> (the client gone before the answer). <code>TestNoSecretAsAnArgument</code> (fails without it on both lines; environment values are where secrets belong, N48, so <code>KEY: value</code> lines are left)</td>
+</tr>
+<tr>
+<td>N70</td>
+<td>Low</td>
+<td><strong>The books engine's tools could hang on a file someone else made</strong> (N67's remainder; the owner's choice, Nov 12). <code>books_organizer.py</code> (the owner's, vendored and kept unchanged) runs <code>sips</code> on a cover and <code>calibredb set_metadata</code>/<code>embed_metadata</code> on books with no time limit, under Tidy Up's lock</td>
+<td><strong>Done:</strong> the books jobs start it through <code>tools/media/books_run.py</code>, which leaves the engine as it is and gives each tool call that has no limit of its own one (60 s for <code>sips</code>, an hour for the rest); the engine's own error handling says the step failed. <code>BooksRunWithLimits</code> and <code>TestBooksEngineRunsWithLimits</code>; <code>test_vendored_engines_are_unchanged</code> still holds</td>
+</tr>
+<tr>
+<td>N71</td>
+<td>Low</td>
+<td><strong>Another account could quit the tray icon, or keep it from starting</strong> (backlog items 105 and 166). The menu bar item (the tray icon on Windows and Linux) listened on <code>127.0.0.1:47231</code>: any process of any account on the computer could send it "quit", and another account's process holding that port first meant this account's item never started ("another tray is running")</td>
+<td><strong>Done:</strong> it listens on <code>tray.sock</code> in the account's own folder, beside the engine's socket (0700, the socket 0600; the same kind of socket the engine already serves on every system), so no other account can reach or take it (where that path is too long for a socket, as under a long home folder on macOS, it is a folder of the account's own under its temporary folder, refused if it is a link or another account's); <code>homelab quit</code> asks there, and at the old address for an older tray. <code>TestTheTrayListensWhereOnlyThisAccountCan</code> (another account holding the old port changes nothing), <code>TestASecondTrayDoesNotStartAndAStaleSocketIsReplaced</code>, <code>TestQuitReachesAnOlderTray</code>, <code>TestATooLongTrayPathMovesToAShortOne</code>, <code>TestTheTrayFolderMustBeThisAccountsOwn</code></td>
+</tr>
+<tr>
+<td>N72</td>
+<td>Low</td>
+<td><strong>A page sent to a phone was not checked again as it was passed on</strong> (backlog item 167, from #654, Send to my phone). The desktop app checks that a phone may open a page when it sends it, and leaves it in <code>data/phone-sent/</code>; the companion passed it on up to two minutes later to whichever phone ID it named, so a phone made a wall screen, given to a member or with Finances taken away in between, or a file there the desktop app didn't write, could still be sent it</td>
+<td><strong>Done:</strong> the companion's stream checks again with the phone as it is paired at that moment (<code>passOpen</code>: <code>MayOpen</code>, a member's own apps by <code>ForMember</code>), and a removed phone gets nothing. <code>TestASendIsCheckedAgainAsItIsPassedOn</code></td>
+</tr>
+<tr>
+<td>N73</td>
+<td>Low</td>
+<td><strong>A project's release notes reached the terminal as they were</strong> (backlog item 172). <code>homelab updates notes</code> printed each release's tag, name and notes as GitHub gave them, and those are any upstream project's words (or, through an image's source label, any project's): an escape in them could rewrite the screen, set the window's title, or in some terminals the clipboard. An image label naming <code>.</code> or <code>..</code> as its project made the homelab ask another of GitHub's API addresses</td>
+<td><strong>Done:</strong> control characters are taken out of the tag, name and notes (the notes keep their line breaks), also from a copy cached before; a release's link is kept only on <code>https://github.com/</code>; a project named <code>.</code> or <code>..</code> is none. <code>TestAReleaseIsPlainText</code></td>
+</tr>
+<tr>
+<td>N74</td>
+<td>High</td>
+<td><strong>A household member's own Finances were in no backup</strong> (found Nov 13 while planning private finances). A member's phone keeps its own plan, ledger and receipts in <code>data/members/&lt;username&gt;/data</code>, apart from the household's; the nightly copy of the homelab's records took <code>data/*.json</code>, <code>people</code>, <code>sso</code> and <code>finance-receipts</code>, and no Duplicati job mounts <code>data/</code> whole, so a lost or failed disk lost every member's Finances</td>
+<td><strong>Done:</strong> <code>members</code> is one of the record folders the nightly backup copies into <code>recovery-staging/secrets/data</code>, so the encrypted Homelab Secrets job takes them off-site with the household's (links are not followed, as for the rest). <code>TestCopyRecordsTakesAMembersOwnFinances</code></td>
+</tr>
+<tr>
+<td>N75</td>
+<td>Low</td>
+<td><strong>Card prices followed a redirect anywhere</strong> (read in #662, Finances' card prices from TCGdex). The price service's questions and pictures went through a client that followed any redirect: a question, which carries a card's name, would go on to whatever host TCGdex's answer named (in the clear, were it http), and a picture said to come "only from <code>assets.tcgdex.net</code> over https" was checked at its first address only</td>
+<td><strong>Done:</strong> both follow a redirect only to TCGdex's own hosts (the API's and the pictures'), over https, at most 5 times (<code>cardprice.sameService</code>). <code>TestARedirectStaysWithTheService</code></td>
+</tr>
+<tr>
+<td>N76</td>
+<td>High</td>
+<td><strong>The synced Files are in no backup, and nothing says so</strong> (found Nov 13 in usability task 5). Syncthing keeps the household's synced folders in <code>SYNC_ROOT</code> (default <code>./data/sync</code>); Duplicati mounts neither it nor any parent of it, none of <code>HomelabJobs</code> takes it, <code>backup.CopyRecords</code> leaves it out on purpose, and <code>docs/Backups.md</code>'s "What is covered" doesn't list it. Syncthing passes a deletion on to every device, so a file deleted or overwritten by mistake has no copy anywhere</td>
+<td><strong>Done</strong> (the owner chose, Nov 13, that the security session fix it): Duplicati mounts <code>SYNC_ROOT</code> read-only at <code>/source/sync</code>, and a <strong>Homelab Files</strong> job (daily 05:45, made once the folder has files, waiting for its schedule) backs it up encrypted beside the rest. A homelab set up before it gets the job from the nightly backup, which makes any homelab job missing once Setup has made the others; "What is covered" lists it. <code>TestTheSyncedFilesAreBackedUp</code>, <code>TestTheNightAddsANewBackupJob</code></td>
+</tr>
+<tr>
+<td>N77</td>
+<td>Low</td>
+<td><strong>qBittorrent lets its own loopback in without its login</strong> (arr-loop item 2, a choice the owner looks at before it merges). So Gluetun can hand qBittorrent the VPN's forwarded port on every connect (<code>VPN_PORT_FORWARDING_UP_COMMAND</code>, Gluetun's own documented way), qBittorrent's <em>Bypass authentication for clients on localhost</em> is on (<code>bypass_local_auth</code>, set by Connect apps; <code>WebUI\LocalHostAuth=false</code> in the file a new install writes). Who can use it: only what runs in Gluetun's network namespace, which is Gluetun and qBittorrent (<code>network_mode: service:gluetun</code>). This computer reaches the published port through Docker's port forwarding, and the proxy from its own container, so both arrive from another address and still sign in; qBittorrent's reverse-proxy support, which could take a client's word for its address, stays off as its default. A process inside Gluetun's container could already stop the VPN through its control server (N39)</td>
+<td><strong>Accepted, pending the owner's look:</strong> nothing outside the two containers gains anything. The alternative, the password in Gluetun's command, would put it in Gluetun's settings and log. Tests: <code>TestQbittorrentTakesTheVPNsPort</code>, <code>TestGluetunGivesQbittorrentItsPort</code>, <code>TestFirstConfigSignsInWithThePassword</code></td>
+</tr>
+<tr>
+<td>N78</td>
+<td>Low</td>
+<td><strong>A Mac app signed with a certificate of the household's own took an update from any signer</strong> (Q review of #908, Nov 26). The Mac updater held a new build to the installed one's Team ID (N24), but a self-signed certificate (<code>docs/Releasing.md</code>) has none, so such an app took any signed or ad-hoc build, held to its build provenance alone (N51)</td>
+<td><strong>Fixed:</strong> the new app must also meet the installed one's designated requirement (<code>codesign -d -r-</code>, which names its certificate), checked with <code>codesign --verify --deep --strict -R</code>, or it is not installed and the app says why. An ad-hoc app, whose requirement is only its own code hash, keeps nothing and updates as before, on its provenance. A new certificate (renewed, or a move to a Developer ID) is refused once: download that build from the release page. <code>TestAMacUpdateKeepsItsDesignatedRequirement</code> failed before (another certificate's build and an ad-hoc one were taken)</td>
+</tr>
+<tr>
+<td>N79</td>
+<td>Medium</td>
+<td><strong>Your own app's settings went on a command line</strong> (Q review of #911, Nov 26). Adding your own app, from the computer or the web page, ran <code>homelab custom add</code> with <code>--env KEY=value</code> for each setting, and those are often a database password or an API key: while it ran, anyone on the machine could read them in the process list. On the web page, <code>AddCustom</code> also took them over plain http</td>
+<td><strong>Fixed:</strong> both send the settings on the command's input, as <code>--env-stdin</code> KEY=value lines (<code>custom.AddArgs</code>), and refuse one with a line break, so it can't set another. The web page's <code>AddCustom</code> is https only, as Plan and Install are. <code>TestAddArgsKeepSettingsOffTheCommandLine</code>, <code>TestCustomAddReadsSettingsFromItsInput</code> and <code>TestWebAddCustomIsHTTPSOnly</code> failed before</td>
+</tr>
+</tbody>
+</table>
+<h2 id="review-the-phone-companion-through-the-tunnel-november-2026">Review: the phone companion through the tunnel (November 2026)<a class="headerlink" href="#review-the-phone-companion-through-the-tunnel-november-2026" title="Permanent link">&para;</a></h2>
+<p>The owner asked for the iPhone app away from home without Tailscale (ADR-0023). This puts one address of the companion, which holds Finances, on the internet, so it was reviewed before it merged, against someone on the internet, Cloudflare itself, someone who stole a phone, and someone who copied a pass or a message.</p>
+<p><strong>What is exposed:</strong> <code>https://&lt;the companion's hostname&gt;/api/tunnel</code>, POST only, behind Cloudflare Access. Nothing else of the companion answers through the tunnel: the page, pairing, <code>/api/call</code>, <code>/api/me</code>, <code>/api/events</code> and the calendar are refused there before anything is read (<code>TestTheTunnel</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>What they try</th>
+<th>What stops them</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anyone on the internet</td>
+<td>Reach the companion</td>
+<td>Access stops a request without the household's service token at Cloudflare. If Access were turned off or the hostname set up by mistake, the companion still needs Access's signed pass, and its sealed message</td>
+<td><code>TestTheTunnelNeedsAccesssPass</code></td>
+</tr>
+<tr>
+<td>Anyone with a pass of their own</td>
+<td>Another Cloudflare team's pass, another application's, a person's login, or one signed by a key that isn't the team's</td>
+<td>The pass is checked against the team's own keys, the application's audience, the team's issuer, the household's service token (<code>common_name</code>), and its expiry</td>
+<td><code>TestTheTunnelNeedsAccesssPass</code></td>
+</tr>
+<tr>
+<td>Cloudflare, or whoever reads the tunnel</td>
+<td>Read Finances, or change a request</td>
+<td>Every request and answer is sealed end to end (AES-256-GCM) with a key agreed at home (X25519); Cloudflare sees which phone and the size, nothing more. A changed box doesn't open</td>
+<td><code>TestTheTunnel</code> (answers don't show their contents), <code>TestTheTunnelNeedsThePhone</code></td>
+</tr>
+<tr>
+<td>Someone who copied a sealed request</td>
+<td>Send it again</td>
+<td>A request carries its time (2 minutes either way) and each is taken once</td>
+<td><code>TestTheTunnelNeedsThePhone</code></td>
+</tr>
+<tr>
+<td>Someone with the service token, or a valid pass</td>
+<td>Ask without the phone</td>
+<td>The message must be sealed with that phone's key and carry its device token</td>
+<td><code>TestTheTunnelNeedsThePhone</code></td>
+</tr>
+<tr>
+<td>Whoever has a lost or stolen phone</td>
+<td>Keep using it</td>
+<td>Unpair on the computer cuts it off at once (its key and token go); Face ID on the phone, as at home; only looking, never a change</td>
+<td><code>TestTheTunnelNeedsThePhone</code></td>
+</tr>
+<tr>
+<td>Someone guessing</td>
+<td>Many tries</td>
+<td>10 wrong attempts lock the address, or the phone, out for 10 minutes</td>
+<td><code>TestTheTunnelLocksOutAfterWrongAttempts</code></td>
+</tr>
+<tr>
+<td>Someone on the home Wi-Fi</td>
+<td>Catch the key at pairing</td>
+<td>The key is agreed (X25519), never sent; and only for a pairing over an encrypted link, never plain Wi-Fi, never a wall screen</td>
+<td><code>TestTheTunnelKeyIsGivenOnlyWhereItIsSafe</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What a phone may do through the tunnel:</strong> look only. A method that changes anything (<code>Method.Change</code>), anything at the Finances edit level (N31), the household's settings (<code>Private</code>), streams, and anything a phone may not do at home are refused, sealed, with words saying it waits until home. Finances go only to a phone already allowed to see them.</p>
+<p><strong>Left as it is:</strong>
+- Cloudflare learns that a phone is in use, when, and how much it sends, but not what.
+- The sealing key is in <code>data/phones.json</code> (0600), since it can't be kept as a hash. Whoever can read that file can already read <code>data/finance.json</code> beside it.
+- The team's keys are fetched from Cloudflare; the address is made from a team name checked as one DNS label, so it can't be pointed elsewhere.
+- Lockouts are kept in memory: restarting <code>homelab serve</code> clears them. Cloudflare's own rate limits stand in front.</p>
+<h2 id="review-the-record-of-what-was-done-november-2026">Review: the record of what was done (November 2026)<a class="headerlink" href="#review-the-record-of-what-was-done-november-2026" title="Permanent link">&para;</a></h2>
+<p><code>internal/history</code> keeps what was done in <code>data/homelab.db</code>, the homelab's first SQLite file (ADR-0022).</p>
+<ul>
+<li><strong>What it stores:</strong> one line per thing done (<em>Restarted Immich</em>, <em>Changed settings: QUIET_HOURS</em>, <em>Changed Finances' transactions</em>), its kind, the app's id, when, and who did it: <em>this computer</em>, a phone by the name it paired with, <em>the watchdog</em>, or <em>the nightly update</em>. Never a setting's value, a secret, or an amount of money: settings are named only, and Finances says only what kind of thing changed. A household member's own Finances are never recorded. Lines are cut at 500 characters and kept to one line without control characters.</li>
+<li><strong>Who can read it:</strong> this account (the file and its <code>-wal</code> and <code>-shm</code> files are 0600, made so before SQLite opens them); <code>homelab history</code>; the desktop app (<code>History</code>); and the owner's paired phones through the companion's look-only <code>History</code> call, every line through <code>phoneLog</code>'s redaction of <code>.env</code>'s secrets and anything shaped like a token. A member's phone and a wall screen can't call it (N34).</li>
+<li><strong>The alert record</strong> (<code>alerts</code>, Nov 11): each alert the homelab sent, when it cleared, and who snoozed it. It never holds an amount of money: Finances' reminders and the weekly summary are kept only as a plain line (<code>notify.Message.Kept</code>; <code>TestAlertIsKept</code> reads the database's files for the amounts). The owner's phones read it through the look-only <code>AlertLog</code>, every line through <code>phoneLog</code>'s redaction (<code>TestAlertLogFromAPhone</code>); a wall screen gets it without which phone snoozed one; a member's phone can't call it.</li>
+<li><strong>How long:</strong> 90 days, and at most 20,000 entries (the newest), trimmed on every write.</li>
+<li><strong>Backups:</strong> the nightly Secrets backup takes a copy made through SQLite (<code>VACUUM INTO</code>), encrypted with <code>.env</code> and the other records, never the file copied mid-write.</li>
+<li><strong>Who it names:</strong> a phone's own name, as its owner gave it at pairing, and reached from the companion's verified caller (<code>companion.Caller</code>), passed to the command it runs (<code>HOMELAB_ACTOR</code>). A terminal user can set that variable by hand, which only changes the line they write about themselves.</li>
+</ul>
+<h2 id="independent-review-of-544-to-560-november-2026">Independent review of #544 to #560 (November 2026)<a class="headerlink" href="#independent-review-of-544-to-560-november-2026" title="Permanent link">&para;</a></h2>
+<p>Everything merged from #544 to #560 was read again by a session that wrote none of it. What was found is N31 to N34 above; what was checked and holds:</p>
+<ul>
+<li><strong>Home only can't remove the household's own work (#559):</strong> <code>Unpublish</code> drops only a tunnel rule for the app's exact hostname that sends it to the proxy (as Publish writes it), and a CNAME only when it points at this tunnel; a rule for another service, a wildcard, the catch-all, and a record of another kind or pointing elsewhere are left and named (<code>TestUnpublish</code>, <code>TestAwayOffKeepsAnAppHomeOnly</code>).</li>
+<li><strong>Who can publish an app (#559, #560):</strong> <code>SetAppSetting</code> is <code>Change</code>, so a phone that only looks is refused, a member's phone is refused (not <code>Member</code>), a wall screen has no changes, and the tunnel refuses it; on the iPhone it asks for Face ID first. The app id must be in the catalog and the hostname is made from the catalog's subdomain, so nothing a phone sends reaches Cloudflare's API but a known app; DNS names and record ids are escaped.</li>
+<li><strong>The tunnel's locks (#544 to #548):</strong> Access's pass is checked for RS256, the team's own keys (2048-bit or more, fetched only from <code>&lt;team&gt;.cloudflareaccess.com</code>), audience, issuer, the service token and expiry; a sealed request is AES-256-GCM bound to its phone, its time within 2 minutes, each taken once (kept 4 minutes, past the window); an answer is bound to its request; wrong attempts lock out. A header that claims Cloudflare only makes a request stricter.</li>
+<li><strong>Links and alert buttons (#549, #550):</strong> <code>homelab://</code> carries no secret and changes nothing by itself: an action waits in a dialog for a tap, then goes through the button's own path (Face ID, and Stop asks again), only on a phone allowed changes. The computer sends only links it built from a valid app id and a known action.</li>
+<li><strong><code>/api/me</code>'s computer info (#551 to #553):</strong> only to a paired device; the version, the call names and the features, the same for every device and already in the public source.</li>
+<li><strong>The *arr apps resting (#554):</strong> it stops nothing while a job holds the lock, each stop is noted in <code>data/stopped.json</code> so the watchdog leaves it, and the apps' keys are read from their own config and sent only to them, at home.</li>
+<li><strong>The record of what was done (#555):</strong> every query is parameterised (a search's <code>%</code> and <code>_</code> escaped); settings are named, never their values; Finances only by kind, never a member's; the files are 0600.</li>
+<li><strong>Databases (backlog item 60):</strong> every database in the catalog (19 today: Postgres, Valkey, Redis, Meilisearch) is on its own stack's network, none on <code>homelab</code>; <code>TestDatabasesStayOffTheSharedNetwork</code> keeps it so.</li>
+<li><strong>CrowdSec's API on the shared network (backlog item 59):</strong> any app on <code>homelab</code> reaches <code>crowdsec:8080</code> and the AppSec listener on 7422, but reading decisions and asking AppSec both need the bouncer key, and adding or removing a ban needs a machine login: a new machine stays pending until <code>cscli machines validate</code> inside the container, as the homelab never turns on auto-registration. An app could only knock.</li>
+<li><strong>A hand-kept catch-all in the tunnel (backlog item 65):</strong> covered by N33: when such a rule and a wildcard record would carry a home-only app, Set up the domain and <code>homelab away off</code> say so.</li>
+<li><strong>N21, fixed after its test:</strong> the tunnel's network is made by every start, not just <code>install</code>, so an existing install gets it from its next update; cloudflared alone is on it, at an address Docker never hands out, so the danger (every visitor one address CrowdSec could ban) cannot come from a restart; and the proxy job's real-Docker run now checks who can name a visitor.</li>
+<li><strong>Vaultwarden on a public name (backlog item 61):</strong> sign-ups are closed by default (<code>VAULTWARDEN_SIGNUPS_ALLOWED=false</code>) and no <code>ADMIN_TOKEN</code> is ever set, so its <code>/admin</code> page is off.</li>
+<li><strong>Uptime Kuma's pages (backlog item 62):</strong> it is <code>admin: true</code>, which <code>homelab validate</code> refuses to make public, so its status pages and push URLs are on the home network only.</li>
+<li><strong>Homarr's <code>SECRET_ENCRYPTION_KEY</code> (backlog item 63):</strong> 32 random bytes from the system's generator (<code>envfile.NewSecret</code>), kept in <code>.env</code> (0600), redacted from reports and phones' logs as a secret by its placeholder (N3), and carried only by the encrypted Secrets backup.</li>
+<li><strong>The app's link to the agent on Windows (backlog item 64):</strong> a Unix socket in the account's own folder (<code>%LocalAppData%\homelab-wizard\engine.sock</code> on Windows, which only the account, SYSTEM and administrators may open; <code>$XDG_RUNTIME_DIR</code> or the cache folder, 0700, elsewhere, the socket 0600), serving only reads (<code>/v1/hello</code>, <code>/v1/status</code>, <code>/v1/events</code>, <code>/v1/cards</code>): nothing on it changes anything, and another account can't reach it.</li>
+<li><strong>The database dumps in the backup's staging folder (backlog item 73):</strong> each dump and volume archive is written to a hidden <code>.partial</code> file in a folder made 0700, removed if the dump fails or is incomplete, and set 0600 before it is renamed into place (<code>internal/backup</code>; the 0600 is tested). Another account on the computer cannot read them between runs, and a failed run leaves none behind.</li>
+<li><strong>The ntfy token in Duplicati's alert URL (backlog item 74):</strong> it is the publisher account's token, <code>write-only</code> on the five alert topics and nothing else (<code>homelab notify setup</code>). Someone who can see Duplicati's job settings could publish a false alert to the household's phones. But seeing those settings means having Duplicati itself, which reads every backup, so the token adds nothing to that.</li>
+<li><strong>Beszel's agent on the host network (backlog item 75):</strong> it listens on every interface (<code>BESZEL_AGENT_PORT</code>), but it answers only a hub that holds the private key matching <code>KEY</code>, so a device at home gets nothing from it. On Docker Desktop and OrbStack the host network is the runtime's VM. Beszel's own same-machine option, a Unix socket in a shared volume, would close the port too, but every existing hub would have to add its system again: worth doing at a fresh install, not by surprise.</li>
+<li><strong>Kopia's server (backlog item 76):</strong> <code>--insecure</code> means no TLS on its own port, which is this machine's alone (<code>BIND_IP</code>). People reach it through the proxy (HTTPS) or Tailscale (HTTPS), and the plain hop is container to container. Its password (<code>KOPIA_SERVER_PASSWORD</code>) is made random in <code>.env</code> and redacted from reports.</li>
+<li><strong>Sign-ups left open after the first account (backlog item 70):</strong> every public app is closed to strangers after its first account. Immich, Navidrome, Audiobookshelf and Komga have no self sign-up (the admin makes accounts), Calibre-Web's public registration is off by default, Paperless's <code>ACCOUNT_ALLOW_SIGNUPS</code> is off once it has a user, and Vaultwarden's sign-ups are off. The apps that keep sign-up open (Linkwarden, Karakeep, Memos, Wallos, Homebox) are not public, so it reaches the home network and the tailnet only, where the family makes its accounts. Each one's page says how to close it.</li>
+<li><strong>Every app that reads the client's address (backlog item 69):</strong> through the proxy, N21 makes the proxy set both <code>X-Real-IP</code> and <code>X-Forwarded-For</code> to the one address it settled on (the tunnel's visitor, or the device itself), so whichever header an app reads (Vaultwarden <code>X-Real-IP</code>, Nextcloud and Firefly III <code>X-Forwarded-For</code>, Pocket ID <code>TRUST_PROXY</code>, Immich, Paperless), it is told the truth; the proxy job's echo app checks the header. What is left is an app's own port, item 68.</li>
+<li><strong>CSV a spreadsheet would run (backlog item 77):</strong> the two CSVs made to be opened in a spreadsheet, Finances' Reports and its money ahead, put an apostrophe before any cell that starts with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, a tab or a return (<code>cell</code> in <code>web/src/finances/reportData.ts</code> and <code>exportData.ts</code>). Amounts stay numbers, so a payee or a bank reference someone else wrote is never run as a formula. The data export (<code>internal/export</code>) writes every database's tables as they are, for another service to import, so changing a cell there would corrupt the copy. It is not offered as a spreadsheet.</li>
+<li><strong>Investments (#558):</strong> no new network call, log line or alert: Ghostfolio's counts are compared with its own buys and sales on the machine, and the tests use made-up numbers.</li>
+</ul>
+<h2 id="what-leaves-this-computer-and-on-whose-click-november-2026">What leaves this computer, and on whose click (November 2026)<a class="headerlink" href="#what-leaves-this-computer-and-on-whose-click-november-2026" title="Permanent link">&para;</a></h2>
+<p>Every request the homelab's own code makes to the internet, what it carries, and what starts it (quality-loop Q3). The apps themselves (Immich's map tiles, Jellyfin's metadata, and so on) make their own; this is the homelab's. Each new call out is added here in the pull request that adds it.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Goes to</th>
+<th>What is sent</th>
+<th>When, and on whose click</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Get the real logo (<code>internal/sitelogo</code>)</td>
+<td>The company's own website, as typed or guessed (<code>sites.ts</code>), public addresses only (N46)</td>
+<td>A plain GET of its home page and its icon: no cookies, no plan, no amount</td>
+<td>Only when the household clicks <strong>Get the real logo</strong> or <strong>Get them all</strong> in Finances, from the computer; nothing on its own</td>
+</tr>
+<tr>
+<td>Card prices (<code>internal/cardprice</code>)</td>
+<td>TCGdex (<code>api.tcgdex.net</code>, <code>assets.tcgdex.net</code>)</td>
+<td>A card's name, then TCGdex's own id for it</td>
+<td>Only on <strong>Update prices</strong>; see the next section</td>
+</tr>
+<tr>
+<td>An app's release notes (<code>internal/releases</code>)</td>
+<td>GitHub's API (<code>api.github.com</code>)</td>
+<td>The app's GitHub project, to list its releases newer than the version it runs</td>
+<td>When the household looks at an update (Status' <strong>Update apps</strong>, an app's page, <code>homelab updates notes</code>); cached 6 hours</td>
+</tr>
+<tr>
+<td>The homelab's own update (<code>internal/upgrade</code>, <code>internal/selfupdate</code>)</td>
+<td>GitHub (<code>api.github.com</code>, the release files, <code>git fetch</code> of this repository)</td>
+<td>Nothing of the household's: which build to fetch, and the download</td>
+<td>The app looks every 15 minutes, the folder at most every 10; installing waits for <strong>Update now</strong>, or for the app to quit when Settings › This Mac says so</td>
+</tr>
+<tr>
+<td>DNS records (<code>internal/domain</code>)</td>
+<td>Cloudflare's API (<code>api.cloudflare.com</code>), with the household's token</td>
+<td>The app names and the home address the records point at</td>
+<td>When the household sets up a domain, adds an app with an address, or the home address changes (the watchdog)</td>
+</tr>
+<tr>
+<td>Explain (<code>internal/explain</code>)</td>
+<td>Ollama, on this computer or another machine of the household's</td>
+<td>An app's recent log, every value from <code>.env</code> taken out first</td>
+<td>Only on <strong>Explain this</strong> on an app's page</td>
+</tr>
+<tr>
+<td>Tidy Up's lookups</td>
+<td>LRCLIB, MusicBrainz and the others in <strong>Posture</strong> above</td>
+<td>A song's or book's title, artist, album and length</td>
+<td>On <strong>Add lyrics</strong>, a review, or new music filed (each can be turned off); see Posture</td>
+</tr>
+<tr>
+<td>Image pulls</td>
+<td>Each app's image registry (Docker Hub, GitHub's, Quay)</td>
+<td>Which image and version</td>
+<td>Installing an app, and the nightly updates</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing here sends an amount, a balance, a payee, an account, a password or a key, apart from the Cloudflare token to Cloudflare itself. <code>homelab report</code> and the logs are checked against a <code>.env</code> of distinctive fake secrets (backlog item 11); checking them against a Finances plan's payees and amounts is the next part of Q3.</p>
+<h2 id="finances-one-outside-source-card-prices-november-2026">Finances' one outside source: card prices (November 2026)<a class="headerlink" href="#finances-one-outside-source-card-prices-november-2026" title="Permanent link">&para;</a></h2>
+<p>Finances reads nothing from the internet but this, which the owner asked for (Nov 13): <strong>Update prices</strong> on the Collection reads TCGplayer's prices and the cards' pictures from TCGdex (<code>internal/cardprice</code>).</p>
+<ul>
+<li>Only on the click that asks, from the computer (or a phone allowed to change Finances, through the computer). Nothing reads on its own.</li>
+<li>What is sent: a card's name, to find it (<code>api.tcgdex.net/v2/en/cards?name=eq:…</code>), then the id TCGdex gave it. Never what was paid, how many, a grade, an account, a balance or any other part of the plan; a card's number and set narrow the answer on the computer, not in the question. <code>TestUpdatePrices</code> checks what goes out.</li>
+<li>A picture comes only from <code>assets.tcgdex.net</code> over https (a redirect, for a picture or a question, only to TCGdex's own hosts over https: N75), at most 2 MB, a JPEG, PNG or WebP by its own bytes and at most 2,048 pixels on a side; it is saved on the computer (<code>data/finance-cards/</code>) and every screen shows it from there.</li>
+<li>An answer is read up to 4 MB; a price over $10 million is not one. A failure to reach TCGdex changes nothing.</li>
+</ul>
+<h2 id="sre-audit-data-loss-and-the-phones-powers-november-2026">SRE audit: data loss and the phone's powers (November 2026)<a class="headerlink" href="#sre-audit-data-loss-and-the-phones-powers-november-2026" title="Permanent link">&para;</a></h2>
+<p>The reliability reset's audit is <a href="../SRE-Audit-2026-11/">SRE-Audit-2026-11</a>. For this page:</p>
+<ul>
+<li><strong>Nothing a phone or the web page can call deletes the apps' data or the backups</strong> (the owner, Nov 27, 2026). The web page's <em>Take the homelab off this machine</em> (#916) and its <code>cleanup --volumes</code> are gone (C1). That stays on the computer, behind its typed confirmation. <code>TestNoWipeFromThePhone</code> and <code>TestServedCodeNamesNoDeletingCommand</code> fail if one comes back.</li>
+<li><strong><code>homelab logs --explain</code> hides <code>.env</code>'s values from the model</strong>, as the app and a phone already did (H4).</li>
+<li><strong>A home-only app is checked to be off the internet, not assumed so</strong> (ISSUE-0025, Nov 28): the watchdog, <code>doctor</code> and <code>domain status</code> ask Cloudflare's public resolver for each home-only app's name, and alert when it gives a public address. That is how Vaultwarden and Paperless-ngx, left on the tunnel from before they were kept home only, would have been caught.</li>
+</ul>
+<h2 id="incident-response">Incident response<a class="headerlink" href="#incident-response" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Look: <code>cscli alerts list</code>, the proxy logs, the app's logs.</li>
+<li>Contain: stop the app (<code>./homelab stop &lt;app&gt;</code>), or remove its public hostname by setting <code>public: false</code> and rerunning <code>./homelab domain setup</code> (the tunnel route stays until removed in Cloudflare; delete it there too).</li>
+<li>Ban by hand if needed: <code>./homelab compose crowdsec exec crowdsec cscli decisions add --ip &lt;address&gt; --duration 24h</code>.</li>
+<li>Rotate any secret that might have leaked (the app, <code>.env</code>, Vaultwarden).</li>
+<li>Write it up in <a href="../Known%20Issues/">Known Issues</a>.</li>
+</ol>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../Networking/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Networking">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Networking
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../Usability/" class="md-footer__link md-footer__link--next" aria-label="Next: Usability">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Usability
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

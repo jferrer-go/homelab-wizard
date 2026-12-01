@@ -1,0 +1,2750 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Your household's photos, passwords, documents, money, music, and books, on a computer you own.">
+      
+      
+      
+        <link rel="canonical" href="https://snooper42.github.io/homelab-wizard/apple-client/">
+      
+      
+        <link rel="prev" href="../docs/Parity/">
+      
+      
+        <link rel="next" href="../docs/Host/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>The iPhone and iPad app - Homelab Wizard</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#homelab-native-iphone-and-ipad-client" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Homelab Wizard" class="md-header__button md-logo" aria-label="Homelab Wizard" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Homelab Wizard
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              The iPhone and iPad app
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="blue"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="blue"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Snooper42/homelab-wizard" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Snooper42/homelab-wizard
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Homelab Wizard" class="md-nav__button md-logo" aria-label="Homelab Wizard" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    Homelab Wizard
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Snooper42/homelab-wizard" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Snooper42/homelab-wizard
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Tour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A tour of the app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Getting%20Started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Everyday%20Tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Everyday tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing a new build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Upgrading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run it
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Run it
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Runbooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runbooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Automation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Backups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Tidy%20Up/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tidy Up
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Private%20Finances/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Private Finances
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Disaster%20Recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Disaster Recovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Known%20Issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Known Issues
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How it works
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Usability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Redesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Redesign
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What each device can do
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The iPhone and iPad app
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The iPhone and iPad app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start-here" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start here
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-it-fits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where it fits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-look" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The look
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-it-first-without-an-xcode-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check it first, without an Xcode project
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#make-the-xcode-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make the Xcode project
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#its-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Its version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-day-you-sign" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The day you sign
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pair-an-iphone-over-the-home-network-no-tailscale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pair an iPhone over the home network (no Tailscale)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paired-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paired devices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-server-contract-read-from-the-go-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The server contract (read from the Go sources)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-built-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not built yet
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Host
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The apps
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The apps
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Services/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Savings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Savings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Service%20Organization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Service Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Feature%20Roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What's new
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing (services)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Homelab%20Manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Homelab Manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Homelab%20Context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Homelab Context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/Maintainer%20Guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintainer Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/To-do/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    To-do
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge base index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#start-here" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start here
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-it-fits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where it fits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-look" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The look
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-it-first-without-an-xcode-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check it first, without an Xcode project
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#make-the-xcode-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make the Xcode project
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#its-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Its version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-day-you-sign" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The day you sign
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pair-an-iphone-over-the-home-network-no-tailscale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pair an iPhone over the home network (no Tailscale)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paired-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paired devices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-server-contract-read-from-the-go-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The server contract (read from the Go sources)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-built-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not built yet
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="homelab-native-iphone-and-ipad-client">Homelab: native iPhone and iPad client<a class="headerlink" href="#homelab-native-iphone-and-ipad-client" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>On hold (the owner, Nov 29, 2026).</strong> No new work on this app, and no fixes beyond a critical
+security or data-loss bug, until the owner lifts the hold in <code>CLAUDE.md</code>
+(<em>Scope freeze</em>). It still builds, but its screens and words can lag the
+desktop app's. Phones use the phone's page in the browser meanwhile.</p>
+</blockquote>
+<p>A SwiftUI client for the Homelab Wizard phone companion
+(<code>homelab serve</code>, port 8099). This folder holds only source files; the
+scripts below make the Xcode project for you.</p>
+<h2 id="start-here">Start here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
+<p>You need a Mac with full Xcode (opened once, with your Apple ID added under
+Xcode › Settings › Apple Accounts; a free one is enough) and this repository
+cloned. Replace <code>com.yourname</code> with your own reverse-domain prefix and keep
+using the same one.</p>
+<p>On the Mac itself, Homelab Wizard (the desktop app) is the way in: the
+native Mac version of this app was removed in November 2026.</p>
+<p><strong>The iPhone app.</strong> Plug the iPhone in, unlock it, tap Trust, and turn on
+Settings › Privacy &amp; Security › Developer Mode once. Check the phone's
+address, then build, install, and pair (scan the QR code it shows from the
+app). With a free Apple ID, run it again within 7 days to keep the app
+working:</p>
+<div class="highlight"><pre><span></span><code>./apple-client/scripts/phone-address.sh
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>./apple-client/scripts/run-on-iphone.sh<span class="w"> </span>com.yourname
+</code></pre></div>
+<p><strong>Each new version afterwards</strong>: one command pulls main into this checkout and
+puts it on the phone, with the prefix used before (remembered, or read from
+the Xcode project the first run made). It pulls only a clean checkout of
+main, forward only. It puts the app on each iPhone and iPad on a cable, in
+turn, and says which are up to date (with none on a cable, the ones Xcode
+reaches on the Wi-Fi); one plugged in is enough, whatever else Xcode knows; <code>HOMELAB_DEVICE="My iPad"</code> picks only one. <code>--add-command</code> adds
+<code>homelab-phone</code>, the same from any folder (run it again after moving the
+checkout: it points the command at the new place). Not sure where the checkout
+is? This finds it and adds the command:</p>
+<div class="highlight"><pre><span></span><code><span class="s2">"</span><span class="k">$(</span>mdfind<span class="w"> </span>-name<span class="w"> </span>update-phone.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'/apple-client/scripts/update-phone.sh$'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span><span class="s2">"</span><span class="w"> </span>--add-command
+</code></pre></div>
+<p>Then:</p>
+<div class="highlight"><pre><span></span><code>./apple-client/scripts/update-phone.sh
+./apple-client/scripts/update-phone.sh<span class="w"> </span>--add-command<span class="w">   </span><span class="c1"># once; then: homelab-phone</span>
+</code></pre></div>
+<p><strong>Paired devices</strong>: list them, or remove ones that were never used:</p>
+<div class="highlight"><pre><span></span><code>./apple-client/scripts/phones.sh<span class="w"> </span>tidy
+</code></pre></div>
+<p><strong>The widget</strong> (optional): "All well" or how many apps need a look, on the
+iPhone's Home Screen. Build with it by putting <code>HOMELAB_WIDGET=1</code> in front
+of the run script, then turn it on in the app
+under Settings › This Device. It needs an App Group, which a free Apple ID
+may not be able to sign; if the build stops there, run the script again
+without it.</p>
+<p><strong>The money widget</strong> (optional, beside it; the owner's pick, Nov 16: words only): how Finances stands until the next payday and when the next bill comes, <em>On track until Nov 19</em>, <em>Under your cushion Thu</em>, <em>Next bill tomorrow</em>, never an amount, a payee or anything from a transaction (<code>MoneyLine</code>, <code>MoneyLineStore</code>). Off until turned on in Settings › This iPhone (Face ID first); written by the unlocked app each time Finances is read, in the same App Group, and gone when it's turned off or the phone is unpaired. On the Home Screen (small) and the Lock Screen (a line or two, or above the clock). Siri's <strong>Am I on track?</strong> (and Shortcuts') says the same words once the phone is unlocked (<code>CheckMoneyIntent</code>). <strong>Homelab and Money</strong>, a medium widget (the owner's pick, Nov 16), puts the two side by side, each half only if that one is on; the left opens Status, the right Finances.</p>
+<p>Each script says what's wrong and what to do when something isn't ready.
+The rest of this README is the detail.</p>
+<div class="highlight"><pre><span></span><code>apple-client/
+├── Shared/
+│   ├── App/            HomelabClientApp.swift: @main, the Homelab menu (⌘R, ⌘L); AppCommands.swift: the App menu (⌥⌘S start, ⌥⌘R restart, ⌥⌘. stop, ⌥⌘L logs) and the Finances menu (⌥⌘1 to ⌥⌘9, ⇧⌘I)
+│   ├── Models/         Wire types (Status, AppStatus, EngineChange, …), AppAction, PairingCode, ServerEndpoint, DeviceCredential
+│   ├── ViewModels/     AppCoordinator (lock state machine), PairingViewModel, DashboardViewModel, AppActionsViewModel
+│   ├── Views/          AppCoordinatorView, PairingView, LockScreenView, DashboardView, AppDetailView, Theme (colours, pills, the app mark), Design (cards, logo circles, round buttons, wallet cards, the ring), Components/
+│   ├── Resources/      PayeeLogos.json: the payee logos and their matching rules, made from the computer's by scripts/make-payee-logos.mjs
+│   ├── Assets.xcassets AccentColor, so the system's own controls are violet too
+│   ├── Services/       APIClient, LiveEventManager, SSEParser, APIError, JSONCoding
+│   └── Security/       KeychainManager, BiometricAuthManager, SecureLog
+├── Tests/              Swift Testing unit tests: parsing, validation, lossless edits, and the lock state machine (with fake keychain and authentication)
+└── scripts/            make-xcode-project.sh (the Xcode project, iPhone and iPad), run-on-iphone.sh, update-phone.sh (each new version: pulls main, then run-on-iphone.sh with the prefix remembered), phone-address.sh (checks the phone's https address), phones.sh (list or remove paired devices), test-scripts.sh (runs them all against stand-ins for Xcode, the iPhone and the homelab; CI runs it)
+</code></pre></div>
+<h2 id="where-it-fits">Where it fits<a class="headerlink" href="#where-it-fits" title="Permanent link">&para;</a></h2>
+<p>Three ways into the same homelab, in two roles:</p>
+<ul>
+<li><strong>Homelab Wizard</strong>, the desktop app on the Mac that runs the homelab, is where it's <em>managed</em>: setup, Choose apps, installing apps, settings, Tidy Up, and pairing phones.</li>
+<li><strong>This app</strong> is a remote control for <em>keeping an eye on it</em> from an iPhone or iPad: status, alerts, backups, Finances, and quick changes behind Face ID or Touch ID. It does no setup, on purpose.</li>
+<li><strong>The phone web page</strong> (<code>homelab serve</code>, built from <code>web/</code>) is the same remote control in a browser. It stays a web page: it works on any phone (Android, a partner's, a visitor's) with no install and no Apple account. With a free Apple ID this app can't be shared, and lapses after 7 days.</li>
+</ul>
+<p>As main adds phone-facing features to the companion, they're mirrored here (the <code>main #…</code> notes below).</p>
+<h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
+<p>It's laid out as Homelab Wizard is on the computer: the same screens, in the same order and with the same names (Status, Backups, Finances, Setup, Settings), in a sidebar on the iPad with Homelab Wizard's name atop it, and on iPhone as three tabs, Status, Finances and Settings: Backups is one of Status' pages and Setup one of Settings', as on the computer, with a <em>Finish setting up</em> card on the Overview while steps are left. On the iPad, a screen's page opens wide on the right beside its list (the owner's pick, Nov 15): Status's app page, Finances' pages (Bills until another is tapped), and every setting beside Settings; Backups across the whole width beside the sidebar in two columns (what needs a look on the left, the fresh copies and More on the right), its More pages opening over it, and Setup across the whole width too. At the largest text sizes the sidebar starts hidden (its button shows it, wider), so the list and the page have the room. ⌘2 to ⌘6 pick them, the same numbers as the computer's. Choose apps and Tidy Up are on the computer only, since a phone can't reach them yet.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>iPhone</th>
+<th>iPad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pairing</strong></td>
+<td>The code, the pasted pairing link, or a scan of the computer's QR code. Optionally as a wall screen (look-only for good).</td>
+<td>The code or the pasted link</td>
+</tr>
+<tr>
+<td><strong>Away from home</strong> (ADR-0023)</td>
+<td>With the computer set up for it (Setup › Reach Finances away from home) and paired at home afterwards: a read that can't reach home (Status, an app's page, Finances to look at) goes through the Cloudflare tunnel instead, sealed end to end with a key agreed at pairing (<code>TunnelSeal</code>, tested against the computer's own vectors), with the household's service token for Cloudflare Access. Home is tried first, for 4 seconds; after the tunnel answered, it goes first for 5 minutes, or until the phone's network changes (Wi-Fi to cellular, home again, a VPN on or off: <code>NetworkKind</code>, never the Wi-Fi's name), when home is tried first again. Changes, Settings, and live updates wait until home. <strong>Away mode:</strong> when neither home nor the tunnel answers (Cloudflare down, say) and nothing was read, Status lists just the apps on the internet (the catalog's <code>public</code> ones with an https address), as last read and kept in the Keychain beside the pairing (this phone only, behind the app's Face ID), each with whether its own address answers and Open; everything else comes back by itself when the computer answers.</td>
+<td>The same</td>
+</tr>
+<tr>
+<td><strong>Locking</strong></td>
+<td>Face ID / Touch ID / passcode at launch, and on return once the app has been away longer than <strong>Lock After</strong> (Settings › This iPhone: Right Away, or after 1, 5 or 15 minutes; 5 unless changed). Back sooner, it opens as it was left. Locking the screen locks it, a change still asks for Face ID after leaving, and a member's private Finances still lock as the app leaves; an opaque cover in the app switcher</td>
+<td>The same; the Mac locks as it leaves the screen</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>On iPhone it opens on the computer's Overview: three cards, <strong>Apps</strong> (how many run, the watchdog's last two weeks as squares; one stopped is named with its logo, Start, Logs and its page; two or more, Start All and See Them), <strong>Backups</strong> (how many of last night's copies were made, when, what was skipped, fourteen nights as squares; it opens the Backups tab) and <strong>This machine</strong> (the computer's free space, its power, the drive's bar and Pause for the nightly updates). Never "needs you": each says what happened. Then <strong>Analytics</strong> (the processor, memory and drives, now or over a day, a week or a month, and what each app uses, heaviest first), <strong>Subscriptions</strong> (what the apps save a year instead of each paid service, counted once, Library services apart) and the categories as a list, the catalog's order with Media automation last and your own apps after: three logos, the name over its apps' names (a stopped one first), how many run (amber when one stopped); a tap opens its page, its apps as tiles two across (a dot, the logo, one live line such as "Up 4 days", Open or Start, ⋯ for the rest), then the catalog's others faded under <em>Add to <category></em>. <strong>Show Every App</strong> lists them all by group, and search finds any. The floating glass tab bar shrinks as you scroll (iOS 26 and later). Each row has its icon, "N% up" and a dot for what changed since you looked; on iPhone those apps are also listed together at the top, and Mark as Seen clears the dots. An app the watchdog stopped because Docker kept restarting it (main #427) reads "Stopped: it restarted 5 times in an hour", in red, and counts as needing a look. One the battery saver paused reads "Paused on battery", and one waiting for its drive "Waiting for the Media drive", both in orange. Start the stopped leaves out all of these, as the computer's Start them does. Needs a look counts as the computer's does: unwell, not answering, missing, or stopped when nobody stopped it on purpose. Rows use the computer's words for each state. The overnight line in the morning. Each state has its own shape as well as colour: a circle when up, a triangle to look at, a cross when down (main #449). With VoiceOver, what changes is said as it changes, in the row's words ("Vikunja and Immich: Restarting", main #451). Atop every other screen, one line says "All well", or what happened to the one app that isn't (main #470). A stopped app nobody stopped says when, and why when Docker knows ("Stopped at 3:12 AM: it ran out of memory"); a crash is a cross (main #474).. When Homelab Wizard on the computer stopped unexpectedly, a note at the top says which part and when, once per crash, with <strong>Share the Report</strong> (the diagnostics report, read through first) and <strong>Hide</strong> (on this device): <code>LastCrash</code>, <code>CrashNote</code>; not on a wall screen The old cards under the list (the watchdog's checks, Protection, Recent Alerts, Storage) are gone, as on the computer; what each app keeps on disk is in Analytics.</td>
+<td>The same, in a three-column split view whose sidebar keeps its place (shown at first only where three columns fit, an iPad's whole width in landscape; in Stage Manager, Split View or upright it's a tap of its button away, and a window narrowed to the iPhone's tabs, or widened back, keeps its screen and the app open), (no menu bar item or Dock count on the Mac yet: <a href="../docs/Parity/">docs/Parity.md</a>)</td>
+</tr>
+<tr>
+<td><strong>An app's page</strong></td>
+<td>What's wrong, its actions, its week (uptime and outages), what it takes on the computer (Memory and Processor while it runs, Disk for its folder, from the <code>usage</code> and <code>storage</code> cards), about it (catalog, and another app here that does much the same job, main #438), its backup (the last nightly run, its copy, the restore test, and Back up now), its updates (when it was last updated, and whether its updates are held), where it can be reached from (home, tailnet, or the internet through the Cloudflare Tunnel), details, why it last started, addresses, logs (filter, errors and warnings in colour, Problems Only, copy with ⇧⌘C, and <strong>Explain This Log</strong>: what the computer's own Ollama makes of the last 200 lines, redacted there, never on a wall screen or a member's phone), and its settings (nightly updates, alerts, pin, and on a public app <strong>Reach it away from home</strong>, where the computer takes it, main #559; a home-only app says <em>At home only</em>) Under Nightly updates, Only on Sundays (or the days set on the computer, "Only on Saturdays and Sundays"), main #457.. Its log can Follow: read again every 4 seconds while open, at the newest line, until switched off, closed, locked, or a read fails <strong>Update…</strong> in its Actions (a running container app, on a phone allowed changes) shows what the update brings first, as the computer's: one line, the newest five releases with the start of each one's notes and Full Notes, then <strong>Update</strong> after Face ID (<code>ReleaseNotes</code>, <code>UpdateNotesSheet</code>). <strong>Who Uses It</strong>, on an app people sign in to: the household members who do, by name only, never an email or a sign-in, on the owner's phones over https (<code>AppPeople</code>, <code>WhoUsesItSection</code>). <strong>Sign-in Details</strong>, as the computer's ⚙: the app's passwords and keys by label, never a value, with a dot while one isn't ticked Saved; on a phone allowed changes, Copy after Face ID puts one on this device's clipboard only for 90 seconds, never shown, and <strong>Saved in Proton Pass</strong> ticks it (<code>SignInDetail</code>, <code>SignInDetailsSheet</code>).</td>
+<td>The same, with an App menu (⌥⌘S/R/./L)</td>
+</tr>
+<tr>
+<td><strong>What was done</strong></td>
+<td>On an app's More About page, <strong>Recently Done</strong>: the newest few things done to it (<em>Restarted Immich, 2 hours ago, by the watchdog</em>), read from the computer's record (internal/history, the look-only <code>History</code>, every line redacted there); <strong>Everything That Was Done</strong> lists the last 90 days for every app, searchable by app, phone or word. Shown only where the computer answers <code>History</code>.</td>
+<td>The same, on More About in the app's page beside the list</td>
+</tr>
+<tr>
+<td><strong>Links into the app</strong> (<code>homelab://</code>)</td>
+<td><code>homelab://status</code>, <code>homelab://app/&lt;id&gt;</code>, <code>homelab://app/&lt;id&gt;?do=restart</code>, <code>start</code>, <code>stop</code> or <code>logs</code>, <code>homelab://backups</code>, <code>homelab://finances</code> and <code>homelab://finances/&lt;page&gt;</code> (transactions, budgets, bills, accounts, investments, goals, recurring, spending, inbox, cashflow, review, calendar), and <code>homelab://tidy/inbox</code> (Status for now: Tidy Up's Inbox is the computer's). The app unlocks as always first. <strong>A link never changes anything by itself:</strong> anyone can send one, so an action link opens the app's page with the action waiting for one confirming tap, and only on a device allowed changes (then Face ID, as the button). A link names an app by its exact id; anything unknown or malformed opens Status (<code>DeepLink</code>).</td>
+<td>The same: a link opens its screen in the sidebar, or the app's page beside the list, with an action waiting for its tap</td>
+</tr>
+<tr>
+<td><strong>Send to my phone / Open on the Computer</strong></td>
+<td>A page the computer sends this phone (its row menu's <strong>Send to my phone ›</strong>, ⌘K) shows at the bottom as <em>From the Computer: Radarr</em> with <strong>Open</strong>; on an app's More About page, <strong>Open on the Computer</strong> puts the computer's window on that app's page (a phone allowed to change things, no Face ID: it changes no data)</td>
+<td>The same, the banner over the split view</td>
+</tr>
+<tr>
+<td><strong>Changes</strong> (allowed devices, re-authenticated)</td>
+<td>Start, Stop (confirmed, Undo), Restart, Stop for a while, Roll back, for one app or a whole list; a long press on a row opens its menu, as the phone page's does since main #447. A stopped app's row has <strong>Start</strong> on it, as a running app has Open on the computer's; on a device that only looks, the row and the app's page say <em>Start it from the computer</em> instead. A change waits its turn behind the computer's other jobs (main #425).</td>
+<td>The same, plus keyboard shortcuts and a right-click menu</td>
+</tr>
+<tr>
+<td><strong>Status, below the apps</strong></td>
+<td>The money card, watchdog, protection (with what CrowdSec stopped today, also on the proxy's and CrowdSec's own pages, main #430), alerts, savings (with what the apps have saved so far, month by month, main #437). When the watchdog has alerted that memory is nearly full, its card names the three biggest apps, with Stop (main #458); a failing check whose alerts are snoozed says until when (main #469), and <strong>Snooze…</strong> on it (for an hour, a day, or Alert again now) snoozes it from the phone, behind Face ID, where this device may make changes; under Recent Alerts, <strong>Every Alert</strong> lists what the computer kept of the last 90 days (<code>AlertLog</code>, past ntfy's 12 hours), each with when it cleared or who snoozed it until when, where the computer answers it, and <strong>Snooze…</strong> on one whose watchdog check still fails</td>
+<td>The same, below the app list, as on the computer</td>
+</tr>
+<tr>
+<td><strong>Backups</strong></td>
+<td>On the iPhone, one of Status' pages, under Subscriptions, with its count on its row (no tab of its own, as on the computer). It opens with the redesign's Last night card: how many of last night's copies were made (11 of 12 copied), when it finished and where they went, a chip for what was skipped, and Back Up Now and Test a Restore side by side. Then Skipped, one list: the copies out of date or shrunk (Start beside one whose app is stopped), then those waiting for a drive or not copied yet; then the redesign's two cards side by side, the restore test (Passed, Failed or Due in big, when, what it checked) and off-site (where, encrypted before it leaves, and the second copy or the settings file), a password export that's due a line at the top; and the fresh ones folded to a row of logos until tapped; Duplicati's jobs, the restore tests, where they go and the password export are one tap down, under More. Each copy is beside the night before's, with a warning when one shrank to less than half (main #435).</td>
+<td>Backups in the sidebar</td>
+</tr>
+<tr>
+<td><strong>Setup and Settings</strong></td>
+<td>Settings is laid out as the redesign's phone picture (Nov 24): the homelab on top (what this device may do, with This Device behind it: how it paired, its ID, Unpair); <strong>Household</strong>: the phones and iPads; <strong>Automatic Care</strong>: nightly updates, restarting an app that stops answering, undoing an update that breaks one, quiet hours, and alerts on the computer's screen, each in plain words, in the computer's Settings › General order; <strong>This iPhone</strong>: the lock, the widget, and <strong>Alerts From</strong> (the ntfy app, or this app: while it's open it shows the computer's new kept alerts as its own notifications, at most five at once and never the old ones, on this device only; where the computer keeps alerts); <strong>Everything Else</strong>: all the homelab's settings a section a row with its icon, Get help (a report) and About. Setup: what the machine runs, Look for problems → Fix these, and Update All Apps → Update Them (the list first; then every app the nightly update would take, one at a time, run to the end on the computer even if the phone goes). Settings: the homelab's settings (<code>.env</code>) as the computer's Settings shows them, by section, searchable, each by its name for people with its key, help and a switch where it's on or off, the everyday ones first; a device allowed changes changes the everyday ones (with Face ID), while a password or token shows only as set, and secrets and the settings the phone connects through are changed on the computer (needs the computer's Homelab Wizard with main #491); nightly updates on or off, a diagnostics report to share, this device (when it paired, and a warning if it paired without encryption), Unpair. What this device may do is read again every 5 minutes and after a failed change, so a phone whose changes were given for a while only (main #455) loses its buttons when they end; one removed on the computer is unpaired within seconds (main #456) <strong>Phones and iPads</strong> (the owner's yes, Nov 19), on the owner's phone that can make changes: this device, then every other paired phone and iPad, whose it is, what it may do now and when it was last seen; a phone there is only given less (Looks Only from Now, less of Finances, Remove This Phone, each asked, then Face ID), through the computer's <code>Phones</code> and <code>LowerPhone</code>; pairing one or giving it more stays on the computer. <strong>Setup's checklist</strong> (the owner's yes, Nov 19), on the owner's phone: <em>Finish setting up</em>, how many are done and what can wait, each step left with its why, and <strong>Do the N I Can Do for You</strong> for the steps the homelab does by itself (starting it, the scheduled jobs, Duplicati's jobs, AdGuard: the computer's <code>Setup</code> marks them, <code>RunSetupStep</code> does one with the computer's own commands, after Face ID); every other step says <em>On the computer</em>.</td>
+<td>Computer in the sidebar</td>
+</tr>
+<tr>
+<td><strong>Its version</strong></td>
+<td>Settings › About: such as <em>Homelab app 0.4.2 (115)</em>, this app's own version and build (<em>Its version</em>, below); the computer's Homelab Wizard version is under This Machine</td>
+<td>The same</td>
+</tr>
+<tr>
+<td><strong>Finances</strong> (by level)</td>
+<td>Its home, as Settings is laid out: first the redesign's card, <strong>Left after this paycheck's bills</strong>: what's left in checking on the next paycheck's last day once its bills are paid, the cents smaller, <em>In checking on Nov 19, after 10 bills</em>, a chip against the paycheck before, checking each day as steps with a dot at each bill and the cushion dashed, and Now, Payday and Bills under it (Now and Payday open how each adds up; <em>Under your $500 cushion on Thu, Nov 5</em> when checking dips under it before then); the card opens Bills; then your accounts as a row of small cards, as the redesign's picture (checking first, at the figure Now shows, then the others with their bank's logo, balance and name, what a card owes as less than nothing; not homes, cars or collectibles; a swipe for the rest, each opening its account's page, <code>AccountStrip</code>), then <strong>Net worth</strong> as a full card (today's figure, its change over three months as a % chip, its line with a scale, dotted green or red where it moved most: <code>NetWorthJumps</code>; ↗ opens Accounts, which starts with net worth's full line) and <strong>Cash flow</strong> as a full card (this month's in less out with its change against last month by the same day, a bar of kept and out, Income · Expenses · Saved, and the last six months as bars of what each kept with the savings rate dotted over them: <code>CashFlowGlance</code>, <code>CashFlowHistory</code>; ↗ opens Cash Flow; none before the month's first transaction), as the owner's reference pictures, then <strong>Spending</strong> this month against last month (what's gone out so far, <em>$177 more</em> <em>vs Oct</em> in a chip (by the same day), both months as lines, this one filled to today: <code>SpendingPace</code>; opening Spending), then <strong>This paycheck</strong> with its days: <strong>Upcoming</strong>, the bills still to come out of checking before payday with what's left to pay and <em>in 4 days</em> under each, its heading opening Calendar, and <strong>Paid</strong>, the transactions since the last payday linked to a planned payment, ticked (<em>4 of 7</em>; each row with how often it comes: <code>PaycheckBills</code>), <strong>Latest transactions</strong> (All opens them all), and <strong>Budgets</strong> (three, those worth a look first as the computer's Dashboard picks them: over, ahead of an even pace, nine tenths gone, <code>BudgetsGlance</code>; each with what's left or how far over and its bar; opening Budgets), then Transactions, Budgets, Bills, Investments, Accounts, Goals, Loans and <strong>Paychecks</strong> (each person's take-home, how often and into what, the gross and what's taken out as a bar, and the next paychecks month by month, as the computer's Plan › Paychecks), each one tap away on a page of its own. On Investments, where Finances may be changed, Read Now reads Ghostfolio again, a holding's page lists its <strong>Buys and Sales</strong> to put one right or delete it (asked first), and Add a Holding records a buy or a sale there (in an account, or a new one), with Face ID first, from a ticker or name Ghostfolio looks up. Transactions a day at a time as the redesign's picture, each day with its total, <em>18 transactions · In +$4,300 · Out −$2,300</em> over them, each row <em>● Groceries · Chase Freedom</em> (the category's colour; the account while every account is shown; <code>TransactionDays</code>), This month on Budgets; as Wallet shows a card's (with one account picked, what it held after each day under that day's latest, as the computer's running balance; <strong>Sort</strong> beside Filter by the date, payee, category, account or amount, either way, kept on this device, by anything but the date one list with each row's day, 200 rows at a time with <strong>Show 200 More</strong> (<code>TransactionSort</code>); with <strong>Select</strong>: several at once, for one category, <strong>Move To…</strong> another account, or <strong>Delete</strong>, each that can take it; a transfer or split one is changed on the computer; at its top while there's something to sort, as the computer's, what looks like a planned payment (<strong>Link</strong>, <strong>Not It</strong>, Link All) and what looks like a transfer (<strong>Join</strong>, <strong>Not One Transfer</strong>, Join All), each with Undo and kept while away (<code>TransactionReview</code>, <code>TransactionReviewSections</code>); with <strong>⋯ › Import a File</strong>: a bank's CSV or OFX/QFX read on the device as the computer's Import reads one, <code>BankFile</code> and <code>BankImport</code>, its columns guessed and changeable, each payee cleaned with its last category or its rule's, the ones already in skipped, a row that plainly pays a planned payment linked to it (<em>Looks like Electric, planned $95.00</em>, changeable), a category guessed as the computer's <code>guessFor</code> does or a move to the household's own account (<code>BankGuess</code>), rows brought in before as only CREDIT or DEBIT given their payee, ones with the bank's own words a clearer name, and ones with no category the one guessed, brought in at once, offline too; with <strong>⋯ › Rules</strong>: each rule's name it's for (or names starting so), the name it gives and its category, changed or swiped away, and <strong>Always do this for…</strong> when a transaction is renamed or given a category, which makes one and changes the ones already in, <code>PayeeRules</code>, saved while the Homelab answers): opening on every account, the picture's chips on top: the date (every month, This paycheck and Last paycheck with their days, as the computer's, or a month: <code>PaySpans</code>), the account (not homes, cars or collectibles) and the category, each a menu, then <em>N new to review</em> with <strong>Review</strong> while there are new ones, then what happened with each payee's logo; one new since you looked has a violet dot until it's reviewed, and <strong>Review</strong> goes through them as a stack of cards (<em>3 left</em>: the category as chips, its payee's transactions one tap away, Skip and Reviewed or a swipe; <code>ReviewChoices</code>) (this phone remembers only an HMAC of each seen transaction's id, under its own key). A transaction's page: its logo big, the amount, the day, what it paid, the account, its category, note (without the bank's own wording, as the computer leaves it out), tags and receipt, Edit, and the other times at that payee. Checking now and after the next paycheck, each opening how it adds up row by row, the computer's own steps (main #482). The plan, budgets, goals, loans, Taken as done, and transactions; money from someone outside the household says who from (main #483). Investments, as Ghostfolio last read them on the computer (main #489): the total, what went in, the gain and this month's change, a row a holding, each opening its worth at each read. Editing: balances, the cushion, budgets, goal targets, what a payment costs, waiting marks, transactions, and receipt photos. <strong>⋯ › Export</strong>: the year ahead as a spreadsheet, the plan as JSON, and this month or the next to print (a PDF, <code>PrintedPage</code>), made on the phone as the computer's Export makes them (<code>FinanceExport</code>), to the share sheet, even look-only, while amounts show. A loan on <strong>Loans</strong> opens its page, and where its papers are typed in (<strong>Type In Its Papers…</strong> on it or its account's page: what was borrowed, the rate, the first payment's day and each payment, what it owes read from them as they're typed, Face ID first), the ring of payments made, what's paid down, the next payment split, who pays it each month, half paid and paid off, and <strong>Every Payment</strong> (<code>LoanPapers</code>). <strong>Worth a Look</strong> on its home, as the computer's Dashboard: a subscription's new price (Update the Plan, or Keep), a bill whose average is off the plan (Use it, or Keep), and a bill not seen yet (Find It in Transactions), a Keep remembered on this phone as only an HMAC (<code>FinancePrompts</code>, <code>PromptsKept</code>). <strong>Money Flow</strong> on Cash Flow: a month from the ledger, or a typical month from the plan, in, taxes, spending by kind, savings by account and what's left (<code>FinanceFlow</code>); tap a box for what's behind it, its transactions (each opening its page) or the planned payments and pay. <strong>Calendar</strong>: the money month by month, as the computer's: each day's paydays and payments as logos and checking at its end (outlined in orange under the cushion), a year back of what was recorded and a year ahead of what's planned; tap a day for what moves on it, Add a Transaction on it (today or before) or Add a Payment (after), and a recorded transaction to open it, and under the month what it comes to in all (<code>FinanceCalendar</code>); on the iPad in landscape the day and the month in all sit beside the month. <strong>Add Payment</strong> (<strong>+</strong> on Bills and Recurring): money out (its name and kind, what it costs, about this much for one that changes, and the account it comes out of) or money in from someone outside the household (who sends it, and the account it goes into); how often from its next day, twice a month on two days, or with each paycheck (anyone's or one person's), and <strong>It Ends</strong> for one that does (a lease to Jan 2027: none after it, <code>Schedule.Until</code>; Recurring says <em>until</em> or <em>ended</em>), as the computer's form makes one (<code>FinancePlanEdit.addingPayment</code>, <code>NewPayment</code>). <strong>Track From</strong> (on Accounts, or the computer's Net worth; Face ID, and offline it waits as other changes do): Spending, Cash Flow, Month in Review and Money Flow count nothing dated before it, though Transactions lists it all, under months marked <em>Not counted</em> (<code>FinanceLedger.counted</code>), and the net worth line goes back to it, dashed before the first balance. <strong>Add Goal</strong> (<strong>+</strong> on Goals): its name, what it needs, by a day or whenever, and the share of each account that counts toward it, one or several (<strong>Add an Account</strong>, swipe one off), each never past what other goals leave of it (<code>FinancePlanEdit.addingGoal(shares:)</code>, <code>GoalShare</code>).</td>
+<td>Finances in the sidebar (on the phone, a floating + on its home adds a transaction); ⌥⌘N adds a transaction, ⇧⌘H hides amounts on every device; a <strong>Finances</strong> menu with a keyboard: ⌥⌘1 to ⌥⌘9 open Transactions, Bills, Budgets, Goals, Investments, Accounts, Spending, Cash Flow and Calendar, ⇧⌘I imports a file on Transactions; ⌘K the command palette (screens, Finances' pages, each app's and group's Start, Restart, Stop asked twice, Logs, Back Up Now, amounts, Import a File, Add a Transaction)</td>
+</tr>
+<tr>
+<td><strong>Finances offline</strong></td>
+<td>When the Homelab doesn't answer (no signal, or away from home without the tunnel), Finances shows the last Finances read on this phone, worked out from today with the computer's own code (<code>HouseholdOffline</code>, as private Finances are), with <strong>As of</strong> when on top. At the change level the plan's changes are made there too (balances, the cushion, budgets, goal targets, what a payment costs, waiting marks, Add Account, Add Payment, Add Goal): each is kept sealed on the device as what it does (<code>FinanceChange</code>, <code>AwayChanges</code>: this device's key, complete file protection, out of backups), shown at once, listed with Undo (<em>N changes wait for the Homelab</em>), and sent by itself once the Homelab answers, replayed on its newest plan (<code>FinanceReplay</code>), so another device's changes stay; when both changed the same thing, it asks which to keep. Transactions change away too (add, change, a category, delete: <code>LedgerChange</code>, in the same sealed queue, replayed on the computer's newest ledger; one added away is changed once home, when it has its id). Loan links, Investments and Hide amounts stay home-only: every change waits until the Homelab answers, and then the newest are read by themselves (every 30 seconds while it's open, or on a pull). Kept only on a phone at the view or edit level, sealed with AES-GCM under a key only this phone holds (its Keychain, this device only, while unlocked), with complete file protection and out of backups (<code>OfflineFinances</code>); gone when Finances is taken from the phone or it's unpaired. A lost phone keeps the last Finances it read until it's erased; Remove on the computer stops anything new</td>
+<td>The same</td>
+</tr>
+<tr>
+<td><strong>Private Finances</strong> (a household member's own phone)</td>
+<td>Once she makes her Finances private (<strong>Make Them Private…</strong> under them: her 16-word recovery code shown once and two of its words typed back, then a passphrase of 12 characters or more; or on the phone's page), the Homelab keeps them locked and can't open them, whoever runs it; the app opens them on her phone: <strong>Open with Face ID</strong> once she opened them here before (her key kept in this device's Keychain behind Face ID only, never synced or backed up: <code>PrivateFinancesKey</code>), else her passphrase or the 16 words of her recovery code. They're read forward on the phone with the computer's own Finances code (<code>HomelabFinance.xcframework</code>, made by <code>make phone-finance-framework</code>, which <code>make-xcode-project.sh</code> runs when Go is on the Mac), shown by the same screens, and saved locked again; another of her devices saving first is said plainly. <strong>Lock</strong> (or leaving Finances, 5 minutes untouched, the app in the background) drops them from memory; what the household shares shows either way. <strong>Turn Privacy Off…</strong> (once she confirms) keeps them plain on the Homelab again, receipts included. <strong>Offline:</strong> her phone keeps her Finances as last read, still locked (never her key, never plain: <code>PrivateOffline</code>, complete file protection, out of backups), so Face ID, her passphrase or her code opens them with no connection; changes made then wait there, locked, <em>N changes wait for the Homelab</em>, and go by themselves once it answers (tried every 30 seconds); if another of her devices saved meanwhile, that's said plainly and the latest is shown. A receipt, and turning privacy off, wait until home. <strong>Her reminders:</strong> the computer can't read hers, so each time she opens them the app works out the next two weeks' with the computer's own code (<code>mobile/finance.Reminders</code>: a bill due tomorrow, a paycheck under the cushion, a yearly renewal, stale balances; each kind the plan quiets left out, amounts hidden with Hide amounts) and plans them as its own notifications, today's at once and each later day's at 9 AM (<code>PrivateReminders</code>); turning privacy off or unpairing takes them away (<code>PrivateFinances</code>, <code>PrivateSeal</code>)</td>
+<td>The same</td>
+</tr>
+<tr>
+<td><strong>The Collection</strong> (Finances)</td>
+<td>The household's cards (Finances › Collection on the computer): what they're worth and the gain on what was paid, each card with its picture (read from the computer), its page with its price over time; <strong>Update Prices</strong> (a phone allowed to change Finances, after Face ID) has the computer read TCGplayer's prices from TCGdex. <strong>Add a Card</strong> and <strong>Edit</strong> (the same phone, after Face ID): name, set, number, condition or grade, how many, what one cost and when, what one is worth now and Keep This Price, and a photo of their own (<strong>Take a Photo</strong> with the camera, or Choose a Photo), shrunk to 800 pixels and sent without its location; Remove Card</td>
+<td>The same</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-look">The look<a class="headerlink" href="#the-look" title="Permanent link">&para;</a></h2>
+<p>A plain iPhone app, as the owner chose: the system's large titles, tab bar, lists and back buttons, SF Pro, light and dark following the phone, with a violet accent. <code>Shared/Views/Theme.swift</code> holds the colours, with no other product's name, logo or artwork; <code>Shared/Views/Design.swift</code> the pieces every screen is built from:
+- <strong>Colours:</strong> a violet accent (also the asset catalog's <code>AccentColor</code>, set as the global accent by <code>make-xcode-project.sh</code>), a warm grey canvas behind white cards (blue-black behind dark ones), ink and a quieter ink for text, and calm status colours (<code>success</code>, <code>warning</code>, <code>caution</code>, <code>danger</code>, <code>info</code>). Every colour has a light and a dark value, and as text each keeps at least 4.5:1 contrast on its card.
+- <strong>Pieces (Design.swift):</strong> a card (<code>.card()</code>, radius 18, a hairline edge and the faintest shadow, on a warm off-white canvas; headings in the quieter <code>.headline</code> with a symbol before them and a round ↗ to open, figures semibold: the owner's look, Nov 24 and 25; by night a near-black canvas with cards a shade above), a round logo circle (<code>LogoCircle</code>: 48 pt in lists, 58 pt in a grid, 96 pt on a transaction), a round action button (<code>RoundActionButton</code>: Open, Restart, Stop, Logs), a gradient wallet card and its stack (<code>WalletCard</code>, <code>WalletStack</code>), a ring of running out of total (<code>ProgressRing</code>), and a state pill with a dot (<code>DotPill</code>). Buttons give a light tap you can feel, and numbers roll from one value to the next.
+- <strong>Payee logos:</strong> a payee's brand mark in a circle on the brand's colour, its initials on a colour its name picks when it has no brand, else the icon of its category in the category's colour. The brands are the computer's own (<code>web/src/finances/logos.ts</code>: simple-icons, CC0, about 335), and so are the rules that read a bank's wording ("SQ <em>BLUE BOTTLE", "AMZN MKTP US</em>2K4") and match it to one. <code>node apple-client/scripts/make-payee-logos.mjs</code> (after <code>npm ci</code> in the repo's root) writes them to <code>Shared/Resources/PayeeLogos.json</code>, with the category colours from <code>web/dist/style.css</code>, and writes what the computer's functions answer for a few thousand payees to <code>Tests/Resources/PayeeVectors.json</code>; the tests check the app's Swift port answers the same, and CI checks both files are current. Nothing is fetched: which bank you use stays on the phone.
+- <strong>Shapes:</strong> states and counts in tinted pills, an app without an icon yet on a soft tile of its state's colour, and rounded bordered buttons.
+- <strong>App logos:</strong> every app the homelab knows has its logo in the app itself, on the same rounded tile (<code>Shared/Assets.xcassets/AppLogos</code>, one 180 px PNG each), so the lists look alike on every device and nothing is fetched for them. They're from <a href="https://github.com/homarr-labs/dashboard-icons">dashboard-icons</a> (Apache 2.0; see <code>licenses/</code>), credited under Settings › About. An app without one shows the icon the computer kept from the app itself, and failing that its state on a tile. After apps are added to the catalog, <code>python3 scripts/fetch-app-logos.py</code> (Pillow and PyYAML) fetches the new ones; a name the logo set spells differently goes in its <code>ALIASES</code>. The computer's pages and the phone's in the browser show the same logos, 128 px copies in <code>web/dist/applogos</code> with their ids in <code>web/src/status/appLogos.ts</code>: run <code>python3 apple-client/scripts/web-app-logos.py</code> after fetching new ones.
+- <strong>The app mark and icon:</strong> a violet server rack on a white tile (turned inside out in November 2026, as Proton Mail's icon is), on the pairing and lock screens, at launch, and on the app-switcher cover. The app icon is the same, with one mint "running" light. <code>scripts/make-app-icon.py</code> (Pillow) draws it from shapes into <code>Shared/Assets.xcassets/AppIcon.appiconset</code>: one 1024 px iPhone and iPad icon edge to edge with its iOS 18 dark and tinted variants.</p>
+<h2 id="check-it-first-without-an-xcode-project">Check it first, without an Xcode project<a class="headerlink" href="#check-it-first-without-an-xcode-project" title="Permanent link">&para;</a></h2>
+<p>On a Mac with <strong>full Xcode</strong> 16 or later installed and selected. The Command Line Tools alone aren't enough: SwiftUI's <code>@State</code> and <code>@Entry</code> are macros whose plugin ships only with Xcode, so a build with the tools fails on every <code>@State</code> with "plugin for module 'SwiftUIMacros' not found". Select Xcode once (<code>sudo xcode-select -s /Applications/Xcode.app/Contents/Developer</code>, then <code>xcode-select -p</code> shows a path inside Xcode.app), or prefix a single build with <code>DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>apple-client<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>swift<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>swift<span class="w"> </span><span class="nb">test</span>
+</code></pre></div>
+<p>To also compile the iOS-only parts (the QR scanner, haptics, keyboard types), build the same package for iOS:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>apple-client<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>xcodebuild<span class="w"> </span>-scheme<span class="w"> </span>HomelabClient<span class="w"> </span>-destination<span class="w"> </span><span class="s1">'generic/platform=iOS'</span><span class="w"> </span>build
+</code></pre></div>
+<p><code>Package.swift</code> builds everything in <code>Shared/</code> except the <code>@main</code> entry point, in Swift 6 language mode, and runs <code>Tests/</code>.</p>
+<p>The same checks run on every change on GitHub's Mac runner (<code>.github/workflows/apple-client.yml</code>): <code>swift build</code> and <code>swift test</code>, the package for iOS, the iPhone app from the generated project (unsigned), the screenshots in the simulator, and <code>scripts/test-scripts.sh</code>. The package is built and tested for macOS too, where <code>swift test</code> runs, though there's no Mac app. A compiler warning fails the job, since in Swift 6 most are data races waiting to become errors.</p>
+<h2 id="make-the-xcode-project">Make the Xcode project<a class="headerlink" href="#make-the-xcode-project" title="Permanent link">&para;</a></h2>
+<p><strong>The quickest way (iPhone app):</strong> <code>apple-client/scripts/run-on-iphone.sh com.yourname</code>, with the iPhone plugged in, unlocked, trusting this Mac, and Developer Mode on (Settings › Privacy &amp; Security › Developer Mode). It checks the phone's address first (<code>phone-address.sh</code>, below), makes the project, builds and signs for that phone (<code>-allowProvisioningDeviceRegistration</code> adds it to a free Personal Team), installs and opens it with <code>devicectl</code>, and shows a pairing QR code to scan in the app. With a free Apple ID the app works for 7 days; run it again to renew. The first time, the phone has to trust the Apple ID: Settings › General › VPN &amp; Device Management.</p>
+<p><strong>The quick way (Xcode):</strong> <code>apple-client/scripts/make-xcode-project.sh com.yourname</code> makes it with XcodeGen (installed with Homebrew if missing), with every setting below, in <code>~/Developer/HomelabClient-xcode</code>, outside the repository, pointing at this checkout's <code>Shared/</code>. Then pick an iPhone and press ⌘R in Xcode. By hand:</p>
+<ol>
+<li>In Xcode 16 or later (its SDKs make <code>View</code> main-actor isolated, which these sources rely on): <strong>File › New › Project › iOS › App.</strong> Name it <code>HomelabClient</code>.
+   Choose SwiftUI and Swift, with no Core Data and no SwiftData.</li>
+<li>Delete the template's <code>ContentView.swift</code> and <code>HomelabClientApp.swift</code>.</li>
+<li>Drag <code>apple-client/Shared</code> into the project. Choose <em>Create groups</em> and
+   add it to the app target. Drag <code>apple-client/Tests</code> into
+   the unit test target.</li>
+<li>In <strong>Build settings</strong> for the app target:</li>
+<li>iOS Deployment Target <strong>17.0</strong>. <code>@Observable</code>, <code>ContentUnavailableView</code> and <code>sensoryFeedback</code> need these.</li>
+<li>Swift Language Version <strong>Swift 6</strong>.</li>
+<li>On Xcode 26, set <strong>Default Actor Isolation = nonisolated</strong>. The new-project default is MainActor, but these sources mark <code>@MainActor</code> explicitly where needed. Under a MainActor default, the model and parser types would be main-actor-bound, and the background stream reader couldn't use them.</li>
+<li>In <strong>Info</strong> (Info.plist keys):</li>
+<li><code>NSFaceIDUsageDescription</code>: "Face ID unlocks Homelab, which controls your servers." The Face ID prompt fails without it.</li>
+<li><code>NSCameraUsageDescription</code> (iOS): "The camera scans the pairing QR code your computer shows, and takes a photo of a card for your Collection when you ask." Scanning to pair needs it, and Add a Card's <strong>Take a Photo</strong>. The first tap on Scan (or Take a Photo) asks for the camera; if it's refused, the app says how to allow it and the address and code can still be typed, and Add a Card offers Choose a Photo only.</li>
+<li><code>NSLocalNetworkUsageDescription</code>: "Homelab talks to your homelab on the home network." iOS asks before an app reaches a home-network address such as the one <code>homelab.&lt;your domain&gt;</code> resolves to; this is the reason the prompt shows. Allow it, or the connection fails.</li>
+<li><code>ITSAppUsesNonExemptEncryption</code> = NO. The app's only encryption is the system's HTTPS and Keychain, which is exempt, so App Store Connect stops asking at each upload.</li>
+<li>In <strong>Signing &amp; Capabilities</strong>:</li>
+<li>Choose a development team.</li>
+<li>Make sure <code>Shared/App/PrivacyInfo.xcprivacy</code> is in the app target. It's the privacy manifest the App Store asks for. It states no tracking and no data collected, and the one required-reason API the app uses: <code>UserDefaults</code>, for its own settings (CA92.1). The Swift package leaves it out, as a library has no use for it.</li>
+</ol>
+<h2 id="its-version">Its version<a class="headerlink" href="#its-version" title="Permanent link">&para;</a></h2>
+<p>The Homelab app has the same version as the computer's Homelab Wizard (the owner, Nov 23, 2026). <strong>Settings › About</strong> shows it, such as <em>Homelab app 0.40.3 (118)</em>, and Settings › This Mac on the computer shows <em>0.40.3</em> for the same release, so it's plain the two match.</p>
+<ul>
+<li><strong>The version</strong> is the newest Homelab Wizard release the checkout you build from has: its <code>v0.40.3</code> tag, which the release workflow makes for each build of main. A <code>git pull</code> brings the tags with it. Before the first release, or in a copy without them, it's the computer's <code>VERSION</code> file. The day the app is signed and on TestFlight (<em>The day you sign</em>, below), raising that file to <code>1.0.0</code> moves both together.</li>
+<li><strong>The build</strong>, in brackets, counts every change to the app ever (<code>Shared/</code> and <code>Widget/</code>), so it only goes up, as TestFlight needs. Two builds of the phone made between the same two computer releases have the same version and different builds. A change only to the README, the tests or the scripts isn't a new build.</li>
+</ul>
+<p><code>scripts/app-version.sh</code> works it out from the tags and this checkout's history, and <code>make-xcode-project.sh</code> puts it in the project, the widget's too. A copy without the whole history (a downloaded zip, a shallow clone) shows build 0. <code>scripts/test-scripts.sh</code> checks each of these.</p>
+<h2 id="the-day-you-sign">The day you sign<a class="headerlink" href="#the-day-you-sign" title="Permanent link">&para;</a></h2>
+<p>The app is built for a free Apple ID today (the owner's call, Nov 9, 2026): no push notifications, the widget only where its App Group signs, and a re-install with the cable every 7 days. Everything that needs the paid Apple Developer Program is built, tested, and kept compiling behind one switch. The day you join:</p>
+<ol>
+<li><strong>Raise <code>VERSION</code> to <code>1.0</code></strong>, so the first signed build is 1.0.0 (<em>Its version</em>, above).</li>
+<li><strong>Join</strong> the Apple Developer Program, with the same Apple ID, and note the <strong>team ID</strong> (10 characters, developer.apple.com › Membership).</li>
+<li><strong>Make the project signed:</strong> <code>HOMELAB_SIGNED=1 apple-client/scripts/make-xcode-project.sh com.yourname TEAMID</code>. It turns on the widget and its App Group (as <code>HOMELAB_WIDGET=1</code> does), push notifications (<code>aps-environment</code>), and the code under <code>#if HOMELAB_SIGNED</code>. Without it, the project is the same as before. <code>scripts/test-scripts.sh</code> checks all three ways, and CI builds the signed app on every change, so it keeps compiling.</li>
+<li><strong>An APNs key for the computer:</strong> developer.apple.com › Certificates, IDs &amp; Profiles › Keys › <strong>+</strong>, Apple Push Notifications service, download the <code>.p8</code> once, and put it in the homelab's Settings (the alerts then go to the app as well as ntfy). <em>Built when push lands.</em></li>
+<li><strong>TestFlight for the partner's phone:</strong> Xcode › Product › Archive › Distribute App › TestFlight, then invite them in App Store Connect; their phone installs from the TestFlight app and stops needing the cable.</li>
+<li><strong>Export compliance:</strong> the app's sealing for away from home (<code>TunnelSeal</code>: Curve25519 and AES-GCM from CryptoKit) is encryption beyond HTTPS, so before the first TestFlight upload set <code>ITSAppUsesNonExemptEncryption</code> as App Store Connect's questions lead (standard algorithms from the system, for the app's own data, usually count as exempt) rather than the <code>NO</code> the project says today.</li>
+<li><strong>Notarise the Mac app</strong> too while signed: <code>docs/Releasing.md</code>.</li>
+</ol>
+<p>Keep this list current as features that need signing land.</p>
+<h2 id="pair-an-iphone-over-the-home-network-no-tailscale">Pair an iPhone over the home network (no Tailscale)<a class="headerlink" href="#pair-an-iphone-over-the-home-network-no-tailscale" title="Permanent link">&para;</a></h2>
+<p>Tailscale is never needed. The phone needs an <strong>https</strong> address, and the homelab's domain gives it one at home: <code>https://homelab.&lt;your domain&gt;</code>, served by Nginx Proxy Manager with the domain's certificate. The Wi-Fi's DNS (AdGuard, or the router's custom DNS) sends that name to the homelab. The companion answers it only from the home network: anything that comes through the Cloudflare tunnel gets a 403, so it is never on the internet. Since the proxy says it reached it over https (<code>X-Forwarded-Proto</code>), the companion counts it as encrypted, and the phone may make changes and see Finances.</p>
+<p><code>apple-client/scripts/phone-address.sh</code> checks the whole way from the Mac, without changing anything: the domain in <code>.env</code>, that the name resolves to a home address, that the certificate is trusted (the iPhone refuses one that isn't, and so does this app), and that the companion answers behind the proxy (401, "not paired", without a token). Each failure says what to look at.</p>
+<p>A VPN on the phone (Proton VPN, say) usually brings its own DNS, so <code>homelab.&lt;your domain&gt;</code> can't be found while it's on at home. The app then says the address couldn't be found. Let the VPN use the home network (its LAN or custom-DNS setting), or turn it off at home. Away from home, the phone reaches the companion through the Cloudflare tunnel instead, once the computer is set up for it (<strong>Away from home</strong>, above), with the VPN on or off.</p>
+<p>Plain <code>http://&lt;this Mac&gt;:8099</code> from the phone stays refused: the token would cross the Wi-Fi in readable form.</p>
+<h2 id="paired-devices">Paired devices<a class="headerlink" href="#paired-devices" title="Permanent link">&para;</a></h2>
+<p><code>apple-client/scripts/phones.sh</code> lists the phones and Macs paired with the homelab on this Mac. <code>phones.sh tidy</code> removes the ones never used (a pairing that failed half way, for example while the Keychain refused the token), after asking. <code>phones.sh remove &lt;id&gt;</code> removes one by its ID, never by name: two devices can share a name, and <code>homelab phone remove &lt;name&gt;</code> would take the first. The run scripts make no new code when the device is already paired and in use, so rebuilding doesn't leave duplicates.</p>
+<h2 id="the-server-contract-read-from-the-go-sources">The server contract (read from the Go sources)<a class="headerlink" href="#the-server-contract-read-from-the-go-sources" title="Permanent link">&para;</a></h2>
+<p>The companion on 8099 (<code>internal/companion/server.go</code>) doesn't serve the
+engine's <code>/v1/*</code> routes to devices. It wraps them:</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Request</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pair</td>
+<td><code>POST /api/pair</code> <code>{code, name, kiosk}</code></td>
+<td>Answers <code>{token, device}</code>. The code is 8 characters, works once, for 10 minutes. 10 wrong codes lead to a 429.</td>
+</tr>
+<tr>
+<td>Who am I</td>
+<td><code>GET /api/me</code></td>
+<td><code>{id, name, canChange, finances}</code></td>
+</tr>
+<tr>
+<td>Status (<code>/v1/status</code>)</td>
+<td><code>POST /api/call/Status</code> <code>[]</code></td>
+<td><code>{result: Status, log}</code>. <code>LastStatus</code> answers at once with the last reading.</td>
+</tr>
+<tr>
+<td>Cards (<code>/v1/cards</code>)</td>
+<td><code>POST /api/call/StatusBoard</code> <code>[n, ["watchdog","savings","protection","alerts"]]</code></td>
+<td>ndjson: <code>{"result":Status}</code>, then <code>{"event":"status:card","data":Card}</code> for each card</td>
+</tr>
+<tr>
+<td>Live (<code>/v1/events</code>)</td>
+<td><code>GET /api/events</code></td>
+<td>SSE: <code>data: &lt;engine.Change&gt;</code>, plus a <code>: still here</code> heartbeat every 30 s</td>
+</tr>
+<tr>
+<td>Back up now, Test a restore, Fix</td>
+<td><code>POST /api/call/Homelab</code> <code>["backup"\|"restore-test"\|"fix", "", apply]</code></td>
+<td>Changes. Fix runs first without <code>apply</code> (a plan), then with it</td>
+</tr>
+<tr>
+<td>App settings</td>
+<td><code>POST /api/call/SetAppSetting</code> <code>[id, "updates"\|"alerts"\|"pinned", bool]</code></td>
+<td>A change: hold or release updates, watchdog alerts on or off, pin to the top</td>
+</tr>
+<tr>
+<td>Computer</td>
+<td><code>Host</code>, <code>SetUpdatesPaused</code> <code>[bool]</code> (a change), <code>Report</code> (secrets removed by the computer; up to 3 min)</td>
+<td></td>
+</tr>
+<tr>
+<td>Start / Stop / Restart / Roll back</td>
+<td><code>POST /api/call/AppAction</code> <code>[id, "start"\|"stop"\|"restart"\|"rollback"]</code>; Stop for a while is <code>StopUntil</code> <code>[id, RFC 3339]</code></td>
+<td>Needs <code>canChange</code> and https. One change from a phone at a time. <code>{result: null, log}</code>, or 500 <code>{error, log}</code></td>
+</tr>
+</tbody>
+</table>
+<p>All requests after pairing send <code>Authorization: Bearer &lt;token&gt;</code>. The token
+is 32 random bytes, base64url-encoded. The <strong>server</strong> keeps only its SHA-256
+hash. The client receives the token itself, once.</p>
+<h2 id="security-model">Security model<a class="headerlink" href="#security-model" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Mitigation</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token sniffed on Wi-Fi</td>
+<td>https only, with no exceptions: <code>ServerEndpoint</code> rejects any <code>http://</code> address (the Mac app's plain http to the companion on the same Mac went with it, and an endpoint it stored reads as corrupt and is deleted). There are no ATS exceptions. The server also makes plain-HTTP pairings from the network look-only.</td>
+<td><code>ServerEndpoint</code>, <code>APIClient</code></td>
+</tr>
+<tr>
+<td>Token sent to the wrong host</td>
+<td>The token is stored together with its origin. Every request and response URL is checked against that origin. Redirects are refused, because Foundation would copy the Authorization header onto them. A stored origin goes through the same address rules again when it's read back, and only <code>/api/</code> paths are ever built on it.</td>
+<td><code>DeviceCredential</code>, <code>ServerEndpoint</code>, <code>APIClient.check</code>, <code>RedirectRefusal</code></td>
+</tr>
+<tr>
+<td>Token extracted from the device or backups</td>
+<td>Keychain with <code>kSecAttrAccessibleWhenUnlockedThisDeviceOnly</code>, <code>kSecAttrSynchronizable=false</code>, and the data-protection keychain on macOS. The accessibility attribute is checked again on every read, and a mismatched item is deleted.</td>
+<td><code>KeychainManager</code></td>
+</tr>
+<tr>
+<td>Stale pairing after a reinstall</td>
+<td>Keychain items survive app deletion on iOS, so the first launch after an install deletes them.</td>
+<td><code>AppCoordinator.purgeKeychainIfFreshInstall</code></td>
+</tr>
+<tr>
+<td>Someone else picks up the unlocked device</td>
+<td>Face ID / Touch ID / passcode (<code>.deviceOwnerAuthentication</code>) at launch, and on return from the background once the app has been away longer than Lock After (iPhone and iPad: 5 minutes unless changed, or Right Away; measured by the monotonic clock, so changing the time can't stretch it; the Mac on every return). Locking the screen locks the app while it still runs (<code>protectedDataWillBecomeUnavailable</code>, a few seconds' background time after leaving); a change asks again after any leaving. A new <code>LAContext</code> each time, with no reuse window. With no passcode set, the app refuses to open.</td>
+<td><code>BiometricAuthManager</code>, <code>AppCoordinator</code></td>
+</tr>
+<tr>
+<td>App switcher snapshot</td>
+<td>An opaque shield covers the app whenever the scene isn't active (iOS).</td>
+<td><code>PrivacyShieldView</code></td>
+</tr>
+<tr>
+<td>Data left in memory while locked</td>
+<td>Locking stops the SSE stream and clears every reading. Late answers that arrive after the lock are dropped.</td>
+<td><code>LiveEventManager.clear</code></td>
+</tr>
+<tr>
+<td>Secrets in logs</td>
+<td><code>os.Logger</code> only. Tokens and codes are never interpolated. Hosts and server text are <code>.private</code>. Error log lines use payload-free <code>logName</code>. The secret types print as <code>&lt;redacted&gt;</code> even through <code>print</code> or <code>dump</code>.</td>
+<td><code>SecureLog</code>, <code>APIError.logName</code></td>
+</tr>
+<tr>
+<td>Hostile or broken stream</td>
+<td>The SSE and ndjson parsers are bounded (4 MB per event, 8 MB per answer). The token's shape is validated, and server messages are cleaned before display.</td>
+<td><code>SSEParser</code>, <code>APIError.sanitize</code></td>
+</tr>
+<tr>
+<td>A planted pairing QR code</td>
+<td>A scan only fills in the address and code, through the same https-only parser as typing. Nothing pairs until the person taps Pair, with the host in front of them. A wrong server could only issue its own token; it never sees this device's real one.</td>
+<td><code>QRScannerView</code>, <code>PairingViewModel.scanned</code></td>
+</tr>
+<tr>
+<td>Path injection via method names</td>
+<td><code>/api/call/&lt;Method&gt;</code> accepts only ASCII alphanumerics.</td>
+<td><code>APIClient.callRequest</code></td>
+</tr>
+<tr>
+<td>A change made from an unattended, unlocked device</td>
+<td>Start, Stop and Restart ask for Face ID / Touch ID / passcode again unless the owner authenticated in the last 2 minutes. The window is measured on the monotonic clock, so changing the device time can't stretch it.</td>
+<td><code>AppCoordinator.authorizeChange</code></td>
+</tr>
+<tr>
+<td>Accidental or repeated changes</td>
+<td>Stop is confirmed and offers Undo for 10 s (30 s with VoiceOver or Switch Control on, and announced), one app or a group. A group runs one app at a time, stops at the first failure, and authenticates once. One change at a time. Changes are never retried, and a timeout says the change may still be running. Buttons show only when the computer says <code>canChange</code>. App ids must look like catalog ids before they're sent.</td>
+<td><code>AppActionsViewModel</code>, <code>AppAction</code>, <code>APIClient.perform</code></td>
+</tr>
+<tr>
+<td>Card data, logs and alerts in memory</td>
+<td>Cards, logs and command output belong to the dashboard, so locking drops them. A late answer after a lock is dropped, not stored. Log lines are shown verbatim (never parsed as Markdown) and marked <code>privacySensitive</code>. What the app copies (an address, log lines) stays on this device: on iOS it's local-only, so not on Universal Clipboard, and expires in ten minutes; on the Mac, copied log lines are marked concealed for clipboard-history apps. One card that fails to decode only costs that card.</td>
+<td><code>CardsViewModel</code>, <code>LogsViewModel</code>, <code>StatusCard</code>, <code>Clipboard</code></td>
+</tr>
+<tr>
+<td>Finances save losing data, or undoing another device's</td>
+<td>Edits change only the fields they mean to (<code>FinancePlanEdit</code>) in the plan as the raw JSON sent. Its <code>rev</code> goes back, so the computer refuses a stale save, and the phone then reads the latest. The edit level, authentication, a sane amount, and never retried.</td>
+<td><code>FinancePlanEdit</code>, <code>FinancesViewModel.setBalance</code></td>
+</tr>
+<tr>
+<td>A receipt photo giving away where it was taken</td>
+<td>Re-encoded from its pixels alone (<code>ReceiptCodec.preparePhoto</code>): no EXIF, GPS or camera details, at most 2000 px and 2 MB. Receipt names must be the computer's hash form before they're sent or shown.</td>
+<td><code>ReceiptCodec</code></td>
+</tr>
+<tr>
+<td>What's kept on the device between launches</td>
+<td>Only the sidebar's choice and which Status groups are open (scene storage, group names only), the widget's one line where it's turned on (below), the overnight line's hidden day, and "changed since you looked" as HMAC-SHA256 values under a random Keychain key (this device only). No app names, times, or readings are kept readable.</td>
+<td><code>ChangeMemory</code>, <code>KeychainManager.deviceKey</code></td>
+</tr>
+<tr>
+<td>The widget showing the homelab without Face ID</td>
+<td>Built only with <code>HOMELAB_WIDGET=1</code>, and off on each device until turned on (with Face ID or Touch ID) under Settings › This Device. It shows only "All well" or a count, and when it was read: never app names. The unlocked app writes that one line to the App Group on each Status read; the widget has no token and reads nothing from the network. It's hidden while the device is locked (<code>privacySensitive</code>), only the Home Screen size is offered (no Lock Screen widget), and turning it off or unpairing deletes the line.</td>
+<td><code>WidgetSummaryStore</code>, <code>Widget/HomelabWidget.swift</code></td>
+</tr>
+<tr>
+<td>A phone changing what it shouldn't in <code>.env</code></td>
+<td>Settings travel only over the https link and never to a wall screen; a secret's value is never sent (and dropped if it were). A device allowed changes may save only everyday settings, after Face ID or Touch ID: the computer refuses every secret and the settings a phone connects through (the companion, bind addresses, domain and proxy key, proxy ports, AdGuard's DNS address, Tailscale), and saves nothing if it refuses one. Keys are checked for their shape before they're sent, and values are never logged.</td>
+<td><code>ComputerViewModel.saveForm</code>, <code>APIClient.saveSettings</code>, main #491</td>
+</tr>
+<tr>
+<td>Fix applied by accident</td>
+<td>Fix always runs as a plan first. <code>fix --apply</code> runs only from that plan's Fix These button, after authentication.</td>
+<td><code>HomelabTasksViewModel</code>, <code>TaskOutputView</code></td>
+</tr>
+<tr>
+<td>Diagnostics report leaking secrets</td>
+<td>The computer removes secrets before sending. The phone shows the whole report before the share sheet, keeps it only while that sheet is open, and never logs it.</td>
+<td><code>ComputerViewModel</code>, <code>ReportView</code></td>
+</tr>
+<tr>
+<td>A logo carrying more than a picture</td>
+<td>The bundled logos are re-encoded from their pixels alone when fetched (no metadata), and the app names them only by catalog-shaped ids. Apps with one never ask the computer for their icon.</td>
+<td><code>scripts/fetch-app-logos.py</code>, <code>BundledLogo</code></td>
+</tr>
+<tr>
+<td>Command output kept or shown</td>
+<td>Docker's output is kept only for a failure's Details: the last 400 lines, cleaned, in memory, dropped on lock. It's never logged.</td>
+<td><code>APIError.sanitizeLog</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="not-built-yet">Not built yet<a class="headerlink" href="#not-built-yet" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Update. The phone method list (<code>phoneMethods</code> in cmd/homelab/serve.go) has no <code>ReleaseNotes</code> and no way to learn that an update exists. The computer offers Update only behind its release notes, so the phone doesn't offer a blind update. This needs a backend method first.</li>
+<li>Finances editing beyond balances, budgets, goal targets, payment amounts and transactions: a payment's schedule and accounts, adding or removing payments, accounts, goal shares, transfers and split transactions. What's built:</li>
+<li>turning the plan's Hide amounts on or off for every device (as ⌘⇧H on the computer);</li>
+<li>typing in an account's balance or the cushion (the least checking should hold), changing a budget's amount, a goal's target or what a planned payment costs (not a card payoff, whose amount means the card's other spending), and marking a paycheck or payment as not in the balances yet (Taken as done) (<code>SaveFinances</code>, edit level). This edits the plan as the raw JSON the computer sent and sends it back whole, with its <code>rev</code>. Nothing the phone doesn't show is lost, and the computer refuses the save if another device saved first;</li>
+<li>the money card (<code>FinancesWall</code>) in Overview, for any Finances level;</li>
+<li>the plan (<code>Finances</code>) for view and edit: accounts today, net worth, and each pay period with its payments;</li>
+<li>a bill on Bills or Recurring opens <strong>Edit Payment</strong>, all of it as the computer's form (name, kind, cost and About this much, how often and its day, It Ends, the account it comes out of) or Delete;</li>
+<li>Bills as the computer's pay periods: whose paycheck starts each, checking on payday once its own payments are out, every account after it with what changed (a strip that scrolls sideways), and how each bill is paid (<code>BillsPeriod</code>);</li>
+<li>budgets, goals and loans from the same view (Budgets as the computer's: each bar's even-pace line, its period's end, rollover and what's left a day, a tap to its transactions, <strong>+</strong> Add a Budget, swipe to Change or Remove);</li>
+<li>transactions (<code>FinancesLedger</code>), newest first a day at a time with each day's total, searchable as the computer's (payee, category, note, tag, account, amount or day, <code>TransactionSearch</code>), filtered as its (in, out, between your accounts, a category, month or tag, $100 or more) with how many, what came in and what went out over them; <strong>This Month</strong> (in, out, kept, and money out against last month by the same day) on Budgets;</li>
+<li>adding a transaction (<code>SaveFinancesLedger</code>, edit level): money in or out of one account, with payee, category, day and note. It's appended to the raw ledger and sent back with its <code>rev</code>. The computer gives it its id and checks it;</li>
+<li>changing or deleting a transaction (by its id; transfers and splits stay on the computer). Everything else it holds, such as tags, bank id and receipt, is kept;</li>
+<li>receipts: a kept one opens from its transaction (<code>FinancesReceipt</code>; pictures through a capped thumbnail, PDFs in PDFKit), and a photo can be attached to a new one (<code>SaveFinancesReceipt</code>). It's shrunk and re-encoded as JPEG with no metadata, so no location leaves the device.
+  Amounts stay hidden until tapped and hide again on lock. None show while the plan's Hide amounts is on.</li>
+<li>Investments: reading them now and adding a buy or a sale. The holdings Ghostfolio last gave are in the plan already (each account's <code>holdings</code>, the plan's <code>holdingsRead</code>), so the Investments card draws from <code>Finances</code> today (<code>FinanceInvestments</code>). The computer can now also be asked, from a device with Finances' <strong>edit</strong> level and over the https link only:</li>
+<li><code>FinancesReadInvestments</code>, no arguments: reads Ghostfolio now and keeps what each account holds on the plan's account of the same name. It answers <code>{view, unmatched, accounts, holdings}</code>: <code>view</code> is the plan read forward, as <code>Finances</code> answers; <code>unmatched</code> the names of Ghostfolio's accounts nothing here matched; <code>accounts</code> and <code>holdings</code> how many Ghostfolio has, matched or not (<code>0</code> and <code>0</code> still means the token worked and Ghostfolio is empty). A wrong or missing <code>GHOSTFOLIO_SECURITY_TOKEN</code>, or Ghostfolio not running, is an error in words, never with the token.</li>
+<li><code>FinancesFindSymbol</code>, <code>["&lt;what was typed&gt;"]</code>: up to 8 matches, each <code>{symbol, name, currency, dataSource}</code>. Nothing typed finds nothing. Only the typed ticker or name leaves the homelab, when Ghostfolio looks it up.</li>
+<li><code>FinancesAddInvestment</code>, <code>[{account, symbol, dataSource, currency, shares, total, date, sold}]</code>: puts a buy (or, <code>sold: true</code>, a sale) into Ghostfolio, then reads again and answers as <code>FinancesReadInvestments</code> does. <code>account</code> is the plan account's <code>id</code> (investment or retirement); or send <code>newName</code> instead to make a new investment account, in Ghostfolio and the plan by one name. <code>symbol</code>, <code>dataSource</code> and <code>currency</code> are a match from <code>FinancesFindSymbol</code>; <code>shares</code> more than 0; <code>total</code> what was paid (or got) for them all, without a minus; <code>date</code> <code>YYYY-MM-DD</code>, not in the future. What's wrong is said before Ghostfolio is asked.
+  The computer's card does the same (main: internal/ghostfolio, shared by the app and <code>homelab serve</code>). On the phone these still need a view: an Add form and a Read now button, both behind Face ID or Touch ID as other Finances saves are.</li>
+<li>"Downloading the app…" while an image is pulled. <code>AppAction</code> answers only at the end, so the phone can't see the pull happening.</li>
+<li>Revoking from the device. The companion has no self-unpair endpoint, so Unpair deletes the token locally and tells the person to run <code>homelab phone remove &lt;id&gt;</code> (or <code>scripts/phones.sh remove &lt;id&gt;</code>).</li>
+<li>The last Status while the computer can't be reached (the phone page does this since main #453). It's left out on purpose: it would keep readings on the device, and this app keeps none, nor anything once locked.</li>
+<li>When this device's changes end (<code>homelab phone until</code>, main #455). <code>/api/me</code> doesn't say, so the app can't show it before it happens.</li>
+<li>Optional: certificate pinning. It's left out on purpose, because Tailscale and Let's Encrypt certificates rotate every 90 days.</li>
+<li>A look-only home Wi-Fi mode over plain http. It's left out on purpose: the token would cross the Wi-Fi in readable form (the computer makes such a device look-only for good). It's a decision to make before building it.</li>
+<li>App Intents (Shortcuts) and Live Activities. They need targets in the Xcode project, and a choice about what may run or show without unlocking. (The widget is built: see Start here.)</li>
+<li>The iPhone app run against a real <code>homelab serve</code>. The iPhone app builds on the Mac runner; it hasn't been installed on a phone yet (<code>run-on-iphone.sh</code>).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../docs/Parity/" class="md-footer__link md-footer__link--prev" aria-label="Previous: What each device can do">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                What each device can do
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../docs/Host/" class="md-footer__link md-footer__link--next" aria-label="Next: Host">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Host
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
