@@ -412,6 +412,9 @@ table.grouped tr.grouphead .names { display:block; margin:4px 0 0 14px; font-wei
  * audit F7). The note, when there is one, sits between them. */
 .statushead { flex:none; margin:0 0 10px; font-size:15px; font-weight:600; letter-spacing:-.01em; text-transform:none; color:var(--text); }
 .statusbar > .statusline { flex:1; min-width:0; }
+/* A stack run outside the homelab, read only, below the apps (status/Outside.tsx). */
+.outsidestack { margin-top:24px; }
+.outsidestack .statusline.bad { color:var(--bad); }
 #status:has(#statusRows:empty) .statushead { display:none; }
 .filterbox { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
 .filterbox input { width:13em; max-width:100%; font-size:13px; padding:3px 8px; }
@@ -3314,6 +3317,8 @@ nav .sidemenulist .sidedot + .total { margin-left:8px; }
 .ovbar .antbar { flex:none; height:8px; }
 .ovbar.memline.warn .antbar span { background:var(--warn); }
 #status:not(.listview) table.grouped { display:none; }
+/* A stack run outside the homelab has no cards of its own: its table shows in both views. */
+#status:not(.listview) .outsidestack table.grouped { display:table; }
 #status.listview #statusPanel { display:none; }
 .ovpanel { padding:8px 20px; border-radius:20px; margin-bottom:16px; }
 .ovrows { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:44px; }

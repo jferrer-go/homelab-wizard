@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"slices"
 	"strings"
 	"time"
 
@@ -68,22 +67,11 @@ func (s Stack) containers(all []docker.Container) []health.Result {
 		svc := c.Service()
 		have[svc] = true
 		n := s.name(svc)
-		switch {
-		case slices.Contains(s.Stopped, svc) && !c.Running:
+		switch state, problem := s.judge(c); {
+		case state == KeptStopped:
 			// Stopped on purpose: nothing to say.
-		case !c.Running:
-			why := "stopped"
-			if c.ExitCode != 0 {
-				why = fmt.Sprintf("stopped (exit code %d)", c.ExitCode)
-			}
-			if c.OOMKilled {
-				why = "stopped: it ran out of memory"
-			}
-			out = append(out, failed(n, why))
-		case c.State == "restarting":
-			out = append(out, failed(n, "keeps restarting"))
-		case c.Health == "unhealthy":
-			out = append(out, failed(n, "running but unhealthy"))
+		case problem != "":
+			out = append(out, failed(n, problem))
 		default:
 			out = append(out, passed(n))
 		}
