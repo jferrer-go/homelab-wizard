@@ -15,6 +15,7 @@ import (
 	"github.com/Snooper42/homelab-wizard/internal/diskspace"
 	"github.com/Snooper42/homelab-wizard/internal/docker"
 	"github.com/Snooper42/homelab-wizard/internal/notify"
+	"github.com/Snooper42/homelab-wizard/internal/outside"
 	"github.com/Snooper42/homelab-wizard/internal/ports"
 	"github.com/Snooper42/homelab-wizard/internal/savings"
 	"github.com/Snooper42/homelab-wizard/internal/started"
@@ -183,7 +184,13 @@ func statusOf(ctx context.Context, c *catalog.Catalog, containers []docker.Conta
 	} else {
 		st.Checking = remembered(st.Apps, time.Now())
 	}
-	st.Unmatched = len(report.Unmatched)
+	// An outside stack's containers have their own place (Outside), so
+	// they aren't counted among the others (homelab detect still lists them).
+	for _, ctr := range report.Unmatched {
+		if !c.Outside[ctr.Project()] {
+			st.Unmatched++
+		}
+	}
 	running := map[string]bool{}
 	for _, s := range st.Apps {
 		running[s.ID] = s.State == "running"
@@ -197,6 +204,11 @@ func statusOf(ctx context.Context, c *catalog.Catalog, containers []docker.Conta
 		return state == detect.Running
 	})
 	st.Updates = updates.Get(env)
+	if c.Root != "" {
+		if stacks, err := outside.Load(c.Root); err == nil && len(stacks) > 0 {
+			st.Outside = outside.Views(stacks, containers)
+		}
+	}
 	return st
 }
 

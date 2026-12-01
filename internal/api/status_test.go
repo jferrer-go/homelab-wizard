@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -9,6 +10,8 @@ import (
 
 	"github.com/Snooper42/homelab-wizard/internal/applist"
 	"github.com/Snooper42/homelab-wizard/internal/catalog"
+	"github.com/Snooper42/homelab-wizard/internal/docker"
+	"github.com/Snooper42/homelab-wizard/internal/outside"
 )
 
 func TestStatusLeavesOutTheCompanionWhenOff(t *testing.T) {
@@ -85,5 +88,63 @@ func TestStatusReach(t *testing.T) {
 	}
 	if r := reach(map[string]string{"HOMELAB_DOMAIN": "example.com"})["immich-server"]; r != "" {
 		t.Errorf("without the tunnel, no switch: %q", r)
+	}
+}
+
+// The stacks run outside the homelab (data/outside.json) come with Status,
+// read only: each container's state, and the names of their other checks.
+// Their containers aren't taken for the homelab's own apps running
+// elsewhere (no "Move in"). No file, no stacks; a file that can't be read
+// gives none either (the watchdog says what is wrong with it).
+func TestStatusOutside(t *testing.T) {
+	_, file, _, _ := runtime.Caller(0)
+	c, err := catalog.Load(filepath.Join(filepath.Dir(file), "..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Root = t.TempDir()
+	sonarr := docker.Container{Name: "rusty-sonarr", Image: "lscr.io/linuxserver/sonarr:latest", Running: true, State: "running",
+		Labels: map[string]string{"com.docker.compose.project": "rusty", "com.docker.compose.service": "sonarr"}}
+	containers := []docker.Container{sonarr}
+	if st := StatusOf(context.Background(), c, containers, nil, false); st.Outside != nil {
+		t.Fatalf("no file: %+v", st.Outside)
+	}
+
+	outsideFile := filepath.Join(c.Root, "data", "outside.json")
+	if err := os.MkdirAll(filepath.Dir(outsideFile), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(outsideFile, []byte(`{"stacks": [{"name": "Rusty", "project": "rusty", "services": ["plex"],
+		"checks": [{"name": "Plex answers", "url": "http://127.0.0.1:32400/identity"}]}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c.Outside = map[string]bool{"rusty": true} // as catalog.Load reads it from the file
+	st := StatusOf(context.Background(), c, containers, nil, false)
+	if len(st.Outside) != 1 {
+		t.Fatalf("outside: %+v", st.Outside)
+	}
+	v := st.Outside[0]
+	if v.Name != "Rusty" || len(v.Containers) != 2 || v.Containers[0].Service != "sonarr" || v.Containers[0].State != outside.Running ||
+		v.Containers[1].Service != "plex" || v.Containers[1].State != outside.Gone || len(v.Checks) != 1 || v.Checks[0] != "Rusty: Plex answers" {
+		t.Errorf("Rusty: %+v", v)
+	}
+	for _, a := range st.Apps {
+		if a.ID == "sonarr" {
+			t.Errorf("Rusty's sonarr taken for the homelab's own: %+v", a)
+		}
+	}
+	if st.Unmatched != 0 {
+		t.Errorf("Rusty's containers counted among the other containers: %d", st.Unmatched)
+	}
+	loose := docker.Container{Name: "loose", Image: "example/loose", Running: true, State: "running"}
+	if st := StatusOf(context.Background(), c, append(containers, loose), nil, false); st.Unmatched != 1 {
+		t.Errorf("another container: unmatched %d, want 1", st.Unmatched)
+	}
+
+	if err := os.WriteFile(outsideFile, []byte(`{"stacks": [{"name": "Rusty", "projekt": "rusty"}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if st := StatusOf(context.Background(), c, containers, nil, false); st.Outside != nil {
+		t.Errorf("a misspelt file: %+v", st.Outside)
 	}
 }

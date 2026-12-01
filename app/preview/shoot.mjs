@@ -795,9 +795,38 @@ async function dnsShot(page, name) {
   const theme = await page.evaluate(() => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   await page.locator('#appDNS').screenshot({ path: join(process.env.SMOKE_SHOTS, `dns-${name}-${theme}.png`) });
 }
+// A stack run outside the homelab (data/outside.json) on Home, read only: Rusty, a media stack on the same machine.
+const rustyChecks = ['Rusty: TorBox mount', 'Rusty: request checker', 'Rusty: mount speed', 'Rusty: nightly backup', 'Rusty: Plex answers', 'Rusty: pitch answers'];
+const rustyWell = { name: 'Rusty', project: 'rusty', checks: rustyChecks, containers: [
+  { service: 'cloudflared', container: 'rusty-cloudflared', state: 'running', since: hoursAgo(47) },
+  { service: 'decypharr', container: 'rusty-decypharr', state: 'running', since: hoursAgo(8) },
+  { service: 'kometa', container: 'rusty-kometa', state: 'kept stopped', stoppedAt: hoursAgo(50) },
+  { service: 'plex', container: 'rusty-plex', state: 'running', since: hoursAgo(50), restarts: 2 },
+  { service: 'prowlarr', container: 'rusty-prowlarr', state: 'running', since: hoursAgo(50) },
+  { service: 'radarr', container: 'rusty-radarr', state: 'running', since: hoursAgo(50) },
+  { service: 'radarr4k', container: 'rusty-radarr4k', state: 'running', since: hoursAgo(46) },
+  { service: 'seerr', container: 'rusty-seerr', state: 'running', since: hoursAgo(4) },
+  { service: 'sonarr', container: 'rusty-sonarr', state: 'running', since: hoursAgo(50) },
+] };
+const rustyTrouble = { ...rustyWell, containers: rustyWell.containers.map((c) =>
+  c.service === 'radarr' ? { ...c, state: 'unhealthy', problem: 'running but unhealthy' }
+  : c.service === 'seerr' ? { service: 'seerr', container: 'rusty-seerr', state: 'stopped', problem: 'stopped (exit code 1)', stoppedAt: hoursAgo(0.5) }
+  : c.service === 'sonarr' ? { service: 'sonarr', state: 'gone', problem: 'its container is gone' } : c) };
+const rustyMountDown = { ...watchdog, failing: [{ name: 'Rusty: TorBox mount', since: hoursAgo(0.3), problem: "/mnt/plex-test/torbox doesn't answer (the program behind the mount may have stopped)" }] };
+/** A picture of the outside stacks on Home in this theme, for the pull request (SMOKE_SHOTS=folder). */
+async function outsideShot(page, name) {
+  if (!process.env.SMOKE_SHOTS) return;
+  mkdirSync(process.env.SMOKE_SHOTS, { recursive: true });
+  const theme = await page.evaluate(() => document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  const w = page.viewportSize()?.width || 0;
+  await page.locator('#statusOutside').screenshot({ path: join(process.env.SMOKE_SHOTS, `outside-${name}-${theme}-${w}.png`) });
+}
+const outsideRows = (page) => page.locator('#statusOutside section[aria-label="Rusty"] tbody tr');
+
 const layoutScreens = [
   ['Home › Overview', 'status', async (page) => { await toStatusPart(page, 'overview'); await page.waitForSelector('#statusApps', { timeout: 5000 }); }],
   ['Home › Subscriptions', 'status', async (page) => { await toStatusPart(page, 'subscriptions'); await page.waitForSelector('#subNow .subtile', { timeout: 5000 }); }],
+  ['Home › Overview with an outside stack in trouble', 'status', async (page) => { await toStatusPart(page, 'overview'); await page.waitForSelector('#statusOutside section[aria-label="Rusty"]', { timeout: 5000 }); }, { mock: { status: { ...status, outside: [rustyTrouble] }, watchdog: rustyMountDown } }],
   // The owner's picture, Nov 29: The last minute's charts ran past their card, and the page scrolled sideways.
   ['Home › Analytics', 'status', async (page) => {
     // A minute of readings first (Home samples every 10 seconds), so The last minute draws its charts.
@@ -841,6 +870,53 @@ const layoutSmokes = layoutScreens.flatMap(([label, screen, go, extra]) => [[128
 const layoutAllow = {};
 
 const smokes = [
+  // The owner's media stack on Home, read only (data/outside.json): each container's state, then its other checks
+  // from the watchdog's last run. No buttons, no links, no row that opens a page: the homelab never runs it.
+  { name: 'Home: a stack run outside the homelab shows its containers and checks, read only', screen: 'status', mock: { status: { ...status, outside: [rustyWell] }, watchdog }, run: async (page) => {
+    await toStatusPart(page, 'overview');
+    await page.waitForSelector('#statusOutside section[aria-label="Rusty"] h2:text-is("Rusty")', { timeout: 5000 });
+    if (await page.locator('#statusOutside').isHidden()) throw new Error('the section is hidden');
+    if ((await outsideRows(page).count()) !== 15) throw new Error('rows: ' + (await outsideRows(page).count()));
+    const text = await page.textContent('#statusOutside');
+    for (const want of ['8 of 8 running, checked', 'Watched only: the homelab never starts, stops or updates it.', 'Stopped on purpose', 'restarted 2 times', 'TorBox mount', 'Pitch answers', 'up 2 days']) {
+      if (!text.includes(want)) throw new Error(`missing "${want}": ${text}`);
+    }
+    if (text.includes('Rusty: ')) throw new Error('a check keeps its stack in its name: ' + text);
+    if ((await page.locator('#statusOutside tbody tr:has-text("Passed")').count()) !== 6) throw new Error('checks passed: ' + text);
+    // Read only: nothing to press, nothing that opens a page or a menu.
+    if ((await page.locator('#statusOutside button, #statusOutside a, #statusOutside input, #statusOutside tr.topage').count()) !== 0) throw new Error('something to press on a stack the homelab does not run');
+    await outsideShot(page, 'well');
+  } },
+  // Trouble is said on the rows and counted beside the name: an unhealthy container, one that stopped by itself, one
+  // gone, and a mount the watchdog found not answering.
+  { name: 'Home: an outside stack in trouble says which and why', screen: 'status', mock: { status: { ...status, outside: [rustyTrouble] }, watchdog: rustyMountDown }, run: async (page) => {
+    await toStatusPart(page, 'overview');
+    await page.waitForSelector('#statusOutside .statusline.bad:has-text("4 need a look")', { timeout: 5000 });
+    const row = (name) => page.locator(`#statusOutside tbody tr:has(td:first-child strong:text-is("${name}"))`);
+    for (const [name, words] of [['Radarr', 'Unhealthy'], ['Seerr', 'exit code 1, 30 minutes ago'], ['Sonarr', 'Container gone'], ['TorBox mount', "doesn't answer"]]) {
+      const t = await row(name).textContent();
+      if (!t.includes(words)) throw new Error(`${name}: ${t}`);
+      if ((await row(name).locator('.dot.bad').count()) !== 1) throw new Error(`${name}: no red dot`);
+    }
+    if ((await row('Plex answers').textContent()).indexOf('Passed') < 0) throw new Error('a passing check said otherwise');
+    if ((await row('Seerr').textContent()).includes('(')) throw new Error('the watchdog\'s brackets on Seerr: ' + (await row('Seerr').textContent()));
+    if ((await page.textContent('#statusOutside thead')).includes('Rusty')) throw new Error('the column repeats the heading');
+    await outsideShot(page, 'trouble');
+  } },
+  // No data/outside.json: nothing below the apps, not an empty heading.
+  { name: 'Home: no outside stacks, no section', screen: 'status', run: async (page) => {
+    await toStatusPart(page, 'overview');
+    await page.waitForSelector('#statusRows tr', { state: 'attached', timeout: 5000 });
+    if (!(await page.locator('#statusOutside').isHidden()) || (await page.locator('#statusOutside section').count()) !== 0) throw new Error('a section with no stacks');
+  } },
+  // Another part of Home (Analytics, a category): the stack stays on Overview.
+  { name: 'Home: an outside stack stays on Overview', screen: 'status', mock: { status: { ...status, outside: [rustyWell] }, watchdog }, run: async (page) => {
+    await toStatusPart(page, 'overview');
+    await page.waitForSelector('#statusOutside section[aria-label="Rusty"]', { timeout: 5000 });
+    await toStatusPart(page, 'subscriptions');
+    await page.waitForSelector('#subNow .subtile', { timeout: 5000 });
+    if (await page.locator('#statusOutside').isVisible()) throw new Error('the stack shows on Subscriptions');
+  } },
   // The relay as a switch (the owner, Dec 1, from the mockups): Answer the house from this Mac turns it on, says
   // Turning on…, and the card shows the address once the house reaches it; no Terminal.
   { name: "AdGuard Home's page: Answer the house turns the relay on, and the address answers", screen: 'app:adguard-home', mock: { homeDNS: dnsUnreached }, run: async (page) => {

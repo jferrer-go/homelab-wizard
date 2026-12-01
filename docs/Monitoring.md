@@ -112,6 +112,8 @@ A Compose stack started from its own folder on the same machine (a media stack, 
 - `jobs`: a task the stack runs by itself writes `{"finished": "<RFC 3339 time>", "ok": true, "detail": "…"}` when it finishes. It fails when the file is missing, says `ok: false` (with its `detail`), or is older than `max_age` (`45m`, `26h`, `8d`).
 - `checks`: an address must answer below 500, or with `expect` exactly (`302` for a page behind a sign-in), without following redirects.
 
+Home's Overview shows each listed stack below your apps, on the computer and on the companion's web page: every container of its project with its state (running and for how long, starting, unhealthy, keeps restarting, stopped and why, stopped on purpose, or its container gone), judged as the watchdog judges it, then its mounts, jobs and addresses as the watchdog's last run found them. It is read only: no buttons, and no row opens a page. A household member's phone doesn't get it. Its containers aren't counted among *other containers on this machine* there; `./homelab detect` still lists them.
+
 A misspelt field is an error, said by `./homelab outside` (the same checks, now) and as a failing watchdog check. A job's own words and an address go into alerts with `.env`'s secrets and anything shaped like a password or token hidden; keep passwords out of the file's addresses all the same.
 
 ## On this machine's screen

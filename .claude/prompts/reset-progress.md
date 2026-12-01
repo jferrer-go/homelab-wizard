@@ -273,6 +273,14 @@ The one backlog during the stop-the-line reliability reset (`CLAUDE.md`, `lanes.
 - **Tests:** `cmd/homelab/heal_test.go` (`TestRestartAppliesChangedSettings`); `app/preview/shoot.mjs`: the × test and the Apply test (new), two layout cases (new), and the checks that expected the removed words now say the new ones and that the old ones are gone.
 - **Next:** Part 3: the tunnel off, UPnP, the relay's future (`owner.md`, *Parked*).
 
+### Outside stacks on Home, read only (Javi Ferrer, Dec 1, blooch)
+
+- **Owner notice:** with a stack in `data/outside.json`, Home's Overview shows it below the apps, on the computer and the companion's web page: each container's state and uptime, and its mounts, jobs and addresses as the watchdog last found them. Before, only an alert said anything, and only when something failed.
+- **Found:** the watchdog checked outside stacks (`internal/outside`), but no screen showed them; their containers were counted as *other containers on this machine*.
+- **Changed:** `internal/outside/view.go` (new: `Views`, and `judge`, now shared with the watchdog's container check in `check.go`), `internal/api/{api,status}.go` (`Status.Outside`, add-only; outside containers left out of `Unmatched`), `web/src/status/Outside.tsx` (new), `web/src/screens/status.ts`, `web/dist/{index.html,style.css,app.js}`, `web/types/backend.d.ts` (regenerated), `docs/Monitoring.md`, `CHANGELOG.md`. A member's phone doesn't get it (`onlyTheirs` keeps only the fields it lists).
+- **Tests:** `internal/outside/view_test.go` (new: every state, order, a gone service, other projects left out, and the view and the watchdog agreeing on each container), `internal/api/status_test.go` (`TestStatusOutside`), `cmd/homelab/member_test.go` (a member's phone gets none); `app/preview/shoot.mjs`: four checks (all well, trouble, no stacks, stays on Overview) and a layout case at 1280×800 and 1024×720, light and dark.
+- **Next:** nothing planned.
+
 ## Open risks
 
 - **Two timing tests fail under `-race` in the agent's cloud container, on `main` too (Dec 1, PR 39):** `TestAChangeWaitsForAnotherProcesssTurn` (a preview within 5 s: 7.3 s) and `TestUpWaitsForTheDriveBeforeItsTurn` (up within 20 s of the drive: 21.5 s). Without `-race` both pass. Their limits are not loosened (rule 1). `cmd/homelab` under `-race` also takes over 30 minutes here as one run; it passed split by test name into parts of under 30 minutes each.
