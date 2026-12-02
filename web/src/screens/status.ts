@@ -437,9 +437,15 @@ export async function watchOutside(project: string, on: boolean): Promise<boolea
 }
 /** What Settings › General says with, on the web page where the verdict is on; null otherwise. */
 export const machineHealth = () => (health ? { health, status: lastStatus, groups: lastStatus ? groupCounts({ status: lastStatus, catalog, health, canChange: false, page: () => {}, check: () => {} }) : [] } : null);
+/** Home has its first answer, or won't get one: what waited for it shows (dist/first.js). */
+const homeAnswered = () => document.documentElement.classList.remove('homewait');
 /** The web page as one page: the top row in place of the side menu, where Home opens with the verdict. */
 function drawTop() {
-  const on = verdictOn() && !document.documentElement.classList.contains('kiosk');
+  // Until the computer has said (Host), the page stays as this device last had it (dist/first.js), and keeps what it says.
+  const root = document.documentElement, kiosk = root.classList.contains('kiosk');
+  const on = !kiosk && (hostData.value ? verdictOn() : root.classList.contains('onepage'));
+  if (onPhone() && hostData.value && !kiosk) try { if (on) localStorage.setItem('homelab.onepage', '1'); else localStorage.removeItem('homelab.onepage'); } catch { /* not kept: the side menu shows first next time */ }
+  if (!on) homeAnswered();
   document.documentElement.classList.toggle('onepage', on);
   $('topRow').hidden = !on;
   const atHome = $('status').classList.contains('active') && statusHere === 'overview';
@@ -463,6 +469,7 @@ export function moreItems(): MoreItem[] {
 }
 function drawVerdict() {
   drawTop();
+  if (health && lastStatus) homeAnswered();
   setHealthVerdict(health && { text: health.headline, tone: ({ good: 'ok', look: 'warn', down: 'bad' } as const)[health.verdict] });
   generalChanged();
   mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix });
@@ -483,6 +490,7 @@ async function readHealth(now = false) {
     if (now && !notOnPhone(e)) showError(e);
   }
   drawVerdict();
+  if (!health) homeAnswered();
 }
 /** What each fix does on this page. One it can't do has none: its words say what to do. */
 function healthFix(c: HealthCheck) {
