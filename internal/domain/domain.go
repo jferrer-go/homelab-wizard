@@ -256,7 +256,7 @@ func LANAddress() (string, error) {
 }
 
 // LANNetwork is the home network LANAddress is on, as a Tailscale subnet
-// route: 10.0.0.0/24 for 10.0.0.195.
+// route: 192.168.1.0/24 for 192.168.1.195.
 func LANNetwork() (string, error) {
 	cands, dialed := interfaceAddrs()
 	ip := pickLAN(cands, dialed)

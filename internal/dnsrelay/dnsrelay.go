@@ -87,7 +87,7 @@ const Key = "ADGUARD_DNS_RELAY"
 // Status is what the relay last said of itself, for AdGuard Home's page
 // (data/dns-relay.json): where it answers, or why it doesn't.
 type Status struct {
-	// Listening is where it answers ("10.0.0.16:53"), "" when it doesn't.
+	// Listening is where it answers ("192.168.1.10:53"), "" when it doesn't.
 	Listening string `json:"listening,omitempty"`
 	// Problem is why it doesn't, in words, while it is switched on.
 	Problem string `json:"problem,omitempty"`
