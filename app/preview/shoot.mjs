@@ -1062,7 +1062,7 @@ const smokes = [
     const tiles = await page.$$eval('#statusStack .stacktile', (l) => l.map((b) => `${b.querySelector('.stackname').textContent}:${['ok', 'warn', 'bad'].find((k) => b.querySelector('.dot').classList.contains(k)) || 'off'}:${b.querySelector('.muted')?.textContent || ''}`));
     for (const want of ['Vikunja:ok:', 'Immich:warn:', 'Grocy:off:Stopped', 'Seerr:bad:Down', 'Kometa:off:Stopped', 'Plex:ok:']) if (!tiles.includes(want)) throw new Error(`missing ${want}: ${tiles.join(' ')}`);
     if (tiles.filter((t) => t.startsWith('Seerr')).length !== 1) throw new Error('the covered Seerr shows beside the one that covers it');
-    for (const gone of ['#statusPanel', '#statusOutside', '#statusRows']) if (await page.locator(gone).isVisible()) throw new Error(gone + ' still shows');
+    for (const gone of ['#statusPanel', '#statusOutside', '#statusRows', '#statusAppsHead', '#statusAllBox']) if (await page.locator(gone).isVisible()) throw new Error(gone + ' still shows');
     const head = await page.textContent('#statusStack .stackhead');
     if (!head.includes(`${tiles.length} apps`)) throw new Error(head);
     await page.click('#statusStack .chip:text-is("Rusty (watched)")');

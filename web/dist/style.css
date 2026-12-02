@@ -3520,6 +3520,7 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
 }
 
 /* The Stack (status/Stack.tsx), in place of the app list while Home opens with the verdict. */
+#status.newhome #statusAppsHead, #status.newhome #statusAllBox { display:none; }
 #status.newhome > :is(#statusPanel, table.grouped, #statusOutside) { display:none !important; }
 #statusStack { margin-top:24px; }
 .stackhead { display:flex; align-items:baseline; gap:10px; }
