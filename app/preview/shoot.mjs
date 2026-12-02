@@ -845,6 +845,30 @@ const happened = [did(9, 1, 'stop', 'grocy', 'this computer', 'Stopped Grocy'), 
   did(7, 10, 'update', 'karakeep', 'the nightly update', 'Updated Karakeep'), did(6, 10.1, 'update', 'vikunja', 'the nightly update', 'Updated Vikunja'), did(5, 10.2, 'update', 'grocy', 'the nightly update', 'Updated Grocy'),
   did(4, 50, 'settings', '', 'this computer', 'Changed TZ')];
 const stoppedGrocy = { ...status, apps: [...status.apps.filter((a) => a.id !== 'grocy'), { id: 'grocy', name: 'Grocy', state: 'stopped', health: '' }] };
+// The Stack: one of each tile. Grocy stopped by you, Seerr covered and stopped (hidden), Mealie needing a look, Rusty watched.
+const stackStatus = { ...status, missing: 0, outside: [rustyTrouble], stopped: { grocy: { since: hoursAgo(2) } }, apps: [
+  { id: 'vikunja', name: 'Vikunja', state: 'running', health: 'healthy', url: 'http://localhost:3456', address: 'todo.example.com', since: hoursAgo(8), reach: 'away' },
+  { id: 'mealie', name: 'Mealie', state: 'running', health: 'healthy', url: 'http://192.168.1.10:9925', since: hoursAgo(8) },
+  { id: 'grocy', name: 'Grocy', state: 'stopped', url: 'http://localhost:9283' },
+  { id: 'seerr', name: 'Seerr', state: 'stopped', coveredBy: 'Rusty' },
+  { id: 'immich-server', name: 'Immich', state: 'running', health: 'healthy', url: 'http://100.64.0.9:2283', since: hoursAgo(8) },
+] };
+const stackHealth = { ...healthLook, checks: [{ id: 'apps', label: 'Apps', state: 'bad', value: '2 apps are down', why: ['Rusty\'s seerr: stopped.'], fix: { label: 'Check again', kind: 'flow', target: 'recheck' }, counts: true, outside: ['rusty/seerr', 'rusty/sonarr', 'rusty/radarr'] },
+  ...healthLook.checks.filter((c) => c.id !== 'apps').map((c) => (c.id === 'photos' ? { ...c, apps: ['immich-server'] } : c))] };
+const stackMock = { host: verdictHost, verdict: stackHealth, status: stackStatus, history: [] };
+const tileOf = (page, name) => page.locator(`#statusStack .stacktile:has(.stackname:text-is("${name}"))`);
+const openTile = async (page, name) => { await tileOf(page, name).first().click(); await page.waitForSelector(`#stackSheet:not([hidden]) h2:text-is("${name}")`, { timeout: 3000 }); await page.waitForTimeout(250); };
+/** The app drawer inside the window, nothing past its sides, its buttons tall enough. */
+async function assertStackSheet(page) {
+  const out = await page.evaluate(() => {
+    const s = document.getElementById('stackSheet'), r = s.getBoundingClientRect(), bad = [], narrow = innerWidth <= 760;
+    if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push(`out of the window: ${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)} in ${innerWidth}×${innerHeight}`);
+    if (s.scrollWidth > s.clientWidth + 1) bad.push(`scrolls sideways: ${s.scrollWidth} in ${s.clientWidth}`);
+    for (const b of s.querySelectorAll('button')) { const h = b.getBoundingClientRect().height; if (h < (narrow ? 44 : 20)) bad.push(`"${b.textContent.trim()}" is ${Math.round(h)}px tall`); }
+    return bad;
+  });
+  if (out.length) throw new Error(out.join('; '));
+}
 const rowOf = (page, label) => page.locator(`#healthSheet .checkrow:has(.checklabel:text("${label}"))`).first();
 const openRow = async (page, label) => { await openHealth(page); await rowOf(page, label).click(); await page.waitForSelector('#healthSheet .checkmore', { timeout: 2000 }); };
 /** The same with the page's clock held (page.clock). */
@@ -865,6 +889,7 @@ async function assertHealthSheet(page) {
 }
 
 const layoutScreens = [
+  ['Home › Overview, the Stack', 'status', async (page) => { await page.waitForSelector('#statusStack .stacktile', { timeout: 5000 }); await openTile(page, 'Vikunja'); await assertStackSheet(page); await page.click('#stackSheet button:text-is("Close")'); await page.locator('#statusStack').scrollIntoViewIfNeeded(); }, { phone: changes, mock: stackMock }],
   ...[['needs a look', healthLook], ['down', healthDown], ['all good', healthGood]].map(([label, health]) => [`Home › Overview, the verdict: ${label}`, 'status', async (page) => { await page.waitForSelector('#verdict .verdict', { timeout: 5000 }); await openHealth(page); await assertHealthSheet(page); await page.click('#healthSheet button:text-is("Close")'); }, { phone: changes, mock: { host: verdictHost, verdict: health } }]),
   ['Home › Overview', 'status', async (page) => { await toStatusPart(page, 'overview'); await page.waitForSelector('#statusApps', { timeout: 5000 }); }],
   ['Home › Subscriptions', 'status', async (page) => { await toStatusPart(page, 'subscriptions'); await page.waitForSelector('#subNow .subtile', { timeout: 5000 }); }],
@@ -1032,6 +1057,69 @@ const smokes = [
       if (text.includes('Recorded in Backups') !== (passed !== null) || (passed !== true && text.includes('Done and checked'))) throw new Error(text);
       if ((await page.evaluate(() => window.__MOCK.homelabAsked)) !== 'restore-test') throw new Error('another action');
     } })),
+  { name: 'Stack: a tile for each app, with what needs a look, in place of the old list', screen: 'status', phone: changes, mock: stackMock, run: async (page) => {
+    await page.waitForSelector('#statusStack .stacktile', { timeout: 5000 });
+    const tiles = await page.$$eval('#statusStack .stacktile', (l) => l.map((b) => `${b.querySelector('.stackname').textContent}:${['ok', 'warn', 'bad'].find((k) => b.querySelector('.dot').classList.contains(k)) || 'off'}:${b.querySelector('.muted')?.textContent || ''}`));
+    for (const want of ['Vikunja:ok:', 'Immich:warn:', 'Grocy:off:Stopped', 'Seerr:bad:Down', 'Kometa:off:Stopped', 'Plex:ok:']) if (!tiles.includes(want)) throw new Error(`missing ${want}: ${tiles.join(' ')}`);
+    if (tiles.filter((t) => t.startsWith('Seerr')).length !== 1) throw new Error('the covered Seerr shows beside the one that covers it');
+    for (const gone of ['#statusPanel', '#statusOutside', '#statusRows', '#statusAppsHead', '#statusAllBox']) if (await page.locator(gone).isVisible()) throw new Error(gone + ' still shows');
+    const head = await page.textContent('#statusStack .stackhead');
+    if (!head.includes(`${tiles.length} apps`)) throw new Error(head);
+    await page.click('#statusStack .chip:text-is("Rusty (watched)")');
+    if ((await page.locator('#statusStack .stacktile').count()) !== rustyTrouble.containers.length) throw new Error('the chip does not filter');
+    const wide = await page.evaluate(() => document.querySelector('main').scrollWidth > document.querySelector('main').clientWidth + 1);
+    if (wide) throw new Error('the page scrolls sideways');
+  } },
+  { name: 'Stack: addresses say where they work, and one on the machine itself is no link elsewhere', screen: 'status', phone: changes, mock: { ...stackMock, verdict: { ...stackHealth, machine: { name: 'box', word: 'this server' } } }, run: async (page) => {
+    await openTile(page, 'Vikunja');
+    const ways = await page.$$eval('#stackSheet .ways li', (l) => l.map((x) => `${x.querySelector('.waytag').textContent}|${x.querySelector('.wayurl').textContent}|${x.querySelector('.wayurl').tagName}`));
+    if (ways.join(' ') !== 'Public|todo.example.com|BUTTON This server|localhost:3456|SPAN') throw new Error(ways.join(' '));
+    await assertStackSheet(page);
+    await page.click('#stackSheet button:text-is("Close")');
+    for (const [name, tag] of [['Mealie', 'Home network'], ['Immich', 'Tailscale']]) {
+      await openTile(page, name);
+      if ((await page.textContent('#stackSheet .waytag')) !== tag) throw new Error(name + ': ' + (await page.textContent('#stackSheet .waytag')));
+      await page.click('#stackSheet button:text-is("Close")');
+    }
+    await openTile(page, 'Grocy');
+    if (await page.locator('#stackSheet button:text-is("Open")').count()) throw new Error('Open on an address that works only on the machine');
+    if (!(await page.textContent('#stackSheet')).includes('Stopped by you')) throw new Error(await page.textContent('#stackSheet'));
+  } },
+  { name: 'Stack: Stop says what it does first, then checks; the failing check opens in Status', screen: 'status', phone: changes, mock: stackMock, run: async (page) => {
+    await page.evaluate(() => {
+      const M = window.__MOCK, was = window.go.main.App.AppAction;
+      window.go.main.App.AppAction = async (id, action) => { await was(id, action); if (action === 'stop') M.status = { ...M.status, apps: M.status.apps.map((a) => (a.id === id ? { ...a, state: 'stopped', health: '' } : a)) }; };
+    });
+    await openTile(page, 'Vikunja');
+    await page.click('#stackSheet button:text-is("Stop")');
+    await page.waitForSelector('#stackSheet .checkmore:has-text("Nothing is uninstalled, and the data stays.")', { timeout: 2000 });
+    if (await page.evaluate(() => (window.__MOCK.acted || []).length)) throw new Error('it acted on the preview');
+    await page.click('#stackSheet button:text-is("Stop Vikunja")');
+    await page.waitForSelector('#stackSheet .checkmore .ok:has-text("Done and checked")', { timeout: 8000 });
+    await assertStackSheet(page);
+    await page.click('#stackSheet button:text-is("Close")');
+    await openTile(page, 'Immich');
+    await page.click('#stackSheet .stackcheck:has-text("Photos protected: Not backed up")');
+    await page.waitForSelector('#healthSheet:not([hidden]) .checkmore:has-text("No backup job covers the photos folder.")', { timeout: 3000 });
+    if (await page.locator('#stackSheet').isVisible()) throw new Error('two lists open');
+  } },
+  { name: 'Stack: a watched app has nothing to press but Close and its check', screen: 'status', phone: changes, mock: stackMock, run: async (page) => {
+    await openTile(page, 'Plex');
+    if (!(await page.textContent('#stackSheet')).includes('Watched only. Managed in Rusty.')) throw new Error(await page.textContent('#stackSheet'));
+    if ((await page.locator('#stackSheet button').count()) !== 1) throw new Error('a button on an app the homelab does not run');
+  } },
+  { name: 'Stack: a device that only looks gets no Stop', screen: 'status', phone: ['companion'], mock: stackMock, run: async (page) => {
+    await openTile(page, 'Vikunja');
+    if (await page.locator('#stackSheet button:text-is("Stop")').count()) throw new Error('Stop on a device that only looks');
+  } },
+  { name: 'Stack: without a verdict the app list is there as before', screen: 'status', phone: changes, mock: { ...stackMock, verdict: null, verdictFails: 'the computer did not answer' }, run: async (page) => {
+    await page.waitForFunction(() => window.__MOCK.verdictReads > 0, null, { timeout: 5000 });
+    await page.waitForTimeout(500);
+    if (await page.locator('#statusStack').isVisible() || !(await page.locator('#statusRows').isVisible() || await page.locator('#statusPanel').isVisible())) throw new Error('no app list without a verdict');
+  } },
+  { name: 'Stack: no apps yet', screen: 'status', phone: changes, mock: { ...stackMock, verdict: healthGood, status: { ...status, apps: [], outside: [] } }, run: async (page) => {
+    await page.waitForSelector('#statusStack :text("No apps yet.")', { timeout: 5000 });
+  } },
   // Activity, below: from the homelab's own record, alerts and restore tests, newest first.
   { name: 'Activity: off with the verdict, and nothing asked', screen: 'status', phone: changes, mock: { history: happened }, run: async (page) => {
     await page.waitForTimeout(800);

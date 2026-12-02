@@ -3518,3 +3518,39 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
   #healthSheet .healthhead .btn, #healthSheet .checkmore button { min-height:44px; }
   html.companion #status:not([data-part]) > #verdict { order:-2; }
 }
+
+/* The Stack (status/Stack.tsx), in place of the app list while Home opens with the verdict. */
+#status.newhome #statusAppsHead, #status.newhome #statusAllBox { display:none; }
+#status.newhome > :is(#statusPanel, table.grouped, #statusOutside) { display:none !important; }
+#statusStack { margin-top:24px; }
+.stackhead { display:flex; align-items:baseline; gap:10px; }
+#statusStack .stackhead h2 { margin:0; padding:0; font-size:17px; font-weight:600; text-transform:none; letter-spacing:0; color:var(--text); }
+.stackchips { display:flex; gap:6px; margin:10px 0 12px; padding:2px; overflow-x:auto; }
+.stackchips .chip { flex:none; min-height:32px; white-space:nowrap; }
+.stackchips .chip.on { background:var(--primary); border-color:var(--primary); color:var(--primary-text); }
+.stacktiles { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin:10px 0 0; padding:0; list-style:none; }
+.stacktile { display:flex; align-items:center; gap:4px; width:100%; min-height:46px; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); text-align:left; }
+.stacktile:hover { border-color:var(--line-strong); }
+.stacktile .dot { flex:none; }
+.stackname { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.stacktile .muted { flex:none; font-size:12px; }
+#stackSheet.panel.sheet:not([hidden]) { left:auto; right:16px; top:16px; bottom:16px; transform:none; width:min(460px, calc(100vw / var(--zoom, 1) - 32px)); max-height:none; padding:20px; border-radius:18px; animation:none; }
+#stackSheet .healthhead h2 { margin:0; padding:0; font-size:20px; text-transform:none; letter-spacing:-.01em; color:var(--text); }
+#stackSheet .btn, #stackSheet button.primary { min-height:36px; padding:6px 16px; }
+.stackstate { margin:0 0 12px; }
+.stackcheck { display:flex; align-items:center; gap:12px; width:100%; min-height:46px; margin:0 0 12px; padding:0 14px; border:1px solid var(--warn); border-radius:12px; background:none; color:var(--text); text-align:left; }
+.stackcheck.bad { border-color:var(--bad); }
+.stackcheck > :first-child { flex:1; min-width:0; }
+.ways { margin:0 0 16px; padding:0; list-style:none; }
+.ways li { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+.waytag { flex:none; padding:1px 8px; border:1px solid var(--line-strong); border-radius:999px; font-size:12px; }
+.wayurl { flex:1 1 160px; min-width:0; text-align:left; overflow-wrap:anywhere; }
+.stackacts { align-items:center; }
+#stackSheet .stackacts button.primary { margin:0; }
+@media (max-width:1100px) { .stacktiles { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+@media (max-width:760px) {
+  .stacktiles { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .stackchips .chip { min-height:44px; }
+  #stackSheet.panel.sheet:not([hidden]) { left:0; right:0; top:auto; bottom:0; width:auto; max-height:calc(82vh / var(--zoom, 1)); border-radius:18px 18px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+  #stackSheet .btn, #stackSheet button.primary, .wayurl.linkbtn { min-height:44px; }
+}

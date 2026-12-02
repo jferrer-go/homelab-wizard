@@ -135,8 +135,13 @@ export async function runFlow(flow: Flow, set: (g: Going) => void) {
   flowEnded();
 }
 
+let openRow = (_id: string) => {};
+/** Opens the Status list at a check (the Stack's tiles go there). */
+export function showCheck(id: string) { openRow(id); openSheet(); }
+
 function Drawer({ answer, canChange, fix }: { answer: HealthAnswer; canChange: boolean; fix: FixRunner }) {
   const [open, setOpen] = useState('');
+  openRow = setOpen;
   // Kept here, by check, so a flow carries on and its result stays while its row is folded or the list is closed.
   const [goings, setGoings] = useState<Record<string, Going | undefined>>({});
   const set = (id: string, g?: Going) => setGoings((all) => ({ ...all, [id]: g }));
