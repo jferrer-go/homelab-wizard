@@ -860,9 +860,14 @@ const tileOf = (page, name) => page.locator(`#statusStack .stacktile:has(.stackn
 const openTile = async (page, name) => { await tileOf(page, name).first().click(); await page.waitForSelector(`#stackSheet:not([hidden]) h2:text-is("${name}")`, { timeout: 3000 }); await page.waitForTimeout(250); };
 /** A drawer inside the window, nothing past its sides, its buttons tall enough. */
 async function assertStackSheet(page, id = 'stackSheet') {
+  // As browsers that give a scrolling main (iOS Safari) or a size container (older ones) a layer of its own draw it.
+  await page.addStyleTag({ content: 'main { z-index:0 !important; } #status { contain:layout !important; }' });
   const out = await page.evaluate((id) => {
     const s = document.getElementById(id), r = s.getBoundingClientRect(), bad = [], narrow = innerWidth <= 760;
     if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push(`out of the window: ${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)} in ${innerWidth}×${innerHeight}`);
+    // What dims the page is behind the drawer, never over it.
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + 30);
+    if (!s.contains(top)) bad.push(`covered by ${top?.tagName}`);
     if (s.scrollWidth > s.clientWidth + 1) bad.push(`scrolls sideways: ${s.scrollWidth} in ${s.clientWidth}`);
     for (const b of s.querySelectorAll('button')) { const h = b.getBoundingClientRect().height; if (h < (narrow ? 44 : 20)) bad.push(`"${b.textContent.trim()}" is ${Math.round(h)}px tall`); }
     return bad;
@@ -1215,10 +1220,37 @@ const smokes = [
     await page.waitForSelector('#factBackups', { timeout: 5000 });
     if ((await page.innerText('#factMachine')).includes('Time zone')) throw new Error('a time zone nobody read');
   } },
+  { name: 'One page: the top row is in place of the side menu, and More leads where it did', screen: 'status', phone: changes, mock: machineMock, run: async (page) => {
+    for (const [w, h] of [[1280, 800], [1024, 720], [390, 844]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForSelector('#statusMachines .machinecard', { timeout: 8000 });
+      for (const gone of ['body > nav', '#shellNav', '#status > .row.header', '#setupOnStatus', '#statusChips']) if (await page.locator(gone).isVisible()) throw new Error(`${gone} still shows at ${w}`);
+      for (const there of ['#topHome', '#machinePill button', '#stackFind']) if (!(await page.locator(there).isVisible())) throw new Error(`no ${there} at ${w}`);
+      const wide = await page.evaluate(() => document.querySelector('main').scrollWidth > document.querySelector('main').clientWidth + 1);
+      if (wide) throw new Error(`the page scrolls sideways at ${w}`);
+      if (process.env.SMOKE_SHOTS) { mkdirSync(process.env.SMOKE_SHOTS, { recursive: true }); await page.screenshot({ path: join(process.env.SMOKE_SHOTS, `onepage-home-${w}-${await page.evaluate(() => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))}.png`) }); }
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const [label, sel] of [['Analytics', '#status[data-part="analytics"]'], ['Backups', '#backups.active'], ['Network', '#status[data-part="network"]']]) {
+      await page.click('#machinePill button');
+      await page.click(`#factMore .rowopen:has(strong:text-is("${label}"))`);
+      await page.waitForSelector(sel, { timeout: 3000 });
+      if ((await page.textContent('#machinePill')) !== '‹ Back') throw new Error('no Back on ' + label);
+      await page.click('#topHome');
+      await page.waitForSelector('#status.active:not([data-part])', { timeout: 3000 });
+    }
+    await page.click('#machinePill button');
+    await page.waitForSelector('#settings.active #factMore', { timeout: 3000 });
+    if (process.env.SMOKE_SHOTS) await page.screenshot({ path: join(process.env.SMOKE_SHOTS, 'onepage-settings.png') });
+    await page.click('#machinePill button:text-is("‹ Back")');
+    await page.waitForSelector('#status.active:not([data-part])', { timeout: 3000 });
+    await page.fill('#stackFind', 'm');
+    await page.waitForSelector('#status[data-part="find"]', { timeout: 3000 });
+  } },
   { name: 'Machine settings: without a verdict there is no name atop Home and no General', screen: 'status', phone: changes, mock: { ...settingsMock, verdict: null, verdictFails: 'the computer did not answer' }, run: async (page) => {
     await page.waitForFunction(() => window.__MOCK.verdictReads > 0, null, { timeout: 5000 });
     await page.waitForTimeout(400);
-    if (await page.locator('#machinePill').isVisible()) throw new Error('the name shows without a verdict');
+    if ((await page.textContent('#machinePill')) !== 'Settings') throw new Error('no way to Settings without a verdict');
     if (await page.locator('#generalCard .factboard').count()) throw new Error('General without a verdict');
   } },
   { name: 'App charts: two weeks of checks, its own use over a day or a week, and its last update', screen: 'status', phone: changes, mock: chartMock, run: async (page) => {

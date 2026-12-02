@@ -10,6 +10,8 @@ export interface Fact {
   sub?: string;
   /** Opens where it is changed. */
   open?: () => void;
+  /** What opening does, for a screen reader; "change" when left out. */
+  does?: string;
   /** A switch in place of the value; resolves to whether it was done. */
   toggle?: { on: boolean; set: (on: boolean) => Promise<boolean> };
 }
@@ -34,7 +36,7 @@ function MachineSettings({ name, sections }: { name: string; sections: FactSecti
       {sections.filter((s) => s.facts.length).map((s) => (
         <Card key={s.id} kind="gencard" id={s.id}>
           <CardHead title={s.title} />
-          <Rows kind="genrows">{s.facts.map((f) => <Row key={f.label} title={f.label} sub={f.sub} end={f.toggle ? <Toggle label={`Watch ${f.label}`} {...f.toggle} /> : <span class="muted factvalue">{f.value}</span>} onOpen={f.open} openLabel={f.open && 'change'} />)}</Rows>
+          <Rows kind="genrows">{s.facts.map((f) => <Row key={f.label} title={f.label} sub={f.sub} end={f.toggle ? <Toggle label={`Watch ${f.label}`} {...f.toggle} /> : <span class="muted factvalue">{f.value}</span>} onOpen={f.open} openLabel={f.open && (f.does || 'change')} />)}</Rows>
         </Card>
       ))}
     </div>
@@ -43,8 +45,9 @@ function MachineSettings({ name, sections }: { name: string; sections: FactSecti
 
 export const mountMachineSettings = (el: Element, props: { name: string; sections: FactSection[] } | null) => render(props && <MachineSettings {...props} />, el);
 
-/** The machine's own name at the top of Home: opens Settings. */
-export function mountMachinePill(el: HTMLElement, name: string, open: () => void) {
+/** The machine's own name in the top row: opens Settings. Anywhere but Home it is Back. */
+export function mountMachinePill(el: HTMLElement, name: string, open: () => void, back?: () => void) {
   el.hidden = !name;
-  render(name ? <button type="button" class="machinepill" aria-label={`${name}: Settings`} onClick={open}>{name}</button> : null, el);
+  render(!name ? null : back ? <button type="button" class="machinepill" onClick={back}>‹ Back</button>
+    : <button type="button" class="machinepill" aria-label={name === 'Settings' ? name : `${name}: Settings`} onClick={open}>{name}</button>, el);
 }

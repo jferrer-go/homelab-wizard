@@ -1,6 +1,9 @@
 import { sendTo, targetsFor } from '../phone/send';
 import { ago, bytes } from '../format';
-import { drawFoot, hostData } from './setup';
+import { drawFoot, hostData, stepsData } from './setup';
+import { progress } from '../setup/Checklist';
+import type { MoreItem } from './machinesettings';
+import { nav } from '../history';
 import { attention, mountTiles, troubled, type MachineFacts } from '../status/Tiles';
 import { forgetMended, onDismiss } from '../status/dismissed';
 import { machineNow, onMachine } from '../status/machine';
@@ -247,6 +250,7 @@ export function setBackupProblems(n: number) { if (n !== backupProblems) { backu
 /** Draws Status' menu again as the screen changes (app.ts's show): Backups marked while it shows. */
 export function statusSideChanged() { drawStatusSide(); }
 function drawStatusSide() {
+  drawTop();
   const onBackups = $('backups').classList.contains('active');
   const menu = {
     label: 'Home', here: onBackups ? 'backups' : statusHere, pick: pickStatusPart,
@@ -433,13 +437,37 @@ export async function watchOutside(project: string, on: boolean): Promise<boolea
 }
 /** What Settings › General says with, on the web page where the verdict is on; null otherwise. */
 export const machineHealth = () => (health ? { health, status: lastStatus, groups: lastStatus ? groupCounts({ status: lastStatus, catalog, health, canChange: false, page: () => {}, check: () => {} }) : [] } : null);
+/** The web page as one page: the top row in place of the side menu, where Home opens with the verdict. */
+function drawTop() {
+  const on = verdictOn() && !document.documentElement.classList.contains('kiosk');
+  document.documentElement.classList.toggle('onepage', on);
+  $('topRow').hidden = !on;
+  const atHome = $('status').classList.contains('active') && statusHere === 'overview';
+  mountMachinePill($('machinePill'), on ? health?.machine.name || 'Settings' : '', () => { showSettingsPage('General'); navigate('settings'); },
+    atHome ? undefined : () => { if (!nav.back()) pickStatusPart('overview'); });
+}
+$('topHome').onclick = () => pickStatusPart('overview');
+/** What the side menu and Home's old header led to, for Settings › General; none where they are still there. */
+export function moreItems(): MoreItem[] {
+  if (!verdictOn()) return [];
+  const page = (label: string, key: string, value?: string): MoreItem => ({ label, value, does: 'open', open: () => pickStatusPart(key) });
+  const act = (label: string, id: string): MoreItem => ({ label, does: 'start', open: () => { pickStatusPart('overview'); $(id).click(); } });
+  const left = progress(stepsData.value || []).left;
+  return [
+    page('Analytics', 'analytics'), page('Backups', 'backups'), page('Subscriptions', 'subscriptions'), page('All apps', 'find'),
+    ...statusSide.map((s) => page(s.label, s.key, s.total ? String(s.total) : undefined)),
+    ...(left ? [{ label: 'Setup', value: `${left} left`, does: 'open', open: () => navigate('setup') }] : []),
+    ...(canChangeHere() ? [act('Update apps', 'updateAll'), act('Connect apps', 'connect'), act('Clean up old containers', 'cleanup')] : []),
+    { label: 'Send a report', does: 'start', open: () => $('phoneReport').click() },
+  ];
+}
 function drawVerdict() {
-  mountMachinePill($('machinePill'), health?.machine.name || '', () => { showSettingsPage('General'); navigate('settings'); });
+  drawTop();
   setHealthVerdict(health && { text: health.headline, tone: ({ good: 'ok', look: 'warn', down: 'bad' } as const)[health.verdict] });
   generalChanged();
   mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix });
   // The Stack takes the app list's place; without an answer, or while Status can't be read, the list is there as before.
-  drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), cores: phoneMachine?.cores, watch: lastWatch, copies: backupsData.value?.copies, page: (id) => pageOpener.open(id), check: showCheck } : null);
+  drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), cores: phoneMachine?.cores, watch: lastWatch, copies: backupsData.value?.copies, page: (id) => pageOpener.open(id), check: showCheck, find: (text) => pickStatusPart('find', text) } : null);
   drawMachine(health && lastStatus ? { health, facts: phoneMachine, stats: lastStats, storage: lastStorage, catalog, check: showCheck, paused: !!lastStatus.updates?.paused, onPause: pauseFrom } : null);
 }
 // Only the companion serves it: the desktop app has no Verdict.
@@ -472,7 +500,7 @@ function healthFix(c: HealthCheck) {
 const activityContext = () => ({ status: lastStatus, catalog, canChange: canChangeHere(), open: (id: string) => pageOpener.open(id) });
 onFlowEnded(() => { void loadStatus(); void readHealth(true); void readActivity(activityContext, true); });
 // Activity is drawn with every Status (what can start again depends on it), and read at most every 30 seconds.
-const readBoth = () => { if (health) drawVerdict(); void readHealth(); if (verdictOn()) { void readActivity(activityContext); void readMachine().then((fresh) => { if (fresh && health) drawVerdict(); }); } };
+const readBoth = () => { drawTop(); if (health) drawVerdict(); void readHealth(); if (verdictOn()) { void readActivity(activityContext); void readMachine().then((fresh) => { if (fresh && health) drawVerdict(); }); } };
 statusData.watch(readBoth);
 hostData.watch(readBoth);
 // Backups says why a stale copy is stale from its app's state: drawn again as it changes.

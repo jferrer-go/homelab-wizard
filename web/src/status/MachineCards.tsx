@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import { bytes } from '../format';
-import { Sheet } from '../parts/Sheet';
+import { Outside, Sheet } from '../parts/Sheet';
 import { PauseButton } from './Tiles';
 import { Line, Plot, share, type Span, Spans, useSpan } from './Plot';
 
@@ -105,10 +105,10 @@ function Machine(p: MachineProps) {
         <MachineCard kind="cpu" label="Processor" big={p.cpu === null ? '—' : share(p.cpu)} small={coresText(p.cores)} pick={pick} note={p.cpuBars.length ? `Busiest: ${p.cpuBars[0].name}` : 'Used by the apps'}><span class="machinemid"><Line values={p.day?.cpu || []} kind="cpu" w={220} h={40} /></span></MachineCard>
         {p.power && <MachineCard kind="power" label="Power" big={p.power.text} small="" pick={pick} warn={p.power.warn} note={p.power.warn ? 'The apps stop when it runs out' : 'From the wall'}><span class="machinemid" /></MachineCard>}
       </div>
-      <Sheet id={sheetId} titleId="machineTitle">
+      <Outside box="machineBox"><Sheet id={sheetId} titleId="machineTitle">
         <div class="healthhead"><div><p class="muted">This machine</p><h2 id="machineTitle">{names[kind]}</h2></div><button type="button" class="btn" onClick={() => sheet(true)}>Close</button></div>
         <Details key={kind} kind={kind} p={p} />
-      </Sheet>
+      </Sheet></Outside>
     </section>
   );
 }

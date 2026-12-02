@@ -5,6 +5,9 @@ import type { HealthAnswer } from '../status/Verdict';
 import { type Fact, type FactSection } from '../settings/MachineSettings';
 import { ago, never } from '../format';
 
+export interface MoreItem { label: string; value?: string; does: string; open: () => void }
+export const moreSection = (more: MoreItem[]): FactSection => ({ id: 'factMore', title: 'More', facts: more.map((m) => ({ label: m.label, value: m.value || '›', open: m.open, does: m.does })) });
+
 export interface MachineSettingsContext {
   health: HealthAnswer;
   status: api.Status | null;
@@ -15,6 +18,8 @@ export interface MachineSettingsContext {
   backups?: backup.Overview;
   jobs?: duplicati.Job[];
   openZone: () => void;
+  /** The pages and actions the side menu had. */
+  more: MoreItem[];
   /** Turns a watched group on or off; none on a device that only looks. */
   watch?: (project: string, on: boolean) => Promise<boolean>;
 }
@@ -49,5 +54,6 @@ export function machineSections(c: MachineSettingsContext): FactSection[] {
       ...(c.status?.outside || []).map((v) => watched(v.name, v.project, true, many(v.containers.length, 'container'))),
       ...(c.status?.outsideOff || []).map((v) => watched(v.name, v.project, false, `Off since ${soon(v.since)}`)),
     ] },
+    moreSection(c.more),
   ];
 }

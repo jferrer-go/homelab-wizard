@@ -29,6 +29,7 @@
   <a id="reportDownload" hidden></a>
 </nav>
 <main>
+  <div id="topRow" hidden><button type="button" id="topHome" class="tophome"><img src="logo.svg" alt=""><span>Homelab Wizard</span></button><div id="machinePill" hidden></div></div>
   <div id="shellNav" class="shellnav"></div>
   <p id="awayNote" class="awaynote" role="status" hidden></p>
   <p id="oneLine" class="oneline" hidden><span id="oneText"></span> <button id="oneOpen" class="linkbtn" hidden>Open Home</button></p>
@@ -83,7 +84,6 @@
     </div>
   </section>
   <section id="status" class="screen active">
-    <div id="machinePill" hidden></div>
     <div id="verdict" hidden></div>
     <div id="statusChips" class="companion-only"></div>
     <div id="statusPart"></div>
@@ -117,7 +117,6 @@
   <section id="app" class="screen" aria-label="An app"><div id="appPage"></div></section>
   <div id="sheets"></div>
   <div id="customSheetBox"></div>
-  <div id="healthBox"></div>
   <div id="palette"></div>
   <div id="keys"></div>
   <section id="backups" class="screen">
@@ -198,6 +197,9 @@
   </section>
   <div id="error" class="error" role="alert" hidden></div>
 </main>
+<div id="healthBox"></div>
+<div id="machineBox"></div>
+<div id="stackBox"></div>
 <script src="app.js"></script>
 </body>
 </html>

@@ -4012,6 +4012,17 @@
     for (const sheet4 of openSheets().reverse()) closer(sheet4)?.click();
     return openSheets().length === 0;
   }
+  function Outside({ box, children }) {
+    F2(() => {
+      const el3 = document.getElementById(box);
+      if (el3) Q(/* @__PURE__ */ a3($2, { children }), el3);
+    });
+    F2(() => () => {
+      const el3 = document.getElementById(box);
+      if (el3) Q(null, el3);
+    }, []);
+    return null;
+  }
 
   // web/src/choose/InstallSheet.tsx
   function CustomSheet({ close: close3 }) {
@@ -4760,6 +4771,7 @@
   Q(k(Crumbs, { trail: [{ label: "Home", go: () => pickStatusPart("overview") }], here: "Backups" }), $("backupsCrumbs"));
 
   // web/src/screens/machinesettings.ts
+  var moreSection = (more2) => ({ id: "factMore", title: "More", facts: more2.map((m3) => ({ label: m3.label, value: m3.value || "›", open: m3.open, does: m3.does })) });
   var many = (n3, one, more2 = one + "s") => `${n3} ${n3 === 1 ? one : more2}`;
   var soon = (t3) => new Date(t3).toLocaleString(void 0, { weekday: "short", hour: "numeric", minute: "2-digit" });
   function machineSections(c4) {
@@ -4788,7 +4800,8 @@
       { id: "factWatched", title: "Watched only", facts: [
         ...(c4.status?.outside || []).map((v3) => watched(v3.name, v3.project, true, many(v3.containers.length, "container"))),
         ...(c4.status?.outsideOff || []).map((v3) => watched(v3.name, v3.project, false, `Off since ${soon(v3.since)}`))
-      ] }
+      ] },
+      moreSection(c4.more)
     ];
   }
 
@@ -4808,14 +4821,14 @@
       /* @__PURE__ */ a3("h2", { id: "factName", children: name }),
       sections2.filter((s3) => s3.facts.length).map((s3) => /* @__PURE__ */ a3(Card, { kind: "gencard", id: s3.id, children: [
         /* @__PURE__ */ a3(CardHead, { title: s3.title }),
-        /* @__PURE__ */ a3(Rows, { kind: "genrows", children: s3.facts.map((f4) => /* @__PURE__ */ a3(Row, { title: f4.label, sub: f4.sub, end: f4.toggle ? /* @__PURE__ */ a3(Toggle, { label: `Watch ${f4.label}`, ...f4.toggle }) : /* @__PURE__ */ a3("span", { class: "muted factvalue", children: f4.value }), onOpen: f4.open, openLabel: f4.open && "change" }, f4.label)) })
+        /* @__PURE__ */ a3(Rows, { kind: "genrows", children: s3.facts.map((f4) => /* @__PURE__ */ a3(Row, { title: f4.label, sub: f4.sub, end: f4.toggle ? /* @__PURE__ */ a3(Toggle, { label: `Watch ${f4.label}`, ...f4.toggle }) : /* @__PURE__ */ a3("span", { class: "muted factvalue", children: f4.value }), onOpen: f4.open, openLabel: f4.open && (f4.does || "change") }, f4.label)) })
       ] }, s3.id))
     ] });
   }
   var mountMachineSettings = (el3, props) => Q(props && /* @__PURE__ */ a3(MachineSettings, { ...props }), el3);
-  function mountMachinePill(el3, name, open5) {
+  function mountMachinePill(el3, name, open5, back2) {
     el3.hidden = !name;
-    Q(name ? /* @__PURE__ */ a3("button", { type: "button", class: "machinepill", "aria-label": `${name}: Settings`, onClick: open5, children: name }) : null, el3);
+    Q(!name ? null : back2 ? /* @__PURE__ */ a3("button", { type: "button", class: "machinepill", onClick: back2, children: "‹ Back" }) : /* @__PURE__ */ a3("button", { type: "button", class: "machinepill", "aria-label": name === "Settings" ? name : `${name}: Settings`, onClick: open5, children: name }), el3);
   }
 
   // web/src/screens/settings.ts
@@ -4831,15 +4844,16 @@
     if (!el3) return;
     const searching = !!$("settingsSearch").value.trim();
     if (onPhone()) {
-      const m3 = machineHealth(), on2 = !!m3 && !searching && (settingsPage === "General" || !form);
+      const m3 = machineHealth(), more2 = moreItems(), on2 = (!!m3 || more2.length > 0) && !searching && (settingsPage === "General" || !form);
       el3.classList.toggle("offpage", !on2);
       if (on2 && $("settings").classList.contains("active")) {
         backupsData.fresh(10 * 6e4);
         jobsData.fresh(10 * 6e4);
       }
       mountMachineSettings(el3, on2 ? {
-        name: m3.health.machine.name,
-        sections: machineSections({ ...m3, version: hostData.value?.i.version, zone: settingsData.value?.find((x2) => x2.key === "TZ")?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(["TZ"]), watch: document.documentElement.classList.contains("can-change") ? watchOutside : void 0 })
+        name: m3 ? m3.health.machine.name : "This machine",
+        // Without a verdict, at least the way to the other pages.
+        sections: !m3 ? [moreSection(more2)] : machineSections({ ...m3, more: more2, version: hostData.value?.i.version, zone: settingsData.value?.find((x2) => x2.key === "TZ")?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(["TZ"]), watch: document.documentElement.classList.contains("can-change") ? watchOutside : void 0 })
       } : null);
       return;
     }
@@ -9449,13 +9463,13 @@
       ] })
     ] });
   }
-  function Outside({ stacks, watch: watch2 }) {
+  function Outside2({ stacks, watch: watch2 }) {
     if (!stacks.length) return null;
     return /* @__PURE__ */ a3($2, { children: stacks.map((v3) => /* @__PURE__ */ a3(Stack, { v: v3, watch: watch2 }, v3.project)) });
   }
   function mountOutside(el3, props) {
     el3.hidden = !props.stacks.length;
-    Q(/* @__PURE__ */ a3(Outside, { ...props }), el3);
+    Q(/* @__PURE__ */ a3(Outside2, { ...props }), el3);
   }
 
   // web/src/status/Verdict.tsx
@@ -9941,7 +9955,12 @@
     return /* @__PURE__ */ a3("section", { class: "tilesection", "aria-labelledby": "theStack", children: [
       /* @__PURE__ */ a3("div", { class: "stackhead", children: [
         /* @__PURE__ */ a3("h2", { id: "theStack", children: "Your apps" }),
-        /* @__PURE__ */ a3("span", { class: "muted", children: tiles2.length === 1 ? "1 app" : `${tiles2.length} apps` })
+        /* @__PURE__ */ a3("span", { class: "muted", children: tiles2.length === 1 ? "1 app" : `${tiles2.length} apps` }),
+        /* @__PURE__ */ a3("input", { id: "stackFind", class: "search compact", type: "search", placeholder: "Find an app", "aria-label": "Find an app", autocomplete: "off", spellcheck: false, onInput: (e3) => {
+          const text2 = e3.currentTarget.value;
+          e3.currentTarget.value = "";
+          p3.find(text2);
+        } })
       ] }),
       p3.groups.length > 1 && /* @__PURE__ */ a3("div", { class: "stackchips", role: "group", "aria-label": "Filter your apps", children: [{ key: "", label: "All" }, ...p3.groups].map((g3) => /* @__PURE__ */ a3("button", { type: "button", class: "chip" + (g3.key === now2 ? " on" : ""), "aria-pressed": g3.key === now2, onClick: () => setGroup(g3.key), children: g3.label }, g3.key)) }),
       shown9.length ? /* @__PURE__ */ a3("ul", { class: "stacktiles", children: shown9.map((t3) => /* @__PURE__ */ a3("li", { children: /* @__PURE__ */ a3("button", { type: "button", class: "stacktile", title: t3.name, onClick: () => {
@@ -9955,7 +9974,7 @@
           said2[t3.tone]
         ] })
       ] }) }, t3.key)) }) : /* @__PURE__ */ a3("p", { class: "muted", children: "No apps yet." }),
-      /* @__PURE__ */ a3(Sheet, { id: sheetId2, titleId: "stackTitle", children: sel2 ? /* @__PURE__ */ a3(AppDrawer, { t: sel2, p: p3 }, sel2.key) : /* @__PURE__ */ a3("h2", { id: "stackTitle", children: "Your apps" }) })
+      /* @__PURE__ */ a3(Outside, { box: "stackBox", children: /* @__PURE__ */ a3(Sheet, { id: sheetId2, titleId: "stackTitle", children: sel2 ? /* @__PURE__ */ a3(AppDrawer, { t: sel2, p: p3 }, sel2.key) : /* @__PURE__ */ a3("h2", { id: "stackTitle", children: "Your apps" }) }) })
     ] });
   }
   function mountStack(el3, p3) {
@@ -10056,7 +10075,7 @@
         /* @__PURE__ */ a3(MachineCard2, { kind: "cpu", label: "Processor", big: p3.cpu === null ? "—" : share2(p3.cpu), small: coresText(p3.cores), pick, note: p3.cpuBars.length ? `Busiest: ${p3.cpuBars[0].name}` : "Used by the apps", children: /* @__PURE__ */ a3("span", { class: "machinemid", children: /* @__PURE__ */ a3(Line, { values: p3.day?.cpu || [], kind: "cpu", w: 220, h: 40 }) }) }),
         p3.power && /* @__PURE__ */ a3(MachineCard2, { kind: "power", label: "Power", big: p3.power.text, small: "", pick, warn: p3.power.warn, note: p3.power.warn ? "The apps stop when it runs out" : "From the wall", children: /* @__PURE__ */ a3("span", { class: "machinemid" }) })
       ] }),
-      /* @__PURE__ */ a3(Sheet, { id: sheetId3, titleId: "machineTitle", children: [
+      /* @__PURE__ */ a3(Outside, { box: "machineBox", children: /* @__PURE__ */ a3(Sheet, { id: sheetId3, titleId: "machineTitle", children: [
         /* @__PURE__ */ a3("div", { class: "healthhead", children: [
           /* @__PURE__ */ a3("div", { children: [
             /* @__PURE__ */ a3("p", { class: "muted", children: "This machine" }),
@@ -10065,7 +10084,7 @@
           /* @__PURE__ */ a3("button", { type: "button", class: "btn", onClick: () => sheet2(true), children: "Close" })
         ] }),
         /* @__PURE__ */ a3(Details, { kind, p: p3 }, kind)
-      ] })
+      ] }) })
     ] });
   }
   function mountMachine(el3, p3) {
@@ -10247,6 +10266,7 @@
       cores: ctx?.cores,
       page: (id2) => ctx?.page(id2),
       check: (id2) => ctx?.check(id2),
+      find: (text2) => ctx?.find?.(text2),
       open: (url) => {
         void go().Open(url);
       },
@@ -10673,6 +10693,7 @@
     drawStatusSide();
   }
   function drawStatusSide() {
+    drawTop();
     const onBackups = $("backups").classList.contains("active");
     const menu2 = {
       label: "Home",
@@ -10930,15 +10951,49 @@
   var machineHealth = () => health ? { health, status: lastStatus, groups: lastStatus ? groupCounts({ status: lastStatus, catalog, health, canChange: false, page: () => {
   }, check: () => {
   } }) : [] } : null;
+  function drawTop() {
+    const on2 = verdictOn() && !document.documentElement.classList.contains("kiosk");
+    document.documentElement.classList.toggle("onepage", on2);
+    $("topRow").hidden = !on2;
+    const atHome = $("status").classList.contains("active") && statusHere === "overview";
+    mountMachinePill(
+      $("machinePill"),
+      on2 ? health?.machine.name || "Settings" : "",
+      () => {
+        showSettingsPage("General");
+        navigate("settings");
+      },
+      atHome ? void 0 : () => {
+        if (!nav.back()) pickStatusPart("overview");
+      }
+    );
+  }
+  $("topHome").onclick = () => pickStatusPart("overview");
+  function moreItems() {
+    if (!verdictOn()) return [];
+    const page2 = (label, key7, value) => ({ label, value, does: "open", open: () => pickStatusPart(key7) });
+    const act2 = (label, id2) => ({ label, does: "start", open: () => {
+      pickStatusPart("overview");
+      $(id2).click();
+    } });
+    const left = progress(stepsData.value || []).left;
+    return [
+      page2("Analytics", "analytics"),
+      page2("Backups", "backups"),
+      page2("Subscriptions", "subscriptions"),
+      page2("All apps", "find"),
+      ...statusSide.map((s3) => page2(s3.label, s3.key, s3.total ? String(s3.total) : void 0)),
+      ...left ? [{ label: "Setup", value: `${left} left`, does: "open", open: () => navigate("setup") }] : [],
+      ...canChangeHere() ? [act2("Update apps", "updateAll"), act2("Connect apps", "connect"), act2("Clean up old containers", "cleanup")] : [],
+      { label: "Send a report", does: "start", open: () => $("phoneReport").click() }
+    ];
+  }
   function drawVerdict() {
-    mountMachinePill($("machinePill"), health?.machine.name || "", () => {
-      showSettingsPage("General");
-      navigate("settings");
-    });
+    drawTop();
     setHealthVerdict(health && { text: health.headline, tone: { good: "ok", look: "warn", down: "bad" }[health.verdict] });
     generalChanged();
     mountVerdict($("verdict"), $("healthBox"), { answer: health, canChange: canChangeHere(), fix: healthFix });
-    drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), cores: phoneMachine?.cores, watch: lastWatch, copies: backupsData.value?.copies, page: (id2) => pageOpener.open(id2), check: showCheck } : null);
+    drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), cores: phoneMachine?.cores, watch: lastWatch, copies: backupsData.value?.copies, page: (id2) => pageOpener.open(id2), check: showCheck, find: (text2) => pickStatusPart("find", text2) } : null);
     drawMachine(health && lastStatus ? { health, facts: phoneMachine, stats: lastStats, storage: lastStorage, catalog, check: showCheck, paused: !!lastStatus.updates?.paused, onPause: pauseFrom } : null);
   }
   var verdictOn = () => onPhone() && !!hostData.value?.i?.verdict;
@@ -10989,6 +11044,7 @@
     void readActivity(activityContext, true);
   });
   var readBoth = () => {
+    drawTop();
     if (health) drawVerdict();
     void readHealth();
     if (verdictOn()) {
@@ -25985,7 +26041,7 @@ ${pays}
       e3.preventDefault();
       if (current) reload(current);
     } else if (e3.key.toLowerCase() === "f") {
-      const search = { status: "statusFind", settings: "settingsSearch" }[current];
+      const search = { status: document.getElementById("stackFind") ? "stackFind" : "statusFind", settings: "settingsSearch" }[current];
       if (search) {
         e3.preventDefault();
         $(search).focus();

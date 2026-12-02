@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import { Address } from '../parts/Address';
-import { Sheet } from '../parts/Sheet';
+import { Outside, Sheet } from '../parts/Sheet';
 import { startedText } from '../format';
 import { Plot, type Span, Spans, useSpan } from './Plot';
 import { Strip } from './Tiles';
@@ -48,6 +48,8 @@ export interface StackProps {
   open: (url: string) => void;
   page: (id: string) => void;
   check: (id: string) => void;
+  /** What was typed in Find an app: opens All apps with it. */
+  find: (text: string) => void;
 }
 
 const sheetId = 'stackSheet';
@@ -129,7 +131,8 @@ function Stack(p: StackProps) {
   const sel = tiles.find((t) => t.key === pick);
   return (
     <section class="tilesection" aria-labelledby="theStack">
-      <div class="stackhead"><h2 id="theStack">Your apps</h2><span class="muted">{tiles.length === 1 ? '1 app' : `${tiles.length} apps`}</span></div>
+      <div class="stackhead"><h2 id="theStack">Your apps</h2><span class="muted">{tiles.length === 1 ? '1 app' : `${tiles.length} apps`}</span>
+        <input id="stackFind" class="search compact" type="search" placeholder="Find an app" aria-label="Find an app" autocomplete="off" spellcheck={false} onInput={(e) => { const text = e.currentTarget.value; e.currentTarget.value = ''; p.find(text); }} /></div>
       {p.groups.length > 1 && (
         <div class="stackchips" role="group" aria-label="Filter your apps">
           {[{ key: '', label: 'All' }, ...p.groups].map((g) => <button key={g.key} type="button" class={'chip' + (g.key === now ? ' on' : '')} aria-pressed={g.key === now} onClick={() => setGroup(g.key)}>{g.label}</button>)}
@@ -148,7 +151,7 @@ function Stack(p: StackProps) {
           ))}
         </ul>
       ) : <p class="muted">No apps yet.</p>}
-      <Sheet id={sheetId} titleId="stackTitle">{sel ? <AppDrawer key={sel.key} t={sel} p={p} /> : <h2 id="stackTitle">Your apps</h2>}</Sheet>
+      <Outside box="stackBox"><Sheet id={sheetId} titleId="stackTitle">{sel ? <AppDrawer key={sel.key} t={sel} p={p} /> : <h2 id="stackTitle">Your apps</h2>}</Sheet></Outside>
     </section>
   );
 }
