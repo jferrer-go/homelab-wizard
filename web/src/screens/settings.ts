@@ -10,10 +10,13 @@ import { mountAlertHistory } from '../settings/AlertHistory';
 import { mountUninstall, type UninstallActions } from '../settings/Uninstall';
 import { store } from '../store';
 import { mountNav, mountPagePicker, type NavGroup } from '../settings/Nav';
-import { lastSteps, renderAppearance, stepsData } from './setup';
+import { hostData, lastSteps, renderAppearance, stepsData } from './setup';
 import { catalog, openInstall } from './choose';
 import { keepsTabs, tabChanged } from '../tabs';
-import { statusById } from './status';
+import { machineHealth, statusById } from './status';
+import { backupsData, jobsData } from './backups';
+import { machineSections } from './machinesettings';
+import { mountMachineSettings } from '../settings/MachineSettings';
 import { navigate, show } from '../app';
 import { $, $1, errorText, go, onPhone, showError, thisMachine } from '../core';
 
@@ -23,11 +26,24 @@ let testable: Set<string> | null = null;
 // The General page's lists (settings/General.tsx), as Phones and People last read them.
 let lastPhones: companion.Phone[] | null = null;
 let lastPeople: people.Person[] | null = null;
+/** What the web page's General says changed (the verdict, the backups, the version). */
+export function generalChanged() { if (onPhone() && $('settings').classList.contains('active')) renderGeneral(); }
 function renderGeneral() {
   const el = document.getElementById('generalCard');
   if (!el) return;
   const searching = !!($('settingsSearch') as HTMLInputElement).value.trim();
-  const showing = !onPhone() && !searching && settingsPage === 'General';
+  if (onPhone()) {
+    const m = machineHealth(), on = !!m && !searching && (settingsPage === 'General' || !form);
+    el.classList.toggle('offpage', !on);
+    // Read for this page only while it shows.
+    if (on && $('settings').classList.contains('active')) { backupsData.fresh(10 * 60000); jobsData.fresh(10 * 60000); }
+    mountMachineSettings(el, on ? {
+      name: m!.health.machine.name,
+      sections: machineSections({ ...m!, version: hostData.value?.i.version, zone: settingsData.value?.find((x) => x.key === 'TZ')?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(['TZ']) }),
+    } : null);
+    return;
+  }
+  const showing = !searching && settingsPage === 'General';
   el.classList.toggle('offpage', !showing);
   const values = Object.fromEntries((settingsData.value || []).map((x) => [x.key, x.value]));
   mountGeneral(el, showing ? {
@@ -181,7 +197,7 @@ export const settingsData = store(async () => {
   return list;
 });
 settingsData.watch(() => {
-  if (settingsData.error) { form = null; formProblem($('settingsForm'), String(settingsData.error)); return; }
+  if (settingsData.error) { form = null; formProblem($('settingsForm'), String(settingsData.error)); renderGeneral(); return; }
   drawSettings(true, true);
 });
 /** What a phone's page lists: not a secret, and not one the computer keeps to itself. */
@@ -211,7 +227,7 @@ export function drawSettings(afresh: boolean, scroll: boolean) {
   everydayCount = list.filter((s) => wanted.has(s.key)).length;
   moreCount = list.length - everydayCount;
   if (focus.length) settingsPage = pages.find((pg) => pg.items.some((s) => s.key === focus[0]))?.name || settingsPage;
-  if (!settingsPage && !onPhone()) settingsPage = 'General';
+  if (!settingsPage && (!onPhone() || machineHealth())) settingsPage = 'General';
   if (!pages.some((pg) => pg.name === settingsPage) && !extraPages.includes(settingsPage)) settingsPage = pages[0]?.name || '';
   form = { pages, wanted, focus, checks, testable: testable!, label: settingLabel, view: settingsView(), on: formActions,
     phone: onPhone(), readOnly: onPhone() && !document.documentElement.classList.contains('can-change') };
@@ -331,7 +347,7 @@ let navGroups: NavGroup[] = [];
 function renderSettingsNav(pages) {
   const installed = (name) => Object.values(statusById || {}).some((a) => a.name === name && a.state !== 'missing');
   // Appearance is the computer's own window: on the web page, People and Phones.
-  const general = [...pages.filter((p) => p.kind === 'general').map((p) => p.name), ...(onPhone() ? ['People', 'Phones'] : [setupPage, ...extraPages])];
+  const general = [...pages.filter((p) => p.kind === 'general').map((p) => p.name), ...(onPhone() ? [...(machineHealth() ? ['General'] : []), 'People', 'Phones'] : [setupPage, ...extraPages])];
   const apps = pages.filter((p) => p.kind === 'app');
   const known = Object.keys(statusById || {}).length > 0;
   const mine = known ? apps.filter((p) => installed(p.name) || p.name === 'Other apps') : apps;

@@ -30,18 +30,19 @@ import { mountCrashNote } from '../status/CrashNote';
 import { mountOutside } from '../status/Outside';
 import { closeHealth, flowRunning, type HealthAnswer, type HealthCheck, mountVerdict, onFlowEnded, showCheck } from '../status/Verdict';
 import { flowFor } from './fixes';
-import { drawStack } from './apptiles';
+import { drawStack, groupCounts } from './apptiles';
+import { mountMachinePill } from '../settings/MachineSettings';
 import { drawMachine, readMachine } from './machinecards';
 import { noActivity, readActivity } from './activity';
 import { type History as UsageHistory, record as recordUsage } from '../status/Usage';
 import { memoryByApp, parseMem } from '../status/memory';
 import { fitMenu } from '../parts/place';
-import { settingLabel, showSettingsPage } from './settings';
+import { generalChanged, settingLabel, showSettings, showSettingsPage } from './settings';
 import { catalog, leaveStore, openCustom, openInstall, renderApps, showStore } from './choose';
 import { suggested } from '../choose/Choose';
 import { clearJob, cliProgress, startJob } from '../jobs';
 import { focusScreen, navigate } from '../app';
-import { setHealthApps, setHealthChecks } from '../status/healthLine';
+import { setHealthApps, setHealthChecks, setHealthVerdict } from '../status/healthLine';
 import { backupsData, redrawBackups } from './backups';
 import { loadSeen, saveSeen } from '../status/changed';
 import { $, errorText, go, notOnPhone, onPhone, osName, showError, thisMachine } from '../core';
@@ -423,7 +424,12 @@ statusData.watch(drawStatus);
 let health: HealthAnswer | null = null;
 let healthAt = 0;
 const canChangeHere = () => !onPhone() || document.documentElement.classList.contains('can-change');
+/** What Settings › General says with, on the web page where the verdict is on; null otherwise. */
+export const machineHealth = () => (health ? { health, status: lastStatus, groups: lastStatus ? groupCounts({ status: lastStatus, catalog, health, canChange: false, page: () => {}, check: () => {} }) : [] } : null);
 function drawVerdict() {
+  mountMachinePill($('machinePill'), health?.machine.name || '', () => { showSettingsPage('General'); navigate('settings'); });
+  setHealthVerdict(health && { text: health.headline, tone: ({ good: 'ok', look: 'warn', down: 'bad' } as const)[health.verdict] });
+  generalChanged();
   mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix });
   // The Stack takes the app list's place; without an answer, or while Status can't be read, the list is there as before.
   drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), page: (id) => pageOpener.open(id), check: showCheck } : null);
@@ -452,7 +458,7 @@ function healthFix(c: HealthCheck) {
     case 'recheck': return { changes: false, run: () => readHealth(true) };
     case 'backup-photos': case 'backups': return goes('Open Backups', () => navigate('backups'));
     case 'storage': return goes('Open Analytics', () => pickStatusPart('analytics'));
-    case 'TZ': return goes('Open Settings', () => navigate('settings'));
+    case 'TZ': return goes('Open Settings', () => showSettings(['TZ']));
   }
   return null;
 }

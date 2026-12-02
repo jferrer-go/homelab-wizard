@@ -8,6 +8,7 @@ export interface HealthTrouble {
 let apps: HealthTrouble[] | null = null; // null until Status has been read
 let checks: string[] = [];
 let open: (() => void) | null = null;
+let verdict: { text: string; tone: 'ok' | 'warn' | 'bad' } | null = null;
 
 /** The apps in trouble, from each Status drawn. */
 export function setHealthApps(list: HealthTrouble[], toStatus: () => void) { apps = list; open = toStatus; drawHealth(); }
@@ -15,6 +16,9 @@ export function setHealthApps(list: HealthTrouble[], toStatus: () => void) { app
 export function setHealthChecks(list: string[]) { checks = list; drawHealth(); }
 
 const listed = (names: string[]) => (names.length <= 3 ? names.slice(0, -1).join(', ') + (names.length > 1 ? ' and ' : '') + names[names.length - 1] : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`);
+
+/** The verdict Home opens with, where it is on: the line says the same, never a second opinion. Null: as before. */
+export function setHealthVerdict(v: typeof verdict) { verdict = v; drawHealth(); }
 
 /** What the line says: empty when all is well. */
 function trouble(): string {
@@ -34,14 +38,14 @@ export function drawHealth() {
   const btn = document.getElementById('oneOpen') as HTMLButtonElement | null;
   if (!el || !text || !btn) return;
   const on = document.querySelector('.screen.active')?.id;
-  const said = trouble();
+  const said = verdict ? (verdict.tone === 'ok' ? '' : verdict.text) : trouble();
   el.hidden = !apps || on === 'status' || on === 'app' || on === 'backups';
   // Stopped apps alone are amber, as their dots are; an app down, unwell or not answering, or a failing check, red.
-  const mild = !!said && !!apps?.length && apps.every((a) => /^Stopped/.test(a.words));
+  const mild = verdict ? verdict.tone === 'warn' : !!said && !!apps?.length && apps.every((a) => /^Stopped/.test(a.words));
   el.classList.toggle('trouble', !!said);
   el.classList.toggle('mild', mild);
   text.className = said ? (mild ? 'warn' : 'bad') : 'ok';
-  text.textContent = said || '✓ All well';
+  text.textContent = said || (verdict ? `✓ ${verdict.text}` : '✓ All well');
   btn.hidden = !said;
   btn.onclick = () => open?.();
 }

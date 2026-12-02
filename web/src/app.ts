@@ -3,7 +3,7 @@ import { progress } from './setup/Checklist';
 import { drawRemembered, leftStatus, loadStatus, pickStatusPart, refreshStatus, statusData, statusSideChanged, undoNow } from './screens/status';
 import { drawHealth } from './status/healthLine';
 import { healthData, hostData, loadAppearance, loadHost, loadSetup, setupNav, stepsData } from './screens/setup';
-import { changed, loadSettings, settingsData } from './screens/settings';
+import { changed, generalChanged, loadSettings, settingsData } from './screens/settings';
 import { loadCatalog } from './screens/choose';
 import { backupsData, gapsData, jobsData, loadBackups } from './screens/backups';
 import { openApp, openedApp, refreshApp } from './screens/apppage';
@@ -91,6 +91,8 @@ export function navigate(name) {
   show(name);
   remember();
 }
+
+for (const d of [backupsData, jobsData, hostData]) d.watch(generalChanged);
 
 const screens = ['choose', 'status', 'backups', 'setup', 'settings', 'finances', 'tidy'];
 const knownScreen = (s: string) => s === 'app' || screens.includes(s);

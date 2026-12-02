@@ -3594,3 +3594,15 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
   #machineSheet.panel.sheet:not([hidden]) { left:0; right:0; top:auto; bottom:0; width:auto; max-height:calc(82vh / var(--zoom, 1)); border-radius:18px 18px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
   #machineSheet .btn, #machineSheet .seg button, .machinehead button { min-height:44px; }
 }
+
+/* The machine's name atop Home, and Settings › General on the web page (settings/MachineSettings.tsx). */
+#machinePill { display:flex; justify-content:flex-end; }
+.machinepill { min-height:32px; padding:0 14px; border:1px solid var(--line-strong); border-radius:999px; background:var(--panel); color:var(--text); font-size:13px; }
+.factboard { display:flex; flex-direction:column; gap:16px; max-width:640px; }
+#generalCard #factName { margin:0; padding:0; font-size:24px; font-weight:600; letter-spacing:-.01em; text-transform:none; color:var(--text); overflow-wrap:anywhere; }
+#generalCard .genrows li { flex-direction:row; align-items:center; flex-wrap:nowrap; }
+#generalCard .factvalue { flex:none; max-width:65%; text-align:right; overflow-wrap:break-word; }
+@media (max-width:760px) {
+  .machinepill { min-height:44px; }
+  html.companion #status:not([data-part]) > #machinePill { order:-3; }
+}
