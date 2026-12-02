@@ -22,7 +22,7 @@ import (
 // anything shaped like a password or token are hidden first, as in a log a
 // phone reads (phoneLog).
 func (h *homelab) outsideChecks(ctx context.Context, containers []docker.Container, now time.Time) []health.Result {
-	stacks, err := outside.Load(h.root)
+	stacks, _, err := outside.Watched(h.root)
 	if err != nil {
 		return []health.Result{{Name: "outside stacks", Err: errors.New(h.phoneLog(err.Error()))}}
 	}
@@ -45,9 +45,15 @@ func (h *homelab) outsideCmd(ctx context.Context, args []string) error {
 	if _, err := parseFlags(fs, args); err != nil {
 		return err
 	}
-	stacks, err := outside.Load(h.root)
+	stacks, off, err := outside.Watched(h.root)
 	if err != nil {
 		return err
+	}
+	for _, s := range off {
+		h.ui.Info("%s isn't watched since %s: Settings on the web page turns it on again", s.Name, s.Since.Local().Format("Jan 2, 15:04"))
+	}
+	if len(stacks) == 0 && len(off) > 0 {
+		return nil
 	}
 	if len(stacks) == 0 {
 		h.ui.Info("no outside stacks: list one in %s to have the watchdog check it (docs/Monitoring.md, Stacks run outside the homelab)", outside.File(h.root))

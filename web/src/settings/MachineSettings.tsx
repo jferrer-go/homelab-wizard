@@ -1,8 +1,29 @@
 import { render } from 'preact';
+import { useState } from 'preact/hooks';
 import { Card, CardHead } from '../parts/Card';
 import { Row, Rows } from '../parts/Row';
 
-export interface Fact { label: string; value: string; /** Opens where it is changed. */ open?: () => void }
+export interface Fact {
+  label: string;
+  value: string;
+  /** Under the label, smaller. */
+  sub?: string;
+  /** Opens where it is changed. */
+  open?: () => void;
+  /** A switch in place of the value; resolves to whether it was done. */
+  toggle?: { on: boolean; set: (on: boolean) => Promise<boolean> };
+}
+
+function Toggle({ label, on, set }: { label: string } & NonNullable<Fact['toggle']>) {
+  const [busy, setBusy] = useState(false);
+  const change = async (el: HTMLInputElement) => {
+    const want = el.checked;
+    setBusy(true);
+    if (!(await set(want))) el.checked = !want;
+    setBusy(false);
+  };
+  return <input type="checkbox" class="switch" role="switch" aria-label={label} checked={on} disabled={busy} onChange={(e) => change(e.currentTarget)} />;
+}
 export interface FactSection { id: string; title: string; facts: Fact[] }
 
 /** The web page's General: what this machine is and does, a section each; one with nothing to say isn't drawn. */
@@ -13,7 +34,7 @@ function MachineSettings({ name, sections }: { name: string; sections: FactSecti
       {sections.filter((s) => s.facts.length).map((s) => (
         <Card key={s.id} kind="gencard" id={s.id}>
           <CardHead title={s.title} />
-          <Rows kind="genrows">{s.facts.map((f) => <Row key={f.label} title={f.label} end={<span class="muted factvalue">{f.value}</span>} onOpen={f.open} openLabel={f.open && 'change'} />)}</Rows>
+          <Rows kind="genrows">{s.facts.map((f) => <Row key={f.label} title={f.label} sub={f.sub} end={f.toggle ? <Toggle label={`Watch ${f.label}`} {...f.toggle} /> : <span class="muted factvalue">{f.value}</span>} onOpen={f.open} openLabel={f.open && 'change'} />)}</Rows>
         </Card>
       ))}
     </div>

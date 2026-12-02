@@ -4770,6 +4770,7 @@
     const least2 = Math.min(...versions), most = Math.max(...versions);
     const test = [c4.backups?.restoreTest?.lastTest, c4.backups?.restoreTest?.lastKopiaTest].filter((t3) => !never(t3)).sort((a4, b) => Date.parse(b) - Date.parse(a4))[0];
     const offsite = check("offsite");
+    const watched = (label, project, on2, value) => c4.watch ? { label, value, sub: on2 ? `${value}. Off stops its checks and alerts, not its apps.` : `${value}. No checks or alerts.`, toggle: { on: on2, set: (to) => c4.watch(project, to) } } : { label, value };
     return [
       { id: "factMachine", title: "This machine", facts: [
         ...fact("Address", location.host),
@@ -4784,17 +4785,30 @@
         ...fact("Last restore test", c4.backups && (test ? ago(test) : "Never"))
       ] },
       { id: "factGroups", title: "App groups", facts: c4.groups.map((g3) => ({ label: g3.label, value: many(g3.count, "app") })) },
-      { id: "factWatched", title: "Watched only", facts: (c4.status?.outside || []).map((v3) => ({ label: v3.name, value: many(v3.containers.length, "container") })) }
+      { id: "factWatched", title: "Watched only", facts: [
+        ...(c4.status?.outside || []).map((v3) => watched(v3.name, v3.project, true, many(v3.containers.length, "container"))),
+        ...(c4.status?.outsideOff || []).map((v3) => watched(v3.name, v3.project, false, `Off since ${soon(v3.since)}`))
+      ] }
     ];
   }
 
   // web/src/settings/MachineSettings.tsx
+  function Toggle({ label, on: on2, set: set2 }) {
+    const [busy2, setBusy] = d2(false);
+    const change = async (el3) => {
+      const want = el3.checked;
+      setBusy(true);
+      if (!await set2(want)) el3.checked = !want;
+      setBusy(false);
+    };
+    return /* @__PURE__ */ a3("input", { type: "checkbox", class: "switch", role: "switch", "aria-label": label, checked: on2, disabled: busy2, onChange: (e3) => change(e3.currentTarget) });
+  }
   function MachineSettings({ name, sections: sections2 }) {
     return /* @__PURE__ */ a3("div", { class: "factboard", children: [
       /* @__PURE__ */ a3("h2", { id: "factName", children: name }),
       sections2.filter((s3) => s3.facts.length).map((s3) => /* @__PURE__ */ a3(Card, { kind: "gencard", id: s3.id, children: [
         /* @__PURE__ */ a3(CardHead, { title: s3.title }),
-        /* @__PURE__ */ a3(Rows, { kind: "genrows", children: s3.facts.map((f4) => /* @__PURE__ */ a3(Row, { title: f4.label, end: /* @__PURE__ */ a3("span", { class: "muted factvalue", children: f4.value }), onOpen: f4.open, openLabel: f4.open && "change" }, f4.label)) })
+        /* @__PURE__ */ a3(Rows, { kind: "genrows", children: s3.facts.map((f4) => /* @__PURE__ */ a3(Row, { title: f4.label, sub: f4.sub, end: f4.toggle ? /* @__PURE__ */ a3(Toggle, { label: `Watch ${f4.label}`, ...f4.toggle }) : /* @__PURE__ */ a3("span", { class: "muted factvalue", children: f4.value }), onOpen: f4.open, openLabel: f4.open && "change" }, f4.label)) })
       ] }, s3.id))
     ] });
   }
@@ -4825,7 +4839,7 @@
       }
       mountMachineSettings(el3, on2 ? {
         name: m3.health.machine.name,
-        sections: machineSections({ ...m3, version: hostData.value?.i.version, zone: settingsData.value?.find((x2) => x2.key === "TZ")?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(["TZ"]) })
+        sections: machineSections({ ...m3, version: hostData.value?.i.version, zone: settingsData.value?.find((x2) => x2.key === "TZ")?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(["TZ"]), watch: document.documentElement.classList.contains("can-change") ? watchOutside : void 0 })
       } : null);
       return;
     }
@@ -10807,6 +10821,17 @@
   var health = null;
   var healthAt = 0;
   var canChangeHere = () => !onPhone() || document.documentElement.classList.contains("can-change");
+  async function watchOutside(project, on2) {
+    try {
+      await go().SetOutsideWatched(project, on2);
+    } catch (e3) {
+      showError(e3);
+      return false;
+    }
+    await loadStatus();
+    await readHealth(true);
+    return true;
+  }
   var machineHealth = () => health ? { health, status: lastStatus, groups: lastStatus ? groupCounts({ status: lastStatus, catalog, health, canChange: false, page: () => {
   }, check: () => {
   } }) : [] } : null;

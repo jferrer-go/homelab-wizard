@@ -60,6 +60,7 @@
         "SavingsRows",
         "Screen",
         "SetAppSetting",
+        "SetOutsideWatched",
         "SetStatusFolds",
         "SetUpdatesPaused",
         "Settings",

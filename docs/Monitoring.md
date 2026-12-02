@@ -116,6 +116,8 @@ A Compose stack started from its own folder on the same machine (a media stack, 
 
 Home's Overview shows each listed stack below your apps, on the computer and on the companion's web page: every container of its project with its state (running and for how long, starting, unhealthy, keeps restarting, stopped and why, stopped on purpose, or its container gone), judged as the watchdog judges it, then its mounts, jobs and addresses as the watchdog's last run found them. It is read only: no buttons, and no row opens a page. A household member's phone doesn't get it. Its containers aren't counted among *other containers on this machine* there; `./homelab detect` still lists them.
 
+Settings on the web page (with `HOME_VERDICT=yes`) has a switch for each listed stack, for a device allowed to make changes. Off, it has no checks and no alerts and isn't on Home; its containers aren't touched, and the apps it `covers` stay covered. It is kept in `data/outside-off.json`: `data/outside.json` is only ever written by you.
+
 A misspelt field is an error, said by `./homelab outside` (the same checks, now) and as a failing watchdog check. A job's own words and an address go into alerts with `.env`'s secrets and anything shaped like a password or token hidden; keep passwords out of the file's addresses all the same.
 
 ## On this machine's screen

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -12,9 +14,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Snooper42/homelab-wizard/internal/companion"
 	"github.com/Snooper42/homelab-wizard/internal/core"
 	"github.com/Snooper42/homelab-wizard/internal/docker"
 	"github.com/Snooper42/homelab-wizard/internal/outside"
+	"github.com/Snooper42/homelab-wizard/internal/ui"
 )
 
 // A stack run outside the homelab (data/outside.json) is checked and
@@ -133,3 +137,62 @@ func TestOutsideChecksHideSecrets(t *testing.T) {
 
 // quote is s as a JSON string (a Windows path's backslashes).
 func quote(s string) string { return `"` + strings.ReplaceAll(s, `\`, `\\`) + `"` }
+
+// A phone allowed changes turns a stack's watching off and on: its checks and
+// alerts go, with no word that it recovered, and nothing touches its containers.
+func TestSetOutsideWatchedFromAPhone(t *testing.T) {
+	calls := fakeDocker(t, []docker.FakeContainer{
+		{Name: "rusty-radarr", Image: "lscr.io/linuxserver/radarr", Running: true, Health: "unhealthy", Project: "rusty", Service: "radarr"},
+	})
+	t.Setenv(asCLI, "1")
+	root, _ := repoCopy(t, "UPDATES_PAUSED=true", "TUNNEL_TOKEN=", "DESKTOP_ALERTS=false")
+	if err := os.MkdirAll(filepath.Dir(outside.File(root)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(outside.File(root), []byte(`{"stacks": [{"name": "Rusty", "project": "rusty", "covers": ["radarr"]}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h, err := newHomelab(&ui.UI{Out: &strings.Builder{}}, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := h.phoneMethods()["SetOutsideWatched"]
+	if m.Call == nil || !m.Change || m.Member {
+		t.Fatalf("SetOutsideWatched is a change, the owner's phones' only: %+v", m)
+	}
+	ctx := companion.WithCaller(context.Background(), companion.Device{ID: "a1", Name: "Sam's iPhone", CanChange: true})
+	set := func(raw ...string) error {
+		var args []json.RawMessage
+		for _, r := range raw {
+			args = append(args, json.RawMessage(r))
+		}
+		_, _, err := m.Call(ctx, args)
+		return err
+	}
+	for _, bad := range [][]string{{}, {`"rusty"`}, {`"rusty"`, `null`}, {`"rusty"`, `"no"`}, {`"homelab"`, `false`}, {`"../x"`, `false`}} {
+		if err := set(bad...); err == nil {
+			t.Errorf("took %v", bad)
+		}
+	}
+	if out, _ := homelabCmd(t, root, "", "outside"); !strings.Contains(out, "Rusty: radarr: running but unhealthy") {
+		t.Errorf("watched:\n%s", out)
+	}
+	if err := set(`"rusty"`, `false`); err != nil {
+		t.Fatal(err)
+	}
+	if out, code := homelabCmd(t, root, "", "outside"); code != 0 || !strings.Contains(out, "Rusty isn't watched") || strings.Contains(out, "unhealthy") {
+		t.Errorf("turned off (exit %d):\n%s", code, out)
+	}
+	if out, _ := homelabCmd(t, root, "", "watchdog"); strings.Contains(out, "Rusty") {
+		t.Errorf("the watchdog still says it:\n%s", out)
+	}
+	if err := set(`"rusty"`, `true`); err != nil {
+		t.Fatal(err)
+	}
+	if out, _ := homelabCmd(t, root, "", "outside"); !strings.Contains(out, "Rusty: radarr: running but unhealthy") {
+		t.Errorf("on again:\n%s", out)
+	}
+	if log := readCalls(t, calls); strings.Contains(log, "restart") || strings.Contains(log, "stop") {
+		t.Errorf("the switch touched a container:\n%s", log)
+	}
+}

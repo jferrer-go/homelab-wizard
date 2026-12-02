@@ -127,6 +127,7 @@ declare namespace api {
     stopped?: Record<string, stopped.Stop>;
     checking?: boolean;
     outside?: outside.View[];
+    outsideOff?: outside.Unwatched[];
   }
 }
 
@@ -1262,6 +1263,11 @@ declare namespace outside {
     since?: string;
     stoppedAt?: string;
     restarts?: number;
+  }
+  interface Unwatched {
+    name: string;
+    project: string;
+    since: string;
   }
   interface View {
     name: string;

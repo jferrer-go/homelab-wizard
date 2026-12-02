@@ -1171,7 +1171,7 @@ const smokes = [
     await openGeneral(page);
     const text = (await page.innerText('#generalCard')).replace(/\n+/g, ' | ');
     for (const want of ['box', 'America/New_York', 'Last backup', 'Versions kept | 7', 'Last restore test', 'App groups', 'Watched only', 'Rusty']) if (!text.includes(want)) throw new Error(`no ${want}: ${text}`);
-    if (await page.locator('#generalCard [role=switch]').count()) throw new Error('a switch that can change nothing');
+    if ((await page.locator('#generalCard [role=switch]').count()) !== (phone.length > 1 ? 1 : 0)) throw new Error('a switch for a device that only looks, or none for one allowed changes');
     if (await page.evaluate(() => { const m = document.querySelector('main'); return m.scrollWidth > m.clientWidth + 1; })) throw new Error('the page scrolls sideways');
     const was = page.viewportSize();
     await page.setViewportSize({ width: 390, height: 844 });
@@ -1186,6 +1186,23 @@ const smokes = [
     await page.click('#oneOpen');
     await page.waitForSelector('#status.active #statusStack .stacktile', { timeout: 5000 });
   } })),
+  { name: 'Machine settings: the switch stops watching Rusty, and one that is refused goes back', screen: 'status', phone: changes, mock: settingsMock, run: async (page) => {
+    await page.evaluate(() => {
+      const M = window.__MOCK, A = window.go.main.App, was = M.status;
+      A.SetOutsideWatched = async (project, on) => { M.watchSet = [project, on]; if (M.refuse) throw new Error('refused'); M.status = on ? was : { ...was, outside: [], outsideOff: [{ name: 'Rusty', project, since: new Date().toISOString() }] }; };
+    });
+    await openGeneral(page);
+    await page.evaluate(() => { window.__MOCK.refuse = true; });
+    const sw = page.locator('#factWatched [role=switch]');
+    await sw.click();
+    await page.waitForFunction(() => window.__MOCK.watchSet && !document.querySelector('#factWatched [role=switch]').disabled, null, { timeout: 5000 });
+    if (!(await sw.isChecked())) throw new Error('refused, but the switch says off');
+    await page.evaluate(() => { window.__MOCK.refuse = false; });
+    await sw.click();
+    await page.waitForSelector('#factWatched :text("No checks or alerts.")', { timeout: 5000 });
+    if (await sw.isChecked()) throw new Error('still on');
+    if ((await page.evaluate(() => window.__MOCK.watchSet.join())) !== 'rusty,false') throw new Error('asked for another');
+  } },
   { name: 'Machine settings: where Settings cannot be read, the facts that can are there', screen: 'status', phone: changes, mock: settingsMock, run: async (page) => {
     await page.evaluate(() => { window.go.main.App.Settings = () => Promise.reject(new Error('Settings on a phone need the https link')); });
     await page.click('#machinePill button');

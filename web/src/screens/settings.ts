@@ -13,7 +13,7 @@ import { mountNav, mountPagePicker, type NavGroup } from '../settings/Nav';
 import { hostData, lastSteps, renderAppearance, stepsData } from './setup';
 import { catalog, openInstall } from './choose';
 import { keepsTabs, tabChanged } from '../tabs';
-import { machineHealth, statusById } from './status';
+import { machineHealth, statusById, watchOutside } from './status';
 import { backupsData, jobsData } from './backups';
 import { machineSections } from './machinesettings';
 import { mountMachineSettings } from '../settings/MachineSettings';
@@ -39,7 +39,7 @@ function renderGeneral() {
     if (on && $('settings').classList.contains('active')) { backupsData.fresh(10 * 60000); jobsData.fresh(10 * 60000); }
     mountMachineSettings(el, on ? {
       name: m!.health.machine.name,
-      sections: machineSections({ ...m!, version: hostData.value?.i.version, zone: settingsData.value?.find((x) => x.key === 'TZ')?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(['TZ']) }),
+      sections: machineSections({ ...m!, version: hostData.value?.i.version, zone: settingsData.value?.find((x) => x.key === 'TZ')?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(['TZ']), watch: document.documentElement.classList.contains('can-change') ? watchOutside : undefined }),
     } : null);
     return;
   }
