@@ -154,6 +154,9 @@ function bringUp(ctx: FixContext, ids: string[]): Flow {
   };
 }
 
+/** Stops one app, saying first which running apps need it; Undo starts it again. */
+export const stopOne = (ctx: FixContext, id: string): Flow => stopCopies(ctx, [id]);
+
 /** Starts a stopped app again, saying so first (Activity). */
 export function startAgain(ctx: FixContext, id: string): Flow {
   const name = named(ctx, id).name;

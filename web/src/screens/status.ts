@@ -28,8 +28,9 @@ import { bgEnd, bgHide, bgProgress, bgStart, waitForBg } from '../job/Background
 import { inTurn, waitWords } from '../job/queue';
 import { mountCrashNote } from '../status/CrashNote';
 import { mountOutside } from '../status/Outside';
-import { closeHealth, flowRunning, type HealthAnswer, type HealthCheck, mountVerdict, onFlowEnded } from '../status/Verdict';
+import { closeHealth, flowRunning, type HealthAnswer, type HealthCheck, mountVerdict, onFlowEnded, showCheck } from '../status/Verdict';
 import { flowFor } from './fixes';
+import { drawStack } from './apptiles';
 import { noActivity, readActivity } from './activity';
 import { type History as UsageHistory, record as recordUsage } from '../status/Usage';
 import { memoryByApp, parseMem } from '../status/memory';
@@ -420,7 +421,11 @@ statusData.watch(drawStatus);
 let health: HealthAnswer | null = null;
 let healthAt = 0;
 const canChangeHere = () => !onPhone() || document.documentElement.classList.contains('can-change');
-function drawVerdict() { mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix }); }
+function drawVerdict() {
+  mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix });
+  // The Stack takes the app list's place; without an answer, or while Status can't be read, the list is there as before.
+  drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), page: (id) => pageOpener.open(id), check: showCheck } : null);
+}
 // Only the companion serves it: the desktop app has no Verdict.
 const verdictOn = () => onPhone() && !!(hostData.value?.i as any)?.verdict;
 async function readHealth(now = false) {
@@ -451,7 +456,7 @@ function healthFix(c: HealthCheck) {
 const activityContext = () => ({ status: lastStatus, catalog, canChange: canChangeHere(), open: (id: string) => pageOpener.open(id) });
 onFlowEnded(() => { void loadStatus(); void readHealth(true); void readActivity(activityContext, true); });
 // Activity is drawn with every Status (what can start again depends on it), and read at most every 30 seconds.
-const readBoth = () => { void readHealth(); if (verdictOn()) void readActivity(activityContext); };
+const readBoth = () => { if (health) drawVerdict(); void readHealth(); if (verdictOn()) void readActivity(activityContext); };
 statusData.watch(readBoth);
 hostData.watch(readBoth);
 // Backups says why a stale copy is stale from its app's state: drawn again as it changes.
