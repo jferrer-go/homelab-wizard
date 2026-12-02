@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -14,7 +15,9 @@ import (
 
 	"github.com/Snooper42/homelab-wizard/internal/core"
 	"github.com/Snooper42/homelab-wizard/internal/docker"
+	"github.com/Snooper42/homelab-wizard/internal/health"
 	"github.com/Snooper42/homelab-wizard/internal/outside"
+	"github.com/Snooper42/homelab-wizard/internal/ui"
 )
 
 // A stack run outside the homelab (data/outside.json) is checked and
@@ -133,3 +136,47 @@ func TestOutsideChecksHideSecrets(t *testing.T) {
 
 // quote is s as a JSON string (a Windows path's backslashes).
 func quote(s string) string { return `"` + strings.ReplaceAll(s, `\`, `\\`) + `"` }
+
+// An app an outside stack covers is neither missed nor started again while
+// it isn't running: not a baseline one without a container, not an optional
+// one the watchdog saw running this week, not one that quit. Running, it is
+// checked as before.
+func TestWatchdogSkipsCoveredApps(t *testing.T) {
+	root, _ := repoCopy(t, "TUNNEL_TOKEN=")
+	h, err := newHomelab(&ui.UI{Out: &strings.Builder{}}, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := health.State{Days: map[string]map[string][2]int{"radarr": {"2026-12-01": {4, 4}}}}
+	containers := []docker.Container{
+		{Name: "seerr", State: "exited", ExitCode: 1, Labels: map[string]string{"com.docker.compose.project": "homelab_media_automation", "com.docker.compose.service": "seerr"}},
+		{Name: "sonarr", Running: true, State: "running", Health: "unhealthy", Labels: map[string]string{"com.docker.compose.project": "homelab_media_automation", "com.docker.compose.service": "sonarr"}},
+	}
+	check := func() (failing map[string]bool, unwell, missing []string) {
+		results, unwell, missing := h.appChecks(t.Context(), containers, h.envMap(), seen)
+		failing = map[string]bool{}
+		for _, r := range results {
+			if !r.OK() {
+				failing[r.Name] = true
+			}
+		}
+		return failing, unwell, missing
+	}
+	failing, _, missing := check()
+	for _, id := range []string{"seerr", "radarr", "sonarr", "ntfy"} {
+		if !failing[id] {
+			t.Errorf("nothing covered: %s isn't failing (%v)", id, failing)
+		}
+	}
+	if !slices.Contains(missing, "radarr") || !slices.Contains(missing, "ntfy") {
+		t.Errorf("nothing covered: missing %v, want radarr and ntfy", missing)
+	}
+	h.catalog.Covered = map[string]string{"seerr": "Rusty", "radarr": "Rusty", "sonarr": "Rusty", "ntfy": "Rusty"}
+	failing, unwell, missing := check()
+	if failing["seerr"] || failing["radarr"] || failing["ntfy"] || slices.Contains(missing, "radarr") || slices.Contains(missing, "ntfy") {
+		t.Errorf("covered and not running: failing %v, missing %v", failing, missing)
+	}
+	if !failing["sonarr"] || !slices.Contains(unwell, "sonarr") {
+		t.Errorf("covered but running and unhealthy: failing %v, unwell %v, want sonarr in both", failing, unwell)
+	}
+}

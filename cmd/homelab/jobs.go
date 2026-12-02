@@ -1181,6 +1181,12 @@ func (h *homelab) appChecks(ctx context.Context, containers []docker.Container, 
 				unwell = append(unwell, s.ID)
 			}
 		case s.State == "running" || s.State == "elsewhere":
+		case h.catalog.Covered[s.ID] != "":
+			// An outside stack does its job: not missed, not restarted.
+			// To revisit (Javi, Dec 2): this skips every covered app that
+			// isn't running, also one the household started again on
+			// purpose beside the stack's own and that then failed.
+			continue
 		case s.State == "stopped" && s.StoppedWhy != "" && !held.Has(s.ID):
 			// It stopped by itself (out of memory, an error, its port
 			// taken): an alert, not a restart, which may not help.
@@ -1214,7 +1220,7 @@ func (h *homelab) appChecks(ctx context.Context, containers []docker.Container, 
 		listed[s.ID] = true
 	}
 	for _, a := range h.catalog.Apps {
-		if a.Optional() && !a.Internal() && a.Native() == nil && !listed[a.ID] && ranThisWeek(seen, a.ID) {
+		if a.Optional() && !a.Internal() && a.Native() == nil && !listed[a.ID] && h.catalog.Covered[a.ID] == "" && ranThisWeek(seen, a.ID) {
 			out = append(out, health.Result{Name: a.ID, Status: 200, Err: fmt.Errorf("not running")})
 			missing = append(missing, a.ID)
 		}

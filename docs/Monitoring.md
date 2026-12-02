@@ -109,7 +109,7 @@ A Compose stack started from its own folder on the same machine (a media stack, 
 ```
 
 - `project` is its Compose project (`com.docker.compose.project`). Each of its containers must run and not be unhealthy, except the `stopped` ones; each of `services` must have a container (optional, so one removed altogether is said).
-- `covers`: the homelab's own apps, by ID, whose job this stack does (optional). The homelab's copy isn't counted among its own apps not running, and can still be started and stopped. `./homelab outside` says an ID that is no app.
+- `covers`: the homelab's own apps, by ID, whose job this stack does (optional). The homelab's copy isn't counted among its own apps not running, and can still be started and stopped. While it isn't running, the watchdog neither alerts about it nor starts it, also when you had started it on purpose (to revisit); while it runs, it is checked like any other. `./homelab outside` says an ID that is no app.
 - `mounts`: each path must be a mounted file system, and answer within 5 seconds.
 - `jobs`: a task the stack runs by itself writes `{"finished": "<RFC 3339 time>", "ok": true, "detail": "…"}` when it finishes. It fails when the file is missing, says `ok: false` (with its `detail`), or is older than `max_age` (`45m`, `26h`, `8d`).
 - `checks`: an address must answer below 500, or with `expect` exactly (`302` for a page behind a sign-in), without following redirects.
