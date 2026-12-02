@@ -3481,7 +3481,7 @@ nav .sidemenulist .sidedot + .total { margin-left:8px; }
   }
 }
 html.companion, html.companion body { overscroll-behavior:none; overflow:hidden; width:100%; height:100%; }
-html.companion main { overscroll-behavior:contain; overflow-x:hidden; overflow-x:clip; touch-action:pan-y pinch-zoom; -webkit-overflow-scrolling:touch; }
+html.companion main { overscroll-behavior:contain; overflow-x:hidden; overflow-x:clip; touch-action:pan-y pinch-zoom; }
 html.companion main > .screen { max-width:100%; overflow-x:clip; }
 
 /* The verdict atop Home, and its Status drawer (status/Verdict.tsx): at the right on a wide page, from the bottom on a narrow one. */
@@ -3617,3 +3617,18 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
 .appfacts > div { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--line); }
 .appfacts dd { margin:0; text-align:right; }
 @media (max-width:760px) { #stackSheet .seg button { min-height:44px; } }
+
+/* The web page as one page (screens/status.ts, drawTop): the top row in place of the side menu and the shell's bar; what
+ * they led to is under Settings › General › More. Without a verdict, Home's old header and list are there as before. */
+#topRow { display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:1280px; margin:0 auto 18px; }
+#topRow[hidden] { display:none; }
+.tophome { display:flex; align-items:center; gap:10px; min-height:36px; padding:0; border:0; background:none; color:var(--text); font-size:15px; font-weight:600; }
+.tophome img { width:26px; height:26px; border-radius:7px; }
+html.onepage nav, html.onepage .shellnav, html.onepage #statusChips, html.onepage #setupOnStatus, html.onepage #status.newhome > .row.header { display:none !important; }
+html.onepage main { --below-bar:0px; }
+html.onepage #status.newhome #tiles.tiles { margin:0; }
+html.onepage #status.newhome #statusMachines { margin-top:0; }
+.stackhead #stackFind { margin-left:auto; width:200px; min-width:0; }
+html:not(.onepage) #stackFind { display:none; }
+html:is(.kiosk, .unpaired) #topRow { display:none; }
+@media (max-width:760px) { .tophome { min-height:44px; } .stackhead { flex-wrap:wrap; align-items:center; } .stackhead #stackFind { flex:1 1 100%; width:100%; min-height:44px; } }

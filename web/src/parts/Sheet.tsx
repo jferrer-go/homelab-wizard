@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import { type ComponentChildren, render } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 
 const field = 'input:not([disabled]):not([type=hidden]):not([type=checkbox]):not([type=file]):not([hidden]), select:not([disabled]), textarea:not([disabled])';
@@ -83,4 +83,12 @@ export function Sheet({ id, titleId, onClose, children }: { id: string; titleId:
 export function closeSheets(): boolean {
   for (const sheet of openSheets().reverse()) closer(sheet)?.click();
   return openSheets().length === 0;
+}
+
+/** Draws children in the box of that ID, which index.html keeps outside main: a browser that gives main or a screen a
+ * layer of its own (iOS Safari, older ones) would draw a sheet inside it under what dims the page. */
+export function Outside({ box, children }: { box: string; children: ComponentChildren }) {
+  useLayoutEffect(() => { const el = document.getElementById(box); if (el) render(<>{children}</>, el); });
+  useLayoutEffect(() => () => { const el = document.getElementById(box); if (el) render(null, el); }, []);
+  return null;
 }

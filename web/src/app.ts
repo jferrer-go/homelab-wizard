@@ -304,7 +304,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (current) reload(current);
   } else if (e.key.toLowerCase() === 'f') {
-    const search = { status: 'statusFind', settings: 'settingsSearch' }[current];
+    const search = { status: document.getElementById('stackFind') ? 'stackFind' : 'statusFind', settings: 'settingsSearch' }[current];
     if (search) { e.preventDefault(); $(search).focus(); $(search).select(); }
     // Finances: Transactions' own search, while it shows.
     const box = current === 'finances' ? document.querySelector<HTMLInputElement>('#finances .fx-txsearch') : null;

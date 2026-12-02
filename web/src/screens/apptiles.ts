@@ -18,6 +18,7 @@ export interface StackContext {
   copies?: backup.Copy[];
   page: (id: string) => void;
   check: (id: string) => void;
+  find?: (text: string) => void;
 }
 
 const local = (host: string) => ['localhost', '127.0.0.1', '[::1]', '::1'].includes(host);
@@ -126,7 +127,7 @@ export function drawStack(ctx: StackContext | null) {
   const groups = [...new Set((tiles || []).filter((t) => !t.watched).map((t) => t.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((g) => ({ key: g, label: g }))
     .concat([...new Set((tiles || []).filter((t) => t.watched).map((t) => t.group))].map((g) => ({ key: g, label: `${g} (watched)` })));
   mountStack($('statusStack'), {
-    tiles, groups, canChange: !!ctx?.canChange, cores: ctx?.cores, page: (id) => ctx?.page(id), check: (id) => ctx?.check(id),
+    tiles, groups, canChange: !!ctx?.canChange, cores: ctx?.cores, page: (id) => ctx?.page(id), check: (id) => ctx?.check(id), find: (text) => ctx?.find?.(text),
     open: (url) => { void go().Open(url); },
     copy: async (text) => { if (window.runtime.ClipboardSetText) await window.runtime.ClipboardSetText(text); else await navigator.clipboard.writeText(text); },
   });

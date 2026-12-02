@@ -13,9 +13,9 @@ import { mountNav, mountPagePicker, type NavGroup } from '../settings/Nav';
 import { hostData, lastSteps, renderAppearance, stepsData } from './setup';
 import { catalog, openInstall } from './choose';
 import { keepsTabs, tabChanged } from '../tabs';
-import { machineHealth, statusById, watchOutside } from './status';
+import { machineHealth, moreItems, statusById, watchOutside } from './status';
 import { backupsData, jobsData } from './backups';
-import { machineSections } from './machinesettings';
+import { machineSections, moreSection } from './machinesettings';
 import { mountMachineSettings } from '../settings/MachineSettings';
 import { navigate, show } from '../app';
 import { $, $1, errorText, go, onPhone, showError, thisMachine } from '../core';
@@ -33,13 +33,14 @@ function renderGeneral() {
   if (!el) return;
   const searching = !!($('settingsSearch') as HTMLInputElement).value.trim();
   if (onPhone()) {
-    const m = machineHealth(), on = !!m && !searching && (settingsPage === 'General' || !form);
+    const m = machineHealth(), more = moreItems(), on = (!!m || more.length > 0) && !searching && (settingsPage === 'General' || !form);
     el.classList.toggle('offpage', !on);
     // Read for this page only while it shows.
     if (on && $('settings').classList.contains('active')) { backupsData.fresh(10 * 60000); jobsData.fresh(10 * 60000); }
     mountMachineSettings(el, on ? {
-      name: m!.health.machine.name,
-      sections: machineSections({ ...m!, version: hostData.value?.i.version, zone: settingsData.value?.find((x) => x.key === 'TZ')?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(['TZ']), watch: document.documentElement.classList.contains('can-change') ? watchOutside : undefined }),
+      name: m ? m.health.machine.name : 'This machine',
+      // Without a verdict, at least the way to the other pages.
+      sections: !m ? [moreSection(more)] : machineSections({ ...m, more, version: hostData.value?.i.version, zone: settingsData.value?.find((x) => x.key === 'TZ')?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(['TZ']), watch: document.documentElement.classList.contains('can-change') ? watchOutside : undefined }),
     } : null);
     return;
   }
