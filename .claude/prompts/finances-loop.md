@@ -37,10 +37,10 @@ going.
   for more types of subscriptions." Then: "Keep going on your own, make the
   ideas specific to this app, build it out to its full potential."
 - A screenshot of Recurring › Payments with their own plan: Mortgage
-  (house icon), Car (Mazda logo), **AMC A-List** and **Claude Pro** showing a
-  plain repeat icon, not a logo, and Claude Pro (**yearly on Oct 23**) saying
+  (house icon), Car (car logo), **a movie pass** and **an AI plan** showing a
+  plain repeat icon, not a logo, and an AI plan (**yearly on Oct 23**) saying
   **"Not in the next year"**. "The logos aren't showing up. Let's improve it
-  here." Their paychecks are named by person ("Andi's Nov 6 check").
+  here." Their paychecks are named by person ("Alex's Nov 6 check").
 - "I really like MoneyMatter; let's incorporate some of its key features."
   (Its features are listed below, as ideas.)
 
@@ -61,7 +61,7 @@ nothing to merge. It held:
   is typed, until one is picked by hand.
 - AMC Theatres as a three-letter monogram (simple-icons has no AMC mark),
   with the `.fmark.mono.three` sizes in web/dist/style.css.
-- Preview data: AMC A-List and a yearly Claude Pro with no logo picked; a
+- Preview data: a movie pass and a yearly an AI plan with no logo picked; a
   smoke case for both in app/preview/shoot.mjs.
 - **Verify first:** run `make app-smoke`. The two new preview payments change
   the typical month, so expected totals in older cases (for example "Recurring
@@ -243,8 +243,8 @@ E. ~~**Logos from the name, more of them, and your own.**~~ Round 10 did the
    brands read only from a name of their own (`loose` in Mark.tsx), and
    Plan.Logos (TestOwnLogos): your own image, shrunk on the device, by brand
    or "name:<name>". Pick the logo from
-   the name unless one was picked by hand: Chase Checking → Chase, Mazda 3
-   → Mazda, Fidelity 401(k) → Fidelity, BofA, Amex, CX-5, F-150; car
+   the name unless one was picked by hand: Everyday Checking → Chase, My Car
+   → Car, Fidelity 401(k) → Fidelity, BofA, Amex, other car names; car
    model names match only for cars. Add as many institutions as possible.
    Where simple-icons has none (Fidelity, Vanguard, Schwab, Capital One,
    Citi, USAA, GEICO…), a clean letter tile in the brand's colour. Let the
@@ -586,7 +586,7 @@ own. Tick items off here as they land, and add new ones as you find them.
     yearly renewal shows in its month, a year ahead.~~ *Built by the features loop (View.Later).*
 21. ~~**Calendar, card charges**: a bill charged to a card (From a card) moves
     no checking money, so it is not in Days' events. Show it on its day too,
-    marked "on Chase Freedom", with the card's due day.~~ *Built by the features loop (Day.Charges).*
+    marked "on Rewards Card", with the card's due day.~~ *Built by the features loop (Day.Charges).*
 
 22. ~~**Payee logos from a bank's wording**~~ (Round 49: payees.ts
     (cleanPayee: processor prefixes, the merchant's own reference, numbers,

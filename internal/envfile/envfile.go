@@ -322,7 +322,7 @@ type Identity struct {
 	// container paths; "" elsewhere, which keeps the machine's own path.
 	MusicInApp string
 	// Routes is the home network Tailscale makes reachable from away
-	// (TAILSCALE_ROUTES), as 10.0.0.0/24; "" where none was found.
+	// (TAILSCALE_ROUTES), as 192.168.1.0/24; "" where none was found.
 	Routes string
 	// Rootless: Docker runs as this user (homelab runtime install), so a
 	// container's root is this user outside it, and its other IDs are

@@ -4,11 +4,11 @@ The one file you need. The loops read it at the start of every session.
 
 ## Where You Are (Dec 1)
 
-**Working now, set up by hand on Dec 1:** your phone blocks ads through your own AdGuard, and your pretty addresses (`passwords.snooper42.com` and the rest) open at home and on mobile data, through the Mac's own Tailscale app (`100.125.16.53`). The undo is one switch: Tailscale admin console › DNS › **Override DNS servers** off.
+**Working now, set up by hand on Dec 1:** your phone blocks ads through your own AdGuard, and your pretty addresses (`passwords.example.com` and the rest) open at home and on mobile data, through the Mac's own Tailscale app (`100.64.0.9`). The undo is one switch: Tailscale admin console › DNS › **Override DNS servers** off.
 
 - The Mac's own DNS stays off Tailscale (`set --accept-dns=false`, done).
 - The relay is off (`homelab adguard relay off`, done). It can't work on a Mac yet: macOS refused it port 53.
-- AdGuard's `*.snooper42.com` rewrite leads to `100.125.16.53` (done by hand). Until the update below, the watchdog would put it back to `10.0.0.16` if the router gives the Mac a new address: **reserve `10.0.0.16` for the Mac in the Xfinity router.**
+- AdGuard's `*.example.com` rewrite leads to `100.64.0.9` (done by hand). Until the update below, the watchdog would put it back to `192.168.1.10` if the router gives the Mac a new address: **reserve `192.168.1.10` for the Mac in the router.**
 - Away from home, phones reach the Mac through Tailscale's relay (your carrier, and no UPnP on the router). Fine for DNS and browsing, weak for video.
 
 ## Check Tailscale On Your Mac (2 Minutes, after the update with *Your apps' names over Tailscale*)
@@ -21,10 +21,10 @@ In the homelab folder:
 ./homelab doctor | grep -i -E 'tailscale|home dns'
 ```
 
-1. The first says `AdGuard Home: *.snooper42.com → 100.125.16.53 (unchanged)` and no warning about this machine's own DNS.
-2. `adguard check` gives `100.125.16.53` under *Devices with Tailscale on*.
+1. The first says `AdGuard Home: *.example.com → 100.64.0.9 (unchanged)` and no warning about this machine's own DNS.
+2. `adguard check` gives `100.64.0.9` under *Devices with Tailscale on*.
 3. `doctor` has no *uses Tailscale's DNS for itself* warning.
-4. On the phone, on mobile data: `https://passwords.snooper42.com` opens, and a news site has no ads.
+4. On the phone, on mobile data: `https://passwords.example.com` opens, and a news site has no ads.
 
 Paste the output under **Doesn't work or bugs me**. (`READY FOR MAC VERIFICATION`, ISSUE-0030.)
 
@@ -38,8 +38,8 @@ Paste the output under **Doesn't work or bugs me**. (`READY FOR MAC VERIFICATION
 | What | Waits on |
 |---|---|
 | Turn the Cloudflare tunnel off | Every device on Tailscale first |
-| UPnP on the Xfinity router, for direct connections on mobile data | Your call: it lets any device at home open ports |
-| Why the house can't reach AdGuard's port 53 at `10.0.0.16` (ISSUE-0029) | Not needed while Tailscale carries DNS |
+| UPnP on the router, for direct connections on mobile data | Your call: it lets any device at home open ports |
+| Why the house can't reach AdGuard's port 53 at `192.168.1.10` (ISSUE-0029) | Not needed while Tailscale carries DNS |
 | TorBox streaming (Javi's handoff) | After Tailscale is settled |
 | Clean up the PC's Proton VPN and firewall settings | After the PC is on Tailscale |
 
@@ -93,7 +93,7 @@ echo "== What this Mac itself asks"; scutil --dns | grep nameserver | sort -u
 
 *Owed, not blocking, as Home's and Library's below.* After the Finances audit pull request:
 
-1. **The sidebar's accounts:** long names (*Chase Checking*, *BofA Savings*, *Chase Freedom*) and groups (*Credit cards*) show whole, on two lines when they need them; no *Chase …*.
+1. **The sidebar's accounts:** long names (*Everyday Checking*, *High-Yield Savings*, *Rewards Card*) and groups (*Credit cards*) show whole, on two lines when they need them; no *Chase …*.
 2. **Transactions:** the search across the top; the pickers (account, category, tag, month, in or out) side by side in one even row under it, at a narrow window as at a wide one.
 3. **Net worth:** *Track from then* and *Count everything*, in sentence case.
 
@@ -307,7 +307,7 @@ Small engineering choices made without asking (`CLAUDE.md`, rule 8): the safest 
 - **Javi's outside stacks, carried (Nov 30):** you asked to push #1010 through "as long as it's safe", though Finances is the current section. Read for safety: it only reads (containers, mounts, status files, addresses), and the watchdog heals or stops only containers matched to the homelab's own apps by its own Compose projects, so an outside stack is never touched (Javi's test runs the watchdog three times against an unhealthy one). Added: a job's own words and an address are scrubbed of `.env`'s secrets and anything shaped like a password or token before an alert (the same as a log a phone reads), with a test that failed without it; the docs (`docs/Monitoring.md`), and a coverage floor.
 - **The docs' pictures and the old screen names wait for the beautify handoff (Nov 29):** the README's tour and `docs/` still show and say *Status* and *Tidy Up* in places, where the app now says Home and Library. The handoff's PR 3 (Subscriptions and Home) and PR 5 (the look pass across every screen) change those screens, so pictures taken now would be stale within days. After PR 5 merges, one pull request retakes the desktop pictures (`make screenshots`) and brings the words in line. The iPhone pictures stay as they are while that app is on hold.
 - **AdGuard Home's rate limit stays as AdGuard sets it (Nov 30):** on the night of the DNS trouble I told you to keep it at 0 and called the shared limit a bug. That overstated it: AdGuard's default (20 a second, shared by each /24) is the same in ordinary home setups, and turning it to 0 didn't change your problem. Yours is at 0 now; that's fine to keep, or put back to 20. The app changes nothing about it.
-- **An address that doesn't answer is never offered (Nov 30):** AdGuard Home's page shows `10.0.0.16` to copy only while AdGuard Home answers there; otherwise it says to leave the devices on Automatic, so no one copies an address that takes the house offline.
+- **An address that doesn't answer is never offered (Nov 30):** AdGuard Home's page shows `192.168.1.10` to copy only while AdGuard Home answers there; otherwise it says to leave the devices on Automatic, so no one copies an address that takes the house offline.
 
 - **Tidy up now is a secondary button (Nov 30):** your one-main-button rule makes **Organize N files** (or the tab's next step) the blue one; Tidy up now stays beside **Folders and when…**, grey, and works as before.
 - **Alerts sit in the right of the `< >` bar (Nov 30):** they were 44 px down, over a screen's own buttons (**Back up now** couldn't be clicked for 7 seconds after a *wait for…* alert). The bar's right side is empty, so they go there.
@@ -343,7 +343,7 @@ Not asked again until the redesign lane is unpaused.
 
 - **The footer on every pull request (Nov 30):** "I don't want to have to edit every pull request." This session's GitHub access adds `_Generated by [Claude Code](https://claude.ai/code)_` to every description it writes, and *Repo hygiene* (report-only, `continue-on-error: true`) fails on it. **Your call: a pull request may merge when that is the only thing *Repo hygiene* found.** Before merging, the session reads the check's log and merges only if the one line it names is that exact footer in the description; any other attribution line (a co-author, a session link, *🤖 Generated with Claude Code*, or one in a title or commit) still stops the merge. **Later the same day, your call: "remove the hygiene check to reduce friction."** The step that read each pull request's title, description and commits is gone from `.github/workflows/repo-hygiene.yml`; the repository's own check (links, the docs' versions, no attribution line in the files) and the weekly tidy stay. Commits stay clean through `.githooks/commit-msg`.
 
-- **The DNS relay on the Mac (asked Nov 30; answered Nov 30):** yes ("Yes, merge it"). It merges as #1009 once CI is green. It stays off until you run `./homelab adguard relay on`; `./homelab adguard relay off` undoes it. To try it: in the homelab folder, `./homelab adguard relay on`, then `./homelab adguard relay` (Ctrl-C stops it; the agent runs it by itself within 15 minutes). `./homelab adguard check` should end with *Their DNS, or your router's DNS setting: 10.0.0.16*, and on the PC `nslookup example.com 10.0.0.16` should answer. If macOS asks to let `homelab` find devices on your local network, click **Allow**; if the relay says it *couldn't take port 53*, paste that line back here.
+- **The DNS relay on the Mac (asked Nov 30; answered Nov 30):** yes ("Yes, merge it"). It merges as #1009 once CI is green. It stays off until you run `./homelab adguard relay on`; `./homelab adguard relay off` undoes it. To try it: in the homelab folder, `./homelab adguard relay on`, then `./homelab adguard relay` (Ctrl-C stops it; the agent runs it by itself within 15 minutes). `./homelab adguard check` should end with *Their DNS, or your router's DNS setting: 192.168.1.10*, and on the PC `nslookup example.com 192.168.1.10` should answer. If macOS asks to let `homelab` find devices on your local network, click **Allow**; if the relay says it *couldn't take port 53*, paste that line back here.
 
 - **Logos from the internet (asked Nov 29; answered Nov 29):** "I want everything in the app to be logo rich", as MoneyMatter does with its opt-in Logo.dev plug-in. Get the real logo stays, and an opt-in Logo.dev source joins it in the beautify handoff's PR 5 (off until you add a Logo.dev publishable key in Settings).
 
