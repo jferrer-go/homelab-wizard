@@ -153,7 +153,7 @@ type phoneHost struct {
 }
 
 // verdictDefault is HOME_VERDICT when .env doesn't say.
-const verdictDefault = false
+const verdictDefault = true // this fork's: upstream's is false
 
 // homeVerdict is whether Home shows Verdict's headline: HOME_VERDICT yes or
 // true, no or false, in any case.
