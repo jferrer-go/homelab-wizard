@@ -143,10 +143,10 @@ export interface TilesProps {
   appsMemory?: number;
 }
 
-export interface MachineFacts { free: number; total: number; low: boolean; power?: string; keptAwake: boolean; memory?: number; booted?: string }
+export interface MachineFacts { free: number; total: number; low: boolean; power?: string; keptAwake: boolean; memory?: number; cores?: number; booted?: string }
 
 /** Pause or Resume: disabled while the change is made (the Updates card, where there is no This Mac card). */
-function PauseButton({ paused, onPause }: { paused: boolean; onPause: (paused: boolean) => Promise<void> }) {
+export function PauseButton({ paused, onPause }: { paused: boolean; onPause: (paused: boolean) => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const click = async () => {
     setBusy(true);

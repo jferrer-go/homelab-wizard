@@ -242,6 +242,7 @@ try { if ((window.__MOCK || {}).tidyTab) localStorage.setItem('homelab.tidyTab',
     Usage: () => later(M.usageSeries ? M.usageSeries[(M.usageAt = (M.usageAt ?? -1) + 1) % M.usageSeries.length] : M.usage || []),
     ReleaseNotes: (id) => (M.releaseNotes?.[id] ? later(M.releaseNotes[id], 300) : Promise.reject(new Error('GitHub answered 503 Service Unavailable'))),
     SavingsHistory: () => later(M.savingsHistory || []),
+    UsageHistory: (days) => later((days > 1 ? M.usageWeek : M.usageDay) || { at: [], cpu: [], mem: [], apps: {}, jobs: [] }),
     // Finances: the example household read forward (finance.json, from internal/finance's TestPreview); a save keeps the plan as typed.
     // financesConflict: the first save is refused as if another device had saved first (its cushion 750).
     Finances: () => { M.financesReads = (M.financesReads || 0) + 1; return M.financesError ? Promise.reject(new Error(M.financesError)) : later(M.finances || { plan: { people: [], accounts: [], payments: [], cushion: 0 }, today: '2026-10-30', checking: '', periods: [], days: [] }); },

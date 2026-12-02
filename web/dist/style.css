@@ -3554,3 +3554,43 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
   #stackSheet.panel.sheet:not([hidden]) { left:0; right:0; top:auto; bottom:0; width:auto; max-height:calc(82vh / var(--zoom, 1)); border-radius:18px 18px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
   #stackSheet .btn, #stackSheet button.primary, .wayurl.linkbtn { min-height:44px; }
 }
+
+/* This machine (status/MachineCards.tsx), in place of the old cards while Home opens with the verdict. */
+/* The notices and the empty page in #tiles stay: only the old cards go. */
+#status.newmachine #tiles .ovcard { display:none; }
+.machinehead { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.machinehead h2 { flex:1; }
+.machineplot { position:relative; touch-action:pan-y; }
+.machinehair { position:absolute; top:0; bottom:0; width:1px; background:var(--muted); pointer-events:none; }
+#statusMachines { margin-top:8px; }
+#statusMachines h2 { margin:0; padding:0; font-size:17px; font-weight:600; text-transform:none; letter-spacing:0; color:var(--text); }
+.machinecards { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; }
+.machinecard { display:flex; flex-direction:column; gap:8px; min-width:0; padding:16px 18px; border:1px solid var(--line); border-radius:16px; background:var(--panel); color:var(--text); text-align:left; }
+.machinecard:hover { border-color:var(--line-strong); }
+.machinecard strong { font-size:28px; line-height:1.2; letter-spacing:-.02em; }
+.machinemid { display:flex; align-items:center; width:100%; height:40px; }
+.machinenote { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.machineline { display:block; width:100%; height:40px; }
+#machineSheet .machineline { height:80px; }
+.machineline .line { fill:none; stroke-width:1.5; }
+.machineline .area { opacity:.15; }
+.machineline.memory .line { stroke:var(--cat-1); } .machineline.memory .area { fill:var(--cat-1); }
+.machineline.cpu .line { stroke:var(--cat-3); } .machineline.cpu .area { fill:var(--cat-3); }
+.machinebar { display:block; width:100%; height:6px; border-radius:3px; background:var(--line); overflow:hidden; }
+.machinebar > span { display:block; height:6px; border-radius:3px; }
+.machinebar.storage > span { background:var(--cat-7); } .machinebar.memory > span { background:var(--cat-1); } .machinebar.cpu > span { background:var(--cat-3); }
+#machineSheet h3 { margin:20px 0 8px; font-size:14px; font-weight:600; }
+.machinebars { margin:0; padding:0; list-style:none; }
+.machinebars li { display:grid; grid-template-columns:minmax(0, 120px) minmax(0, 1fr) 72px; gap:10px; align-items:center; padding:5px 0; font-size:13px; }
+.machinebars li > :last-child { text-align:right; }
+.machinename { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.machinepeak { margin:12px 0 6px; }
+#machineSheet .stackcheck { margin:14px 0 0; }
+#machineSheet .btn { min-height:36px; padding:6px 16px; }
+#machineSheet .healthhead h2 { margin:0; font-size:20px; letter-spacing:-.01em; }
+#machineSheet.panel.sheet:not([hidden]) { left:auto; right:16px; top:16px; bottom:16px; transform:none; width:min(460px, calc(100vw / var(--zoom, 1) - 32px)); max-height:none; padding:20px; border-radius:18px; animation:none; }
+@media (max-width:760px) {
+  .machinecards { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
+  #machineSheet.panel.sheet:not([hidden]) { left:0; right:0; top:auto; bottom:0; width:auto; max-height:calc(82vh / var(--zoom, 1)); border-radius:18px 18px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+  #machineSheet .btn, #machineSheet .seg button, .machinehead button { min-height:44px; }
+}
