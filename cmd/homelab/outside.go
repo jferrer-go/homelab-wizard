@@ -61,6 +61,13 @@ func (h *homelab) outsideCmd(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
+	for _, s := range stacks {
+		for _, id := range s.Covers {
+			if a, ok := h.catalog.Get(id); !ok || a.ID != id {
+				h.ui.Warn("%s covers %q, which isn't one of the homelab's apps (homelab list names them)", s.Name, id)
+			}
+		}
+	}
 	failing := 0
 	for _, r := range h.outsideChecks(ctx, containers, time.Now()) {
 		if r.OK() {

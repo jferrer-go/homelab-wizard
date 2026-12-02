@@ -240,7 +240,7 @@ func Steps(ctx context.Context, in Inputs) []Step {
 	missing := 0
 	if st != nil {
 		for _, a := range st.Apps {
-			if a.State == "missing" && a.ID != "cloudflared" {
+			if a.State == "missing" && a.CoveredBy == "" && a.ID != "cloudflared" {
 				missing++
 			}
 		}

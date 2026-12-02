@@ -565,6 +565,8 @@ try { if ((window.__MOCK || {}).tidyTab) localStorage.setItem('homelab.tidyTab',
     if (document.documentElement) mark();
     else new MutationObserver((_, o) => { if (document.documentElement) { o.disconnect(); mark(); } }).observe(document, { childList: true });
     M.refused = [];
+    // Only the companion has Verdict (internal/verdict).
+    app.Verdict = () => { M.verdictReads = (M.verdictReads || 0) + 1; return M.verdictFails ? later(null).then(() => { throw new Error(M.verdictFails); }) : later(M.verdict || null); };
     for (const name of Object.keys(app)) {
       // The stand-in's own helpers (lower case, as playApps) are no method of the computer's: never refused.
       if (name === 'Open' || M.phoneMethods.includes(name) || /^[a-z]/.test(name)) continue;

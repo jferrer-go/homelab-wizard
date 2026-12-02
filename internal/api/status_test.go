@@ -148,3 +148,30 @@ func TestStatusOutside(t *testing.T) {
 		t.Errorf("a misspelt file: %+v", st.Outside)
 	}
 }
+
+// An app an outside stack covers isn't counted as missing, and says who
+// does its job; the rest are as before.
+func TestStatusCovered(t *testing.T) {
+	_, file, _, _ := runtime.Caller(0)
+	c, err := catalog.Load(filepath.Join(filepath.Dir(file), "..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Root, c.Covered = t.TempDir(), nil
+	before := StatusOf(context.Background(), c, nil, nil, false)
+	c.Covered = map[string]string{"cloudflared": "Rusty"}
+	after := StatusOf(context.Background(), c, nil, nil, false)
+	if after.Missing != before.Missing-1 || len(after.Apps) != len(before.Apps) {
+		t.Errorf("missing %d then %d, apps %d then %d: want one fewer missing, the same apps", before.Missing, after.Missing, len(before.Apps), len(after.Apps))
+	}
+	for _, a := range after.Apps {
+		if want := c.Covered[a.ID]; a.CoveredBy != want {
+			t.Errorf("%s covered by %q, want %q", a.ID, a.CoveredBy, want)
+		}
+	}
+	for _, a := range CatalogOf(c).Apps {
+		if want := c.Covered[a.ID]; a.CoveredBy != want {
+			t.Errorf("catalog: %s covered by %q, want %q", a.ID, a.CoveredBy, want)
+		}
+	}
+}

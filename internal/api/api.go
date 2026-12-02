@@ -77,6 +77,9 @@ type App struct {
 	Phone string `json:"phone,omitempty"`
 	// Replaces are the subscriptions it stands in for (docs/Savings.md).
 	Replaces []string `json:"replaces,omitempty"`
+	// CoveredBy is the outside stack that does this app's job, so it isn't
+	// suggested; "" for every other app.
+	CoveredBy string `json:"coveredBy,omitempty"`
 }
 
 // Preset is a ready-made selection: a bundle or a whole stack. Token is
@@ -107,6 +110,7 @@ func CatalogOf(c *catalog.Catalog) Catalog {
 		for _, a := range g.Apps {
 			app := appOf(c, a)
 			app.Replaces = replaces[filepath.ToSlash(c.DocPath(a))]
+			app.CoveredBy = c.Covered[a.ID]
 			out.Apps = append(out.Apps, app)
 		}
 	}
@@ -321,6 +325,10 @@ type AppStatus struct {
 	UpdatedAt string `json:"updatedAt,omitempty"`
 	// Held: its updates are held after a rollback (homelab updates release).
 	Held bool `json:"held,omitempty"`
+	// CoveredBy is the outside stack that does this app's job ("Rusty",
+	// data/outside.json's covers); "" for every other app. The homelab's
+	// own copy can still be started and stopped.
+	CoveredBy string `json:"coveredBy,omitempty"`
 	// UpdateDays are the days the nightly update takes it ("sun", "sat"),
 	// when not every night (homelab updates days).
 	UpdateDays []string `json:"updateDays,omitempty"`

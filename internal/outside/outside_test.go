@@ -29,7 +29,7 @@ func TestLoad(t *testing.T) {
 	if stacks, err := Load(root); err != nil || stacks != nil {
 		t.Fatalf("no file: %v, %v", stacks, err)
 	}
-	write(t, File(root), `{"stacks": [{"name": "Rusty", "project": "rusty", "stopped": ["kometa"],
+	write(t, File(root), `{"stacks": [{"name": "Rusty", "project": "rusty", "stopped": ["kometa"], "covers": ["seerr", "cloudflared"],
 		"mounts": [{"name": "TorBox mount", "path": "/mnt/torbox"}],
 		"jobs": [{"name": "request checker", "status": "~/s/checker.json", "max_age": "45m"},
 		         {"name": "cleanup", "status": "/s/cleanup.json", "max_age": "8d"}],
@@ -45,7 +45,12 @@ func TestLoad(t *testing.T) {
 	if p := Projects(root); !p["rusty"] || len(p) != 1 {
 		t.Errorf("projects: %v", p)
 	}
+	if c := Covered(root); len(c) != 2 || c["seerr"] != "Rusty" || c["cloudflared"] != "Rusty" {
+		t.Errorf("covered: %v", c)
+	}
 	for _, c := range []struct{ json, want string }{
+		{`{"stacks": [{"name": "R", "project": "r", "covers": [" seerr"]}]}`, "covers lists apps by ID"},
+		{`{"stacks": [{"name": "R", "project": "r", "covers": [""]}]}`, "covers lists apps by ID"},
 		{`{"stacks": [{"name": "Rusty", "project": "rusty", "mount": []}]}`, `unknown field "mount"`},
 		{`{"stacks": [{"name": "Rusty"}]}`, "needs its Compose project"},
 		{`{"stacks": [{"project": "rusty"}]}`, "needs a name"},
@@ -64,6 +69,14 @@ func TestLoad(t *testing.T) {
 	// A file it can't read hides no app: it gives no projects.
 	if p := Projects(root); len(p) != 0 {
 		t.Errorf("a bad file's projects: %v", p)
+	}
+	if c := Covered(root); len(c) != 0 {
+		t.Errorf("a bad file covers %v", c)
+	}
+	// Two stacks covering one app: the first listed is named.
+	write(t, File(root), `{"stacks": [{"name": "A", "project": "a", "covers": ["seerr"]}, {"name": "B", "project": "b", "covers": ["seerr", "sonarr"]}]}`)
+	if c := Covered(root); c["seerr"] != "A" || c["sonarr"] != "B" {
+		t.Errorf("covered by two: %v", c)
 	}
 }
 

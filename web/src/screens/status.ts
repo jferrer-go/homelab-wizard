@@ -28,6 +28,7 @@ import { bgEnd, bgHide, bgProgress, bgStart, waitForBg } from '../job/Background
 import { inTurn, waitWords } from '../job/queue';
 import { mountCrashNote } from '../status/CrashNote';
 import { mountOutside } from '../status/Outside';
+import { closeHealth, type HealthAnswer, type HealthCheck, mountVerdict } from '../status/Verdict';
 import { type History as UsageHistory, record as recordUsage } from '../status/Usage';
 import { memoryByApp, parseMem } from '../status/memory';
 import { fitMenu } from '../parts/place';
@@ -219,9 +220,9 @@ function drawPanel() {
 
 // The yellow's action (the owner, Dec 1): restart the apps it names, which applies new settings and is the fix for
 // one unwell or not answering; start one missing. One at a time, each row saying so (groupAct).
-function fixGroup(apps: api.AppStatus[]) {
+function fixGroup(apps: api.AppStatus[]): Promise<void> {
   const gone = apps.filter((a) => a.state === 'missing'), rest = apps.filter((a) => a.state !== 'missing');
-  void (async () => {
+  return (async () => {
     if (rest.length) await groupAct(rest, 'restart', () => {});
     if (gone.length) await groupAct(gone, 'start', () => {});
   })();
@@ -411,6 +412,42 @@ export async function drawRemembered(last: Promise<api.Reading | null>) {
   statusData.stale(); // read when Status shows
 }
 statusData.watch(drawStatus);
+
+// The verdict atop Overview (the companion's Verdict): only where the computer turned it on (Host's verdict, HOME_VERDICT).
+// Read with Status, at most every 30 seconds; a fix reads it again, so what it says is checked, not assumed.
+let health: HealthAnswer | null = null;
+let healthAt = 0;
+const canChangeHere = () => !onPhone() || document.documentElement.classList.contains('can-change');
+function drawVerdict() { mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix }); }
+async function readHealth(now = false) {
+  // Only the companion serves it: the desktop app has no Verdict.
+  if (!onPhone() || !(hostData.value?.i as any)?.verdict) { if (health) { health = null; drawVerdict(); } return; }
+  if (!now && Date.now() - healthAt < 30000) return;
+  healthAt = Date.now();
+  try { health = await (go() as any).Verdict(); } catch (e) {
+    // An answer that couldn't be read again is not kept: an old "All good" would be a claim nobody checked.
+    closeHealth();
+    health = null;
+    if (now && !notOnPhone(e)) showError(e);
+  }
+  drawVerdict();
+}
+/** What each fix does on this page. One it can't do has none: its words say what to do. */
+function healthFix(c: HealthCheck) {
+  const goes = (label: string, there: () => void) => ({ changes: false, label, run: () => { closeHealth(); there(); } });
+  const apps = (c.apps || []).map((id) => statusById[id] || ({ id, name: catalog?.apps.find((a) => a.id === id)?.name || id, state: 'missing' } as api.AppStatus));
+  switch (c.fix?.target) {
+    case 'recheck': return { changes: false, run: () => readHealth(true) };
+    case 'restart-apps': return { changes: true, run: async () => { await fixGroup(apps); await readHealth(true); } };
+    case 'stop-duplicates': return { changes: true, run: async () => { await groupAct(apps, 'stop', () => {}); await readHealth(true); } };
+    case 'restore-test': case 'backup-photos': case 'backups': return goes('Open Backups', () => navigate('backups'));
+    case 'storage': return goes('Open Analytics', () => pickStatusPart('analytics'));
+    case 'TZ': return goes('Open Settings', () => navigate('settings'));
+  }
+  return null;
+}
+statusData.watch(() => { void readHealth(); });
+hostData.watch(() => { void readHealth(); });
 // Backups says why a stale copy is stale from its app's state: drawn again as it changes.
 statusData.watch(() => redrawBackups());
 // The groups folded on Status are the computer's, the same on every device: read each time Status is (statusData),

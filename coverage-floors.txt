@@ -84,6 +84,7 @@ internal/transfer 99
 internal/updates 75
 internal/upgrade 86
 internal/usage 90
+internal/verdict 95
 internal/wiring 79
 internal/proc 93
 mobile/finance 95

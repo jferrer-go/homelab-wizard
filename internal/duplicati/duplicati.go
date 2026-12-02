@@ -43,6 +43,10 @@ type Job struct {
 	Files    int      `json:"files,omitempty"`
 	Versions int      `json:"versions,omitempty"`
 	Sources  []string `json:"sources,omitempty"`
+	// Target is the kind of place it copies to ("file", "s3", "ssh"): the
+	// scheme of its address alone, as the rest can hold a key. "" when
+	// Duplicati didn't say.
+	Target string `json:"target,omitempty"`
 	// Its last weekly check (homelab backup-check): when, and what
 	// Duplicati found wrong (empty: its files matched).
 	Checked      time.Time `json:"checked,omitzero"`
@@ -92,6 +96,8 @@ func (c *Client) Jobs(ctx context.Context, now time.Time) ([]Job, error) {
 			Name     string
 			Sources  []string
 			Metadata map[string]string
+			// Only its scheme is kept (Job.Target).
+			TargetURL string
 		}
 	}
 	if err := c.call(ctx, http.MethodGet, "/api/v1/backups", nil, &list); err != nil {
@@ -101,7 +107,7 @@ func (c *Client) Jobs(ctx context.Context, now time.Time) ([]Job, error) {
 	for _, item := range list {
 		m := item.Backup.Metadata
 		j := Job{ID: item.Backup.ID, Name: item.Backup.Name, LastFinished: parse(m["LastBackupFinished"]), LastError: parse(m["LastErrorDate"]), Size: m["TargetSizeString"],
-			Holds: m["SourceSizeString"], Files: count(m["SourceFilesCount"]), Versions: count(m["BackupListCount"]), Sources: item.Backup.Sources}
+			Holds: m["SourceSizeString"], Files: count(m["SourceFilesCount"]), Versions: count(m["BackupListCount"]), Sources: item.Backup.Sources, Target: scheme(item.Backup.TargetURL)}
 		if started := parse(m["LastBackupStarted"]); !started.IsZero() && j.LastFinished.After(started) {
 			j.Took = int(j.LastFinished.Sub(started).Round(time.Second) / time.Second)
 		}
@@ -125,6 +131,16 @@ func (c *Client) Jobs(ctx context.Context, now time.Time) ([]Job, error) {
 	}
 	sort.Slice(jobs, func(a, b int) bool { return jobs[a].Name < jobs[b].Name })
 	return jobs, nil
+}
+
+// scheme is the part of a target's address before "://", lower case; ""
+// without one.
+func scheme(target string) string {
+	s, _, ok := strings.Cut(target, "://")
+	if !ok {
+		return ""
+	}
+	return strings.ToLower(s)
 }
 
 // nextRuns is when each job (by ID) runs next: the proposed schedule in

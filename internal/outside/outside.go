@@ -41,6 +41,9 @@ type Stack struct {
 	Mounts  []Mount  `json:"mounts,omitempty"`
 	Jobs    []Job    `json:"jobs,omitempty"`
 	Checks  []Check  `json:"checks,omitempty"`
+	// Covers are the homelab's own apps (by ID, "seerr") whose job this
+	// stack does: the homelab's copy isn't counted as missing. Optional.
+	Covers []string `json:"covers,omitempty"`
 }
 
 // Mount is a folder that must be a mounted file system (not the empty
@@ -139,6 +142,11 @@ func (s Stack) valid() error {
 	case strings.TrimSpace(s.Project) == "":
 		return fmt.Errorf("%s needs its Compose project", s.Name)
 	}
+	for _, id := range s.Covers {
+		if strings.TrimSpace(id) == "" || strings.TrimSpace(id) != id {
+			return fmt.Errorf("%s: covers lists apps by ID (\"seerr\"), not %q", s.Name, id)
+		}
+	}
 	for _, m := range s.Mounts {
 		if m.Name == "" || m.Path == "" {
 			return fmt.Errorf("%s: each mount needs a name and a path", s.Name)
@@ -165,6 +173,22 @@ func Projects(root string) map[string]bool {
 	out := map[string]bool{}
 	for _, s := range stacks {
 		out[s.Project] = true
+	}
+	return out
+}
+
+// Covered are the homelab's own apps an outside stack stands in for, by ID,
+// each with the stack's name (the first listed, when two cover it). A file
+// that can't be read gives none.
+func Covered(root string) map[string]string {
+	stacks, _ := Load(root)
+	out := map[string]string{}
+	for _, s := range stacks {
+		for _, id := range s.Covers {
+			if out[id] == "" {
+				out[id] = s.Name
+			}
+		}
 	}
 	return out
 }

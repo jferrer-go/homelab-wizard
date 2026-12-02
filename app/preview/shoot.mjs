@@ -823,7 +823,39 @@ async function outsideShot(page, name) {
 }
 const outsideRows = (page) => page.locator('#statusOutside section[aria-label="Rusty"] tbody tr');
 
+// Home's verdict (Verdict, HOME_VERDICT=yes): a server in each state, read by a paired device.
+const verdictHost = { ...host, verdict: true };
+const okCheck = (id, label, value, counts = true) => ({ id, label, state: 'ok', value, why: [], fix: null, counts });
+const healthLook = { machine: { name: 'box', word: 'server' }, verdict: 'look', headline: 'Needs a look', counts: { failing: 3, total: 7 }, checks: [
+  { id: 'restore-tested', label: 'Backups tested', state: 'warn', value: 'Never', why: ['No restore has been tried, so nothing shows the copies can be read back.'], fix: { label: 'Run a restore test', kind: 'flow', target: 'restore-test' }, counts: true },
+  { id: 'offsite', label: 'Offsite copy', state: 'warn', value: 'None', why: ['Every copy is on this machine.'], fix: { label: 'Open Backups', kind: 'drawer', target: 'backups' }, counts: true },
+  { id: 'photos', label: 'Photos protected', state: 'warn', value: 'Not backed up', why: ['No backup job covers the photos folder.'], fix: { label: 'Open Backups', kind: 'flow', target: 'backup-photos' }, counts: true },
+  okCheck('apps', 'Apps', '19 of 21 running'), okCheck('backups', 'Backups', 'Last ran 4:02 AM'), okCheck('duplicates', 'No duplicates', 'None'), okCheck('storage', 'Storage', '3.0 TB free'),
+  { id: 'time-zone', label: 'Time zone', state: 'note', value: 'UTC', why: ['Times are shown in UTC.'], fix: { label: 'Set the time zone', kind: 'settings', target: 'TZ' }, counts: false },
+] };
+const healthGood = { ...healthLook, verdict: 'good', headline: 'All good', counts: { failing: 0, total: 4 }, checks: healthLook.checks.filter((c) => c.state === 'ok') };
+const healthDown = { ...healthLook, verdict: 'down', headline: 'Vikunja is down', counts: { failing: 4, total: 7 }, checks: [
+  { id: 'apps', label: 'Apps', state: 'bad', value: 'Vikunja is down', why: ['Vikunja stopped by itself.'], fix: { label: 'Restart Vikunja', kind: 'flow', target: 'restart-apps' }, counts: true, apps: ['vikunja'] },
+  ...healthLook.checks.filter((c) => c.id !== 'apps')] };
+const openHealth = async (page) => { await page.click('#verdict .verdict'); await page.waitForSelector('#healthSheet:not([hidden]) .checkrow', { timeout: 5000 }); await page.waitForTimeout(250); };
+const changes = ['companion', 'can-change'];
+/** The drawer inside the window, nothing past its sides, each row and button tall enough; from the bottom when narrow. */
+async function assertHealthSheet(page) {
+  const out = await page.evaluate(() => {
+    const s = document.getElementById('healthSheet'), r = s.getBoundingClientRect(), bad = [], narrow = innerWidth <= 760;
+    if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push(`out of the window: ${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)} in ${innerWidth}×${innerHeight}`);
+    if (s.scrollWidth > s.clientWidth + 1) bad.push(`scrolls sideways: ${s.scrollWidth} in ${s.clientWidth}`);
+    if (narrow && (Math.abs(r.bottom - innerHeight) > 1 || r.left > 1 || r.width < innerWidth - 1 || r.height > innerHeight * 0.82 + 1)) bad.push(`not a bottom sheet: ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)}`);
+    if (!narrow && Math.abs(innerWidth - r.right - 16) > 1) bad.push(`not at the right: ${Math.round(r.right)} of ${innerWidth}`);
+    for (const b of s.querySelectorAll('button')) { const h = b.getBoundingClientRect().height; if (h < (narrow ? 44 : 28)) bad.push(`"${b.textContent.trim()}" is ${Math.round(h)}px tall`); }
+    for (const row of s.querySelectorAll('.checkrow')) { const [a, b] = ['.checklabel', '.checkvalue'].map((q) => row.querySelector(q).getBoundingClientRect()); if (a.right > b.left + 1) bad.push(`"${row.textContent}" overlaps`); }
+    return bad;
+  });
+  if (out.length) throw new Error(out.join('; '));
+}
+
 const layoutScreens = [
+  ...[['needs a look', healthLook], ['down', healthDown], ['all good', healthGood]].map(([label, health]) => [`Home › Overview, the verdict: ${label}`, 'status', async (page) => { await page.waitForSelector('#verdict .verdict', { timeout: 5000 }); await openHealth(page); await assertHealthSheet(page); await page.click('#healthSheet button:text-is("Close")'); }, { phone: changes, mock: { host: verdictHost, verdict: health } }]),
   ['Home › Overview', 'status', async (page) => { await toStatusPart(page, 'overview'); await page.waitForSelector('#statusApps', { timeout: 5000 }); }],
   ['Home › Subscriptions', 'status', async (page) => { await toStatusPart(page, 'subscriptions'); await page.waitForSelector('#subNow .subtile', { timeout: 5000 }); }],
   ['Home › Overview with an outside stack in trouble', 'status', async (page) => { await toStatusPart(page, 'overview'); await page.waitForSelector('#statusOutside section[aria-label="Rusty"]', { timeout: 5000 }); }, { mock: { status: { ...status, outside: [rustyTrouble] }, watchdog: rustyMountDown } }],
@@ -867,9 +899,67 @@ const layoutSmokes = layoutScreens.flatMap(([label, screen, go, extra]) => [[128
     await assertCleanLayout(page, layoutAllow[label] || {});
   } })));
 // Where a screen may break a rule on purpose, and why.
-const layoutAllow = {};
+const layoutAllow = {
+  // The example household on a paired device has Mealie's Start and Setup's Continue, with or without the verdict.
+  ...Object.fromEntries(['needs a look', 'down', 'all good'].map((v) => [`Home › Overview, the verdict: ${v}`, { primaries: 2 }])),
+};
 
 const smokes = [
+  // Home's verdict is opt-in: without HOME_VERDICT nothing is drawn and nothing is asked.
+  { name: 'Verdict: off unless the computer turns it on', screen: 'status', phone: changes, mock: { verdict: healthLook }, run: async (page) => {
+    await page.waitForSelector('#tiles .tile, #statusPanel *', { timeout: 8000 });
+    await page.waitForTimeout(500);
+    if (await page.locator('#verdict').isVisible() || await page.locator('#healthSheet').count()) throw new Error('the verdict shows with the setting off');
+    if (await page.evaluate(() => window.__MOCK.verdictReads || 0)) throw new Error('Verdict was asked with the setting off');
+  } },
+  ...[['down', healthDown, 'Vikunja is down', '4 of 7 checks need a look', 'bad'], ['look', healthLook, 'Needs a look', '3 of 7 checks need a look', 'warn'], ['good', healthGood, 'All good', 'All 4 checks pass', 'ok']].map(([id, health, head, line, tone]) => (
+    { name: `Verdict: ${id}, its words and its list`, screen: 'status', phone: changes, mock: { host: verdictHost, verdict: health }, run: async (page) => {
+      await page.waitForSelector(`#verdict strong.${tone}:text-is("${head}")`, { timeout: 5000 });
+      if (!(await page.textContent('#verdict')).includes(line)) throw new Error(await page.textContent('#verdict'));
+      if (await page.locator('#verdict .dot').count()) throw new Error('a dot beside the headline');
+      await openHealth(page);
+      const states = await page.$$eval('#healthSheet .checkmark', (m) => m.map((x) => x.textContent));
+      if (states.length !== health.checks.length || states.join('') !== health.checks.map((c) => ({ ok: '✓', warn: '!', bad: '✕', note: '○' })[c.state]).join('')) throw new Error('marks: ' + states);
+      await assertHealthSheet(page);
+      await page.locator('#healthSheet .checkrow').first().click();
+      await page.waitForSelector('#healthSheet .checkmore', { timeout: 2000 });
+      if ((await page.locator('#healthSheet .checkmore button').count()) > 1) throw new Error('more than one button');
+      await assertHealthSheet(page);
+    } })),
+  { name: 'Verdict: Escape closes the list and the focus goes back', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthLook }, run: async (page) => {
+    await openHealth(page);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#healthSheet', { state: 'hidden', timeout: 2000 });
+    if (!(await page.evaluate(() => document.activeElement?.classList.contains('verdict')))) throw new Error('the focus did not go back to the headline');
+  } },
+  { name: 'Verdict: a device that only looks gets no button that changes things', screen: 'status', phone: ['companion'], mock: { host: verdictHost, verdict: healthDown }, run: async (page) => {
+    await openHealth(page);
+    await page.locator('#healthSheet .checkrow').first().click();
+    await page.waitForSelector('#healthSheet .checkmore:has-text("This device can only look.")', { timeout: 2000 });
+    if (await page.locator('#healthSheet .checkmore button').count()) throw new Error('a button that changes things');
+  } },
+  // A button that only goes somewhere says where, and takes no action; one that restarts asks again after.
+  { name: 'Verdict: a button that opens Backups says so', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthLook }, run: async (page) => {
+    await openHealth(page);
+    await page.locator('#healthSheet .checkrow').first().click();
+    if (await page.locator('#healthSheet button:text-is("Run a restore test")').count()) throw new Error('it names an action it does not take');
+    await page.click('#healthSheet button:text-is("Open Backups")');
+    await page.waitForSelector('#backups.active', { timeout: 3000 });
+    if (await page.locator('#healthSheet').isVisible()) throw new Error('the list stayed open over Backups');
+  } },
+  { name: 'Verdict: restarting an app reads the checks again', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthDown }, run: async (page) => {
+    await openHealth(page);
+    const before = await page.evaluate(() => window.__MOCK.verdictReads);
+    await page.locator('#healthSheet .checkrow').first().click();
+    await page.click('#healthSheet button:text-is("Restart Vikunja")');
+    await page.waitForFunction((n) => window.__MOCK.verdictReads > n, before, { timeout: 10000 });
+  } },
+  // A read that fails, or a computer without Verdict, leaves no old answer up.
+  { name: 'Verdict: one that cannot be read shows nothing', screen: 'status', phone: changes, mock: { host: verdictHost, verdictFails: 'the computer did not answer' }, run: async (page) => {
+    await page.waitForFunction(() => window.__MOCK.verdictReads > 0, null, { timeout: 5000 });
+    await page.waitForTimeout(400);
+    if (await page.locator('#verdict').isVisible()) throw new Error('a verdict with no answer');
+  } },
   // The owner's media stack on Home, read only (data/outside.json): each container's state, then its other checks
   // from the watchdog's last run. No buttons, no links, no row that opens a page: the homelab never runs it.
   { name: 'Home: a stack run outside the homelab shows its containers and checks, read only', screen: 'status', mock: { status: { ...status, outside: [rustyWell] }, watchdog }, run: async (page) => {

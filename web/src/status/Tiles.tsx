@@ -99,7 +99,8 @@ export function fixLine(apps: api.AppStatus[]): string {
 }
 /** What Home shows in amber: what Fix repairs, less the warnings closed with × (status/dismissed.ts). */
 export const attention = (a: api.AppStatus) => needsFix(a) && !isDismissed(a);
-export const troubled = (a: api.AppStatus, held: Record<string, stopped.Stop> = {}) => a.health === 'unhealthy' || a.health === 'restarting' || !!a.notAnswering || a.state === 'missing' || (a.state === 'stopped' && (!held[a.id] || keptRestarting(held[a.id])));
+// An app an outside stack covers, not running, isn't in trouble: that stack does its job.
+export const troubled = (a: api.AppStatus, held: Record<string, stopped.Stop> = {}) => !(a.coveredBy && a.state !== 'running') && (a.health === 'unhealthy' || a.health === 'restarting' || !!a.notAnswering || a.state === 'missing' || (a.state === 'stopped' && (!held[a.id] || keptRestarting(held[a.id]))));
 
 export interface TilesProps {
   status: api.Status;

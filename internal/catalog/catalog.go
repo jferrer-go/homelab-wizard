@@ -250,7 +250,10 @@ type Catalog struct {
 	// Outside are the Compose projects of stacks run outside the homelab
 	// (data/outside.json, internal/outside): their containers are never
 	// taken for the homelab's own apps running elsewhere.
-	Outside    map[string]bool
+	Outside map[string]bool
+	// Covered are the apps an outside stack stands in for (its covers), by
+	// ID, each with the stack's name: the homelab's own copy isn't missed.
+	Covered    map[string]string
 	byID       map[string]*App
 	byAlias    map[string]*App
 	loadIssues []Issue
@@ -308,6 +311,7 @@ func Load(root string) (*Catalog, error) {
 	c := New(files...)
 	c.Root = root
 	c.Outside = outside.Projects(root)
+	c.Covered = outside.Covered(root)
 	if SmallBaseline(root) {
 		c.Shrink()
 	}

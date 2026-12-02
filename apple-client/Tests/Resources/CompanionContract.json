@@ -73,6 +73,7 @@
         "UnsealFinances",
         "Usage",
         "UsageHistory",
+        "Verdict",
         "Watchdog"
       ],
       "features": [

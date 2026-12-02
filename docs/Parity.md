@@ -58,6 +58,7 @@ What a phone may do also depends on how it was paired, on every phone (the phone
 | Health in one line atop each screen | yes | yes | yes | yes | |
 | What happened overnight | yes | yes | yes | yes | |
 | The money card | yes | yes, where the phone may see Finances (a wall screen if allowed) | yes | yes | `FinancesWall` |
+| Whether the homelab is all right, in one answer, with the checks behind it | no | yes, with `HOME_VERDICT=yes` | no | no | `Verdict` |
 | The watchdog card, with what's failing; memory nearly full with **Stop** on the biggest | yes | yes; **Stop** only with allowed changes | yes; the same | yes | `Watchdog` |
 | **Snooze…** a failing check | yes | yes (allowed changes) | yes, Face ID (allowed changes) | yes | `SnoozeCheck` |
 | Protection (what CrowdSec stopped today) | yes | yes | yes | yes | `Protection` |
