@@ -72,6 +72,13 @@ function tilesOf(ctx: StackContext): Tile[] {
   return [...own, ...watched];
 }
 
+/** Each group of the homelab's own apps and how many it has, as the tiles count them. */
+export function groupCounts(ctx: StackContext): { label: string; count: number }[] {
+  const order = [...(ctx.catalog?.categories || []).map((c) => c.label), 'Your own apps'], by = new Map<string, number>();
+  for (const t of tilesOf(ctx)) if (!t.watched) by.set(t.group, (by.get(t.group) || 0) + 1);
+  return [...by].map(([label, count]) => ({ label, count })).sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
+}
+
 /** Draws the Stack, or takes it away (null): the old app list shows again then. */
 export function drawStack(ctx: StackContext | null) {
   const tiles = ctx && tilesOf(ctx);

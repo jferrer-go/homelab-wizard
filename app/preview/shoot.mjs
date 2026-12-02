@@ -894,7 +894,10 @@ async function assertHealthSheet(page) {
   if (out.length) throw new Error(out.join('; '));
 }
 
+const settingsMock = { ...stackMock, settings: [{ key: 'TZ', value: 'America/New_York', section: 'General settings', help: 'Time zone' }], duplicatiJobs: [{ id: '1', name: 'Apps', state: 'ok', lastFinished: hoursAgo(9), nextRun: new Date(Date.now() + 9 * 3600e3).toISOString(), versions: 7 }] };
+const openGeneral = async (page) => { await page.click('#machinePill button'); await page.waitForSelector('#settings.active #factMachine', { timeout: 5000 }); await page.waitForSelector('#factBackups :text("Versions kept")', { timeout: 5000 }); };
 const layoutScreens = [
+  ['Settings › General on the web page', 'status', openGeneral, { phone: changes, mock: settingsMock }],
   ['Home › Overview, the machine cards', 'status', async (page) => { await page.waitForSelector('#statusMachines .machineline', { timeout: 5000 }); await openMachine(page, 'Processor'); await assertStackSheet(page, 'machineSheet'); await page.click('#machineSheet button:text-is("Close")'); }, { phone: changes, mock: machineMock }],
   ['Home › Overview, the Stack', 'status', async (page) => { await page.waitForSelector('#statusStack .stacktile', { timeout: 5000 }); await openTile(page, 'Vikunja'); await assertStackSheet(page); await page.click('#stackSheet button:text-is("Close")'); await page.locator('#statusStack').scrollIntoViewIfNeeded(); }, { phone: changes, mock: stackMock }],
   ...[['needs a look', healthLook], ['down', healthDown], ['all good', healthGood]].map(([label, health]) => [`Home › Overview, the verdict: ${label}`, 'status', async (page) => { await page.waitForSelector('#verdict .verdict', { timeout: 5000 }); await openHealth(page); await assertHealthSheet(page); await page.click('#healthSheet button:text-is("Close")'); }, { phone: changes, mock: { host: verdictHost, verdict: health } }]),
@@ -1162,6 +1165,38 @@ const smokes = [
     await page.waitForSelector('#tiles .ovcard', { timeout: 5000 });
     await page.waitForTimeout(500);
     if (await page.locator('#statusMachines').isVisible() || !(await page.locator('#tiles .ovcard').first().isVisible())) throw new Error('no cards without a verdict');
+  } },
+  ...[changes, ['companion']].map((phone) => ({ name: `Machine settings: the name atop Home opens them${phone.length > 1 ? '' : ', on a device that only looks'}`, screen: 'status', phone, mock: settingsMock, run: async (page) => {
+    if ((await page.textContent('#machinePill')) !== 'box') throw new Error('not the machine own name');
+    await openGeneral(page);
+    const text = (await page.innerText('#generalCard')).replace(/\n+/g, ' | ');
+    for (const want of ['box', 'America/New_York', 'Last backup', 'Versions kept | 7', 'Last restore test', 'App groups', 'Watched only', 'Rusty']) if (!text.includes(want)) throw new Error(`no ${want}: ${text}`);
+    if (await page.locator('#generalCard [role=switch]').count()) throw new Error('a switch that can change nothing');
+    if (await page.evaluate(() => { const m = document.querySelector('main'); return m.scrollWidth > m.clientWidth + 1; })) throw new Error('the page scrolls sideways');
+    const was = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    const broken = await page.$$eval('#generalCard .factvalue', (l) => l.filter((e) => e.textContent.length < 20 && e.getBoundingClientRect().height > 30).map((e) => e.textContent));
+    if (broken.length) throw new Error(`broken over two lines on a phone: ${broken.join(', ')}`);
+    if (await page.evaluate(() => { const m = document.querySelector('main'); return m.scrollWidth > m.clientWidth + 1; })) throw new Error('the phone page scrolls sideways');
+    await page.setViewportSize(was);
+    const line = await page.textContent('#oneText');
+    if (line !== 'Needs a look') throw new Error(`Settings' top line says another thing than Home: ${line}`);
+    if (await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('factName')).fontSize)) < 20) throw new Error('the name is small');
+    await page.click('#oneOpen');
+    await page.waitForSelector('#status.active #statusStack .stacktile', { timeout: 5000 });
+  } })),
+  { name: 'Machine settings: where Settings cannot be read, the facts that can are there', screen: 'status', phone: changes, mock: settingsMock, run: async (page) => {
+    await page.evaluate(() => { window.go.main.App.Settings = () => Promise.reject(new Error('Settings on a phone need the https link')); });
+    await page.click('#machinePill button');
+    await page.waitForSelector('#factBackups', { timeout: 5000 });
+    if ((await page.innerText('#factMachine')).includes('Time zone')) throw new Error('a time zone nobody read');
+  } },
+  { name: 'Machine settings: without a verdict there is no name atop Home and no General', screen: 'status', phone: changes, mock: { ...settingsMock, verdict: null, verdictFails: 'the computer did not answer' }, run: async (page) => {
+    await page.waitForFunction(() => window.__MOCK.verdictReads > 0, null, { timeout: 5000 });
+    await page.waitForTimeout(400);
+    if (await page.locator('#machinePill').isVisible()) throw new Error('the name shows without a verdict');
+    if (await page.locator('#generalCard .factboard').count()) throw new Error('General without a verdict');
   } },
   // Activity, below: from the homelab's own record, alerts and restore tests, newest first.
   { name: 'Activity: off with the verdict, and nothing asked', screen: 'status', phone: changes, mock: { history: happened }, run: async (page) => {

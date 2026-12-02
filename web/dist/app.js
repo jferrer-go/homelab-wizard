@@ -1315,9 +1315,9 @@
     const at2 = T2(null);
     const box = T2(null);
     const timer = T2(0);
-    const show4 = (soon2) => {
+    const show4 = (soon3) => {
       clearTimeout(timer.current);
-      if (soon2) setOpen(true);
+      if (soon3) setOpen(true);
       else timer.current = window.setTimeout(() => setOpen(true), 250);
     };
     const hide = () => {
@@ -3375,7 +3375,7 @@
       })
     ] });
   }
-  var plural = (n3, one, many) => `${n3} ${n3 === 1 ? one : many}`;
+  var plural = (n3, one, many2) => `${n3} ${n3 === 1 ? one : many2}`;
   function List({ title: title2, items, cls }) {
     if (!items.length) return null;
     return /* @__PURE__ */ a3($2, { children: [
@@ -4605,16 +4605,231 @@
     changed3 = f4;
   }
 
+  // web/src/screens/backups.ts
+  var backupsData = store(() => go().Backups());
+  var jobsData = store(async () => await go().DuplicatiJobs() || []);
+  backupsData.watch(() => {
+    drawBackups();
+    drawJobs();
+  });
+  jobsData.watch(() => {
+    if (backupsData.value && !backupsData.error) drawBackups();
+    drawJobs();
+  });
+  var gapsData = store(async () => await go().BackupGaps() || []);
+  gapsData.watch(() => redrawBackups());
+  function loadBackups() {
+    return Promise.all([jobsData.load(), backupsData.load(), gapsData.load().catch(() => {
+    })]);
+  }
+  function redrawBackups() {
+    if (backupsData.value && !backupsData.error) drawBackups();
+  }
+  function drawBackups() {
+    if (backupsData.error) {
+      mountCopyRows($("backupRows"), null);
+      showError(backupsData.error);
+      return;
+    }
+    const o4 = backupsData.value;
+    const testable2 = (jobsData.value || []).some((j3) => j3.name.toLowerCase() === "homelab appdata" && j3.state !== "never");
+    const test = () => backupTask("restore-test", "Testing a restore (a few minutes)…", "Restore test passed", "The restore test failed: the log says why");
+    const gaps = gapsData.error ? [] : gapsData.value || [];
+    const addGap = () => backupTask("duplicati-setup", "Adding the backup job…", "Backup job added", "Adding the job stopped: the log says why");
+    mountBackupTiles($("backupTiles"), { o: o4, os: osName, test: testable2 ? test : void 0, apps: statusData.value ? statusById : void 0, start: (a4) => appActions.act(a4, "start"), gaps, addGap });
+    mountCopyRows($("backupRows"), { o: o4, apps: statusData.value ? statusById : void 0 });
+    mountVault($("vaultCard"), { o: o4 });
+    $("kopiaCard").hidden = !o4.kopia;
+    mountKopia($("kopiaCard"), o4.kopia ? { k: o4.kopia, test: () => backupTask("restore-test-kopia", "Testing Kopia's restore (a few minutes)…", "Kopia's restore test passed", "Kopia's restore test failed: the log says why") } : null);
+    const appDown = (c4) => !!c4.app && !!statusById[c4.app] && statusById[c4.app].state !== "running";
+    const problems2 = (o4.copies || []).filter((c4) => c4.state === "stale" && !appDown(c4)).length + (o4.plainExports || []).length + (o4.kopia?.failed ? 1 : 0);
+    $("backupsCount").textContent = problems2 ? String(problems2) : "";
+    setBackupProblems(problems2);
+    const dup = statusById.duplicati;
+    $("openDuplicati").hidden = !(dup?.state === "running" && dup.url);
+    $("openDuplicati").onclick = () => go().Open(dup.url);
+  }
+  function drawJobs() {
+    const card = $("dupCard");
+    const create = () => backupTask("duplicati-setup", "Creating the backup jobs…", "Backup jobs created", "Creating the jobs stopped: the log says why");
+    if (!jobsData.value && !jobsData.error) return;
+    const o4 = backupsData.value;
+    const place2 = o4?.destinationOK ? placeName(o4.destination) : "";
+    if (jobsData.error) {
+      const e3 = jobsData.error;
+      mountJobs(card, { jobs: null, place: place2, problem: String(e3 && e3.message || e3), waitingFor: statusById.duplicati?.waitingFor, create });
+      return;
+    }
+    mountJobs(card, { jobs: jobsData.value, place: place2, create });
+  }
+  async function backupTask(action, busy2, done2, failed) {
+    const panel = $("backupPanel"), log2 = $("backupLog");
+    const btns = () => [$("backupNow"), document.getElementById("restoreTest")].filter(Boolean);
+    panel.hidden = false;
+    jobStarted($("backupDetails"), $("backupDone"));
+    $("backupTitle").textContent = busy2;
+    log2.textContent = "";
+    btns().forEach((b) => {
+      b.disabled = true;
+    });
+    let ok = true;
+    await inTurn(busy2.replace(/…$/, ""), async () => {
+      $("backupTitle").textContent = busy2;
+      startJob("backup");
+      const off2 = window.runtime.EventsOn("cli:log", (line) => {
+        log2.textContent += line + "\n";
+        log2.scrollTop = log2.scrollHeight;
+      });
+      try {
+        await go().Homelab(action, "", action === "backup");
+      } catch (e3) {
+        ok = false;
+        showError(e3);
+      } finally {
+        cliProgress(ok ? "done" : "failed");
+        endJob();
+        if (typeof off2 === "function") off2();
+      }
+    }, (behind) => {
+      $("backupTitle").textContent = `${waitWords(behind)}, then: ${busy2}`;
+    });
+    $("backupTitle").textContent = ok ? done2 : failed;
+    jobFinished($("backupDetails"), $("backupDone"), ok);
+    btns().forEach((b) => {
+      b.disabled = false;
+    });
+    loadBackups();
+  }
+  async function moveTask(direction, button) {
+    if (direction === "out" && button.dataset.sure !== "1") {
+      button.dataset.sure = "1";
+      button.textContent = "Click again: back up, stop every app, and pack";
+      return;
+    }
+    const panel = $("backupPanel"), log2 = $("backupLog");
+    button.disabled = true;
+    panel.hidden = false;
+    jobStarted($("backupDetails"), $("backupDone"));
+    $("backupTitle").textContent = direction === "out" ? "Moving out (a backup first, then packing)…" : "Moving in…";
+    log2.textContent = "";
+    const busy2 = $("backupTitle").textContent;
+    let file = "", ok = true;
+    await inTurn(direction === "out" ? "Moving out" : "Moving in", async () => {
+      $("backupTitle").textContent = busy2;
+      const off2 = window.runtime.EventsOn("cli:log", (line) => {
+        log2.textContent += line + "\n";
+        log2.scrollTop = log2.scrollHeight;
+      });
+      try {
+        file = await go().Move(direction);
+      } catch (e3) {
+        ok = false;
+        showError(e3);
+      } finally {
+        if (typeof off2 === "function") off2();
+      }
+    }, (behind) => {
+      $("backupTitle").textContent = `${waitWords(behind)}, then: ${busy2}`;
+    });
+    button.disabled = false;
+    delete button.dataset.sure;
+    button.textContent = direction === "out" ? "Move out…" : "Move in…";
+    if (ok && !file) {
+      panel.hidden = true;
+      return;
+    }
+    jobFinished($("backupDetails"), $("backupDone"), ok);
+    $("backupTitle").textContent = !ok ? "The move stopped: the log says why" : direction === "out" ? "Packed. This machine is stopped: take the file and the media drive to the new one" : "Moved in: the apps that ran before are starting";
+  }
+  $("backupDone").onclick = () => {
+    $("backupPanel").hidden = true;
+  };
+  $("moveOut").onclick = (e3) => moveTask("out", e3.target);
+  $("moveIn").onclick = (e3) => moveTask("in", e3.target);
+  $("backupNow").onclick = () => backupTask("backup", "Backing up…", "Backup done", "The backup failed: the log says which step");
+  $("recoveryKit").onclick = async () => {
+    const btn = $("recoveryKit");
+    btn.disabled = true;
+    try {
+      await go().RecoveryKit();
+    } catch (e3) {
+      showError(e3);
+    }
+    btn.disabled = false;
+  };
+  Q(k(Crumbs, { trail: [{ label: "Home", go: () => pickStatusPart("overview") }], here: "Backups" }), $("backupsCrumbs"));
+
+  // web/src/screens/machinesettings.ts
+  var many = (n3, one, more2 = one + "s") => `${n3} ${n3 === 1 ? one : more2}`;
+  var soon = (t3) => new Date(t3).toLocaleString(void 0, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  function machineSections(c4) {
+    const fact = (label, value, open5) => value ? [{ label, value, open: open5 }] : [];
+    const check = (id2) => c4.health.checks.find((x2) => x2.id === id2);
+    const jobs = c4.jobs || [], next = jobs.map((j3) => j3.nextRun).filter((t3) => !never(t3)).sort((a4, b) => Date.parse(a4) - Date.parse(b))[0];
+    const versions = jobs.map((j3) => j3.versions || 0).filter(Boolean);
+    const least2 = Math.min(...versions), most = Math.max(...versions);
+    const test = [c4.backups?.restoreTest?.lastTest, c4.backups?.restoreTest?.lastKopiaTest].filter((t3) => !never(t3)).sort((a4, b) => Date.parse(b) - Date.parse(a4))[0];
+    const offsite = check("offsite");
+    return [
+      { id: "factMachine", title: "This machine", facts: [
+        ...fact("Address", location.host),
+        ...fact("Time zone", c4.zone, c4.openZone),
+        ...fact("Version", c4.version)
+      ] },
+      { id: "factBackups", title: "Backups", facts: [
+        ...fact("Last backup", c4.backups && ago(c4.backups.lastRun)),
+        ...fact("Next Duplicati run", next && soon(next)),
+        ...fact("Versions kept", versions.length > 0 && (least2 === most ? String(most) : `${least2} to ${most}, by job`)),
+        ...fact("Offsite copy", offsite?.value),
+        ...fact("Last restore test", c4.backups && (test ? ago(test) : "Never"))
+      ] },
+      { id: "factGroups", title: "App groups", facts: c4.groups.map((g3) => ({ label: g3.label, value: many(g3.count, "app") })) },
+      { id: "factWatched", title: "Watched only", facts: (c4.status?.outside || []).map((v3) => ({ label: v3.name, value: many(v3.containers.length, "container") })) }
+    ];
+  }
+
+  // web/src/settings/MachineSettings.tsx
+  function MachineSettings({ name, sections: sections2 }) {
+    return /* @__PURE__ */ a3("div", { class: "factboard", children: [
+      /* @__PURE__ */ a3("h2", { id: "factName", children: name }),
+      sections2.filter((s3) => s3.facts.length).map((s3) => /* @__PURE__ */ a3(Card, { kind: "gencard", id: s3.id, children: [
+        /* @__PURE__ */ a3(CardHead, { title: s3.title }),
+        /* @__PURE__ */ a3(Rows, { kind: "genrows", children: s3.facts.map((f4) => /* @__PURE__ */ a3(Row, { title: f4.label, end: /* @__PURE__ */ a3("span", { class: "muted factvalue", children: f4.value }), onOpen: f4.open, openLabel: f4.open && "change" }, f4.label)) })
+      ] }, s3.id))
+    ] });
+  }
+  var mountMachineSettings = (el3, props) => Q(props && /* @__PURE__ */ a3(MachineSettings, { ...props }), el3);
+  function mountMachinePill(el3, name, open5) {
+    el3.hidden = !name;
+    Q(name ? /* @__PURE__ */ a3("button", { type: "button", class: "machinepill", "aria-label": `${name}: Settings`, onClick: open5, children: name }) : null, el3);
+  }
+
   // web/src/screens/settings.ts
   var changed4 = {};
   var testable = null;
   var lastPhones = null;
   var lastPeople = null;
+  function generalChanged() {
+    if (onPhone() && $("settings").classList.contains("active")) renderGeneral();
+  }
   function renderGeneral() {
     const el3 = document.getElementById("generalCard");
     if (!el3) return;
     const searching = !!$("settingsSearch").value.trim();
-    const showing2 = !onPhone() && !searching && settingsPage === "General";
+    if (onPhone()) {
+      const m3 = machineHealth(), on2 = !!m3 && !searching && (settingsPage === "General" || !form);
+      el3.classList.toggle("offpage", !on2);
+      if (on2 && $("settings").classList.contains("active")) {
+        backupsData.fresh(10 * 6e4);
+        jobsData.fresh(10 * 6e4);
+      }
+      mountMachineSettings(el3, on2 ? {
+        name: m3.health.machine.name,
+        sections: machineSections({ ...m3, version: hostData.value?.i.version, zone: settingsData.value?.find((x2) => x2.key === "TZ")?.value, backups: backupsData.value, jobs: jobsData.value, openZone: () => showSettings(["TZ"]) })
+      } : null);
+      return;
+    }
+    const showing2 = !searching && settingsPage === "General";
     el3.classList.toggle("offpage", !showing2);
     const values = Object.fromEntries((settingsData.value || []).map((x2) => [x2.key, x2.value]));
     mountGeneral(el3, showing2 ? {
@@ -4859,6 +5074,7 @@
     if (settingsData.error) {
       form = null;
       formProblem($("settingsForm"), String(settingsData.error));
+      renderGeneral();
       return;
     }
     drawSettings(true, true);
@@ -4887,7 +5103,7 @@
     everydayCount = list2.filter((s3) => wanted.has(s3.key)).length;
     moreCount = list2.length - everydayCount;
     if (focus.length) settingsPage = pages2.find((pg) => pg.items.some((s3) => s3.key === focus[0]))?.name || settingsPage;
-    if (!settingsPage && !onPhone()) settingsPage = "General";
+    if (!settingsPage && (!onPhone() || machineHealth())) settingsPage = "General";
     if (!pages2.some((pg) => pg.name === settingsPage) && !extraPages.includes(settingsPage)) settingsPage = pages2[0]?.name || "";
     form = {
       pages: pages2,
@@ -5025,7 +5241,7 @@
   var navGroups = [];
   function renderSettingsNav(pages2) {
     const installed2 = (name) => Object.values(statusById || {}).some((a4) => a4.name === name && a4.state !== "missing");
-    const general = [...pages2.filter((p3) => p3.kind === "general").map((p3) => p3.name), ...onPhone() ? ["People", "Phones"] : [setupPage, ...extraPages]];
+    const general = [...pages2.filter((p3) => p3.kind === "general").map((p3) => p3.name), ...onPhone() ? [...machineHealth() ? ["General"] : [], "People", "Phones"] : [setupPage, ...extraPages]];
     const apps2 = pages2.filter((p3) => p3.kind === "app");
     const known3 = Object.keys(statusById || {}).length > 0;
     const mine = known3 ? apps2.filter((p3) => installed2(p3.name) || p3.name === "Other apps") : apps2;
@@ -9716,6 +9932,11 @@
     }));
     return [...own2, ...watched];
   }
+  function groupCounts(ctx) {
+    const order2 = [...(ctx.catalog?.categories || []).map((c4) => c4.label), "Your own apps"], by = /* @__PURE__ */ new Map();
+    for (const t3 of tilesOf(ctx)) if (!t3.watched) by.set(t3.group, (by.get(t3.group) || 0) + 1);
+    return [...by].map(([label, count3]) => ({ label, count: count3 })).sort((a4, b) => order2.indexOf(a4.label) - order2.indexOf(b.label));
+  }
   function drawStack(ctx) {
     const tiles2 = ctx && tilesOf(ctx);
     $("status").classList.toggle("newhome", !!tiles2);
@@ -10086,6 +10307,7 @@
   var apps = null;
   var checks = [];
   var open2 = null;
+  var verdict = null;
   function setHealthApps(list2, toStatus) {
     apps = list2;
     open2 = toStatus;
@@ -10096,6 +10318,10 @@
     drawHealth2();
   }
   var listed2 = (names6) => names6.length <= 3 ? names6.slice(0, -1).join(", ") + (names6.length > 1 ? " and " : "") + names6[names6.length - 1] : `${names6.slice(0, 2).join(", ")} and ${names6.length - 2} more`;
+  function setHealthVerdict(v3) {
+    verdict = v3;
+    drawHealth2();
+  }
   function trouble() {
     if (!apps) return "";
     if (apps.length === 1) return `${apps[0].name}: ${apps[0].words}`;
@@ -10110,170 +10336,16 @@
     const btn = document.getElementById("oneOpen");
     if (!el3 || !text2 || !btn) return;
     const on2 = document.querySelector(".screen.active")?.id;
-    const said4 = trouble();
+    const said4 = verdict ? verdict.tone === "ok" ? "" : verdict.text : trouble();
     el3.hidden = !apps || on2 === "status" || on2 === "app" || on2 === "backups";
-    const mild = !!said4 && !!apps?.length && apps.every((a4) => /^Stopped/.test(a4.words));
+    const mild = verdict ? verdict.tone === "warn" : !!said4 && !!apps?.length && apps.every((a4) => /^Stopped/.test(a4.words));
     el3.classList.toggle("trouble", !!said4);
     el3.classList.toggle("mild", mild);
     text2.className = said4 ? mild ? "warn" : "bad" : "ok";
-    text2.textContent = said4 || "✓ All well";
+    text2.textContent = said4 || (verdict ? `✓ ${verdict.text}` : "✓ All well");
     btn.hidden = !said4;
     btn.onclick = () => open2?.();
   }
-
-  // web/src/screens/backups.ts
-  var backupsData = store(() => go().Backups());
-  var jobsData = store(async () => await go().DuplicatiJobs() || []);
-  backupsData.watch(() => {
-    drawBackups();
-    drawJobs();
-  });
-  jobsData.watch(() => {
-    if (backupsData.value && !backupsData.error) drawBackups();
-    drawJobs();
-  });
-  var gapsData = store(async () => await go().BackupGaps() || []);
-  gapsData.watch(() => redrawBackups());
-  function loadBackups() {
-    return Promise.all([jobsData.load(), backupsData.load(), gapsData.load().catch(() => {
-    })]);
-  }
-  function redrawBackups() {
-    if (backupsData.value && !backupsData.error) drawBackups();
-  }
-  function drawBackups() {
-    if (backupsData.error) {
-      mountCopyRows($("backupRows"), null);
-      showError(backupsData.error);
-      return;
-    }
-    const o4 = backupsData.value;
-    const testable2 = (jobsData.value || []).some((j3) => j3.name.toLowerCase() === "homelab appdata" && j3.state !== "never");
-    const test = () => backupTask("restore-test", "Testing a restore (a few minutes)…", "Restore test passed", "The restore test failed: the log says why");
-    const gaps = gapsData.error ? [] : gapsData.value || [];
-    const addGap = () => backupTask("duplicati-setup", "Adding the backup job…", "Backup job added", "Adding the job stopped: the log says why");
-    mountBackupTiles($("backupTiles"), { o: o4, os: osName, test: testable2 ? test : void 0, apps: statusData.value ? statusById : void 0, start: (a4) => appActions.act(a4, "start"), gaps, addGap });
-    mountCopyRows($("backupRows"), { o: o4, apps: statusData.value ? statusById : void 0 });
-    mountVault($("vaultCard"), { o: o4 });
-    $("kopiaCard").hidden = !o4.kopia;
-    mountKopia($("kopiaCard"), o4.kopia ? { k: o4.kopia, test: () => backupTask("restore-test-kopia", "Testing Kopia's restore (a few minutes)…", "Kopia's restore test passed", "Kopia's restore test failed: the log says why") } : null);
-    const appDown = (c4) => !!c4.app && !!statusById[c4.app] && statusById[c4.app].state !== "running";
-    const problems2 = (o4.copies || []).filter((c4) => c4.state === "stale" && !appDown(c4)).length + (o4.plainExports || []).length + (o4.kopia?.failed ? 1 : 0);
-    $("backupsCount").textContent = problems2 ? String(problems2) : "";
-    setBackupProblems(problems2);
-    const dup = statusById.duplicati;
-    $("openDuplicati").hidden = !(dup?.state === "running" && dup.url);
-    $("openDuplicati").onclick = () => go().Open(dup.url);
-  }
-  function drawJobs() {
-    const card = $("dupCard");
-    const create = () => backupTask("duplicati-setup", "Creating the backup jobs…", "Backup jobs created", "Creating the jobs stopped: the log says why");
-    if (!jobsData.value && !jobsData.error) return;
-    const o4 = backupsData.value;
-    const place2 = o4?.destinationOK ? placeName(o4.destination) : "";
-    if (jobsData.error) {
-      const e3 = jobsData.error;
-      mountJobs(card, { jobs: null, place: place2, problem: String(e3 && e3.message || e3), waitingFor: statusById.duplicati?.waitingFor, create });
-      return;
-    }
-    mountJobs(card, { jobs: jobsData.value, place: place2, create });
-  }
-  async function backupTask(action, busy2, done2, failed) {
-    const panel = $("backupPanel"), log2 = $("backupLog");
-    const btns = () => [$("backupNow"), document.getElementById("restoreTest")].filter(Boolean);
-    panel.hidden = false;
-    jobStarted($("backupDetails"), $("backupDone"));
-    $("backupTitle").textContent = busy2;
-    log2.textContent = "";
-    btns().forEach((b) => {
-      b.disabled = true;
-    });
-    let ok = true;
-    await inTurn(busy2.replace(/…$/, ""), async () => {
-      $("backupTitle").textContent = busy2;
-      startJob("backup");
-      const off2 = window.runtime.EventsOn("cli:log", (line) => {
-        log2.textContent += line + "\n";
-        log2.scrollTop = log2.scrollHeight;
-      });
-      try {
-        await go().Homelab(action, "", action === "backup");
-      } catch (e3) {
-        ok = false;
-        showError(e3);
-      } finally {
-        cliProgress(ok ? "done" : "failed");
-        endJob();
-        if (typeof off2 === "function") off2();
-      }
-    }, (behind) => {
-      $("backupTitle").textContent = `${waitWords(behind)}, then: ${busy2}`;
-    });
-    $("backupTitle").textContent = ok ? done2 : failed;
-    jobFinished($("backupDetails"), $("backupDone"), ok);
-    btns().forEach((b) => {
-      b.disabled = false;
-    });
-    loadBackups();
-  }
-  async function moveTask(direction, button) {
-    if (direction === "out" && button.dataset.sure !== "1") {
-      button.dataset.sure = "1";
-      button.textContent = "Click again: back up, stop every app, and pack";
-      return;
-    }
-    const panel = $("backupPanel"), log2 = $("backupLog");
-    button.disabled = true;
-    panel.hidden = false;
-    jobStarted($("backupDetails"), $("backupDone"));
-    $("backupTitle").textContent = direction === "out" ? "Moving out (a backup first, then packing)…" : "Moving in…";
-    log2.textContent = "";
-    const busy2 = $("backupTitle").textContent;
-    let file = "", ok = true;
-    await inTurn(direction === "out" ? "Moving out" : "Moving in", async () => {
-      $("backupTitle").textContent = busy2;
-      const off2 = window.runtime.EventsOn("cli:log", (line) => {
-        log2.textContent += line + "\n";
-        log2.scrollTop = log2.scrollHeight;
-      });
-      try {
-        file = await go().Move(direction);
-      } catch (e3) {
-        ok = false;
-        showError(e3);
-      } finally {
-        if (typeof off2 === "function") off2();
-      }
-    }, (behind) => {
-      $("backupTitle").textContent = `${waitWords(behind)}, then: ${busy2}`;
-    });
-    button.disabled = false;
-    delete button.dataset.sure;
-    button.textContent = direction === "out" ? "Move out…" : "Move in…";
-    if (ok && !file) {
-      panel.hidden = true;
-      return;
-    }
-    jobFinished($("backupDetails"), $("backupDone"), ok);
-    $("backupTitle").textContent = !ok ? "The move stopped: the log says why" : direction === "out" ? "Packed. This machine is stopped: take the file and the media drive to the new one" : "Moved in: the apps that ran before are starting";
-  }
-  $("backupDone").onclick = () => {
-    $("backupPanel").hidden = true;
-  };
-  $("moveOut").onclick = (e3) => moveTask("out", e3.target);
-  $("moveIn").onclick = (e3) => moveTask("in", e3.target);
-  $("backupNow").onclick = () => backupTask("backup", "Backing up…", "Backup done", "The backup failed: the log says which step");
-  $("recoveryKit").onclick = async () => {
-    const btn = $("recoveryKit");
-    btn.disabled = true;
-    try {
-      await go().RecoveryKit();
-    } catch (e3) {
-      showError(e3);
-    }
-    btn.disabled = false;
-  };
-  Q(k(Crumbs, { trail: [{ label: "Home", go: () => pickStatusPart("overview") }], here: "Backups" }), $("backupsCrumbs"));
 
   // web/src/screens/status.ts
   var offers = null;
@@ -10735,7 +10807,16 @@
   var health = null;
   var healthAt = 0;
   var canChangeHere = () => !onPhone() || document.documentElement.classList.contains("can-change");
+  var machineHealth = () => health ? { health, status: lastStatus, groups: lastStatus ? groupCounts({ status: lastStatus, catalog, health, canChange: false, page: () => {
+  }, check: () => {
+  } }) : [] } : null;
   function drawVerdict() {
+    mountMachinePill($("machinePill"), health?.machine.name || "", () => {
+      showSettingsPage("General");
+      navigate("settings");
+    });
+    setHealthVerdict(health && { text: health.headline, tone: { good: "ok", look: "warn", down: "bad" }[health.verdict] });
+    generalChanged();
     mountVerdict($("verdict"), $("healthBox"), { answer: health, canChange: canChangeHere(), fix: healthFix });
     drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), page: (id2) => pageOpener.open(id2), check: showCheck } : null);
     drawMachine(health && lastStatus ? { health, facts: phoneMachine, stats: lastStats, storage: lastStorage, catalog, check: showCheck, paused: !!lastStatus.updates?.paused, onPause: pauseFrom } : null);
@@ -10777,7 +10858,7 @@
       case "storage":
         return goes("Open Analytics", () => pickStatusPart("analytics"));
       case "TZ":
-        return goes("Open Settings", () => navigate("settings"));
+        return goes("Open Settings", () => showSettings(["TZ"]));
     }
     return null;
   }
@@ -16449,7 +16530,7 @@
       setPicked("");
     };
     const items = node ? [...node.items].sort((a4, b) => Math.abs(b.amount) - Math.abs(a4.amount)) : [];
-    const many = 40;
+    const many2 = 40;
     return /* @__PURE__ */ a3(
       Widget,
       {
@@ -16511,7 +16592,7 @@
               /* @__PURE__ */ a3("button", { type: "button", class: "small", onClick: () => setPicked(""), children: "Close" })
             ] }),
             node.id === "kept:cash" ? /* @__PURE__ */ a3("p", { class: "fx-sub", children: "It stayed where it came in." }) : node.id === "src:accounts" ? /* @__PURE__ */ a3("p", { class: "fx-sub", children: "It came out of what the accounts held." }) : /* @__PURE__ */ a3(Rows, { kind: "fx-rows", children: [
-              items.slice(0, many).map((it, i3) => /* @__PURE__ */ a3(
+              items.slice(0, many2).map((it, i3) => /* @__PURE__ */ a3(
                 Row,
                 {
                   title: it.label,
@@ -16525,9 +16606,9 @@
               )),
               !items.length && /* @__PURE__ */ a3("li", { children: /* @__PURE__ */ a3(Empty, { children: "Nothing behind it." }) })
             ] }),
-            items.length > many && /* @__PURE__ */ a3("p", { class: "fx-sub", children: [
+            items.length > many2 && /* @__PURE__ */ a3("p", { class: "fx-sub", children: [
               "And ",
-              items.length - many,
+              items.length - many2,
               " more."
             ] })
           ] }),
@@ -16725,9 +16806,9 @@
     if (!subs.length) return /* @__PURE__ */ a3(Empty, { children: edit ? "No subscriptions yet: add one with Add a payment, its category Subscriptions." : "No subscriptions yet." });
     const sum = (list2) => list2.reduce((t3, s3) => t3 + s3.year, 0);
     const total = sum(subs);
-    const soon2 = (n3) => subs.filter((s3) => s3.due.days >= 0 && s3.due.days <= n3);
+    const soon3 = (n3) => subs.filter((s3) => s3.due.days >= 0 && s3.due.days <= n3);
     const yearly = subs.filter((s3) => s3.x.schedule.every === "year");
-    const week3 = soon2(7), month3 = soon2(30);
+    const week3 = soon3(7), month3 = soon3(30);
     const charge = (list2) => list2.reduce((t3, s3) => t3 + s3.x.amount, 0);
     const order2 = subTypes.map(([k3]) => k3);
     const types = Object.entries(subs.reduce((m3, s3) => {
@@ -17556,7 +17637,7 @@
       const d3 = new Date(+v3.today.slice(0, 4), +v3.today.slice(5, 7) - 13 + i3 + 1, 1);
       return `${d3.getFullYear()}-${String(d3.getMonth() + 1).padStart(2, "0")}-01`;
     }), v3.today];
-    const n3 = (k3, one, many) => `${k3} ${k3 === 1 ? one : many}`;
+    const n3 = (k3, one, many2) => `${k3} ${k3 === 1 ? one : many2}`;
     return /* @__PURE__ */ a3(Widget, { title: /* @__PURE__ */ a3($2, { children: [
       "Investments ",
       /* @__PURE__ */ a3("span", { class: "fx-sub", children: [
@@ -19385,7 +19466,7 @@ ${pays}
     const spent = ds.flatMap((d3) => d3.spent).filter((t3) => !t3.to && (ds.find((d3) => d3.date === t3.date)?.past || t3.date === today));
     const recIn = spent.filter((t3) => t3.amount > 0).length, recOut = spent.filter((t3) => t3.amount < 0).length;
     const recNet = ds.filter((d3) => d3.past || d3.date === today).reduce((n3, d3) => n3 + d3.net, 0);
-    const plural3 = (n3, one, many = one + "s") => `${n3} ${n3 === 1 ? one : many}`;
+    const plural3 = (n3, one, many2 = one + "s") => `${n3} ${n3 === 1 ? one : many2}`;
     const nothing = !pays.length && !bills.length && !comes.length && !charges.length && !low && !spent.length;
     return /* @__PURE__ */ a3(Widget, { title: `${name} in all`, kind: "fx-monthone", children: /* @__PURE__ */ a3(Rows, { kind: "fx-rows", children: [
       !!pays.length && /* @__PURE__ */ a3(Row, { title: "Paychecks", sub: `${plural3(pays.length, "paycheck")} · ${who.join(", ")}`, when: /* @__PURE__ */ a3(Amount, { value: sum(pays), sign: true, tone: "in", form: "full" }), whenPlain: true }),
@@ -21067,7 +21148,7 @@ ${pays}
     }
     return out.sort((a4, b) => a4.date < b.date ? -1 : a4.date > b.date ? 1 : 0);
   }
-  var soon = (today, day4) => {
+  var soon2 = (today, day4) => {
     const n3 = daysBetween(today, day4);
     return n3 === 0 ? "Today" : n3 === 1 ? "Tomorrow" : `In ${plural2(n3, "day")}`;
   };
@@ -21087,7 +21168,7 @@ ${pays}
       {
         lead: /* @__PURE__ */ a3("span", { class: "fwhos", children: p3.people.map((id2) => /* @__PURE__ */ a3(Who, { name: L2.person[id2]?.name, n: L2.order[id2] ?? 0 }, id2)) }),
         title: `${who(p3)}'s paycheck`,
-        sub: `${soon(v3.today, p3.date)}, ${dayLong(p3.date)}`,
+        sub: `${soon2(v3.today, p3.date)}, ${dayLong(p3.date)}`,
         when: /* @__PURE__ */ a3(Amount, { value: p3.total, sign: true, tone: "in", form: "full" }),
         whenPlain: true
       },
@@ -21108,7 +21189,7 @@ ${pays}
               {
                 lead: /* @__PURE__ */ a3(PayMark, { x: x2 }),
                 title: x2?.name || b.e.payment,
-                sub: `${soon(v3.today, b.date)}, ${dayLong(b.date)}` + (b.charge ? ` · ${onCard(b.e, L2)}` : ""),
+                sub: `${soon2(v3.today, b.date)}, ${dayLong(b.date)}` + (b.charge ? ` · ${onCard(b.e, L2)}` : ""),
                 subTone: near2 ? "warn" : "",
                 when: /* @__PURE__ */ a3(Amount, { value: -b.e.amount, form: "full", tone: b.charge ? "muted" : "" }),
                 whenPlain: true
@@ -22821,7 +22902,7 @@ ${pays}
       const held3 = (r3.view.plan.accounts || []).filter((a4) => a4.holdings?.length);
       const count3 = held3.reduce((t3, a4) => t3 + a4.holdings.length, 0);
       const time = (/* @__PURE__ */ new Date()).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-      const n3 = (k3, one, many) => `${k3} ${k3 === 1 ? one : many}`;
+      const n3 = (k3, one, many2) => `${k3} ${k3 === 1 ? one : many2}`;
       const said4 = !r3.accounts ? `Signed in to Ghostfolio at ${time}: it has no accounts yet. Add yours there, named as they are here, then Read now.` : !r3.holdings ? `Signed in to Ghostfolio at ${time}: its ${n3(r3.accounts, "account holds", "accounts hold")} nothing yet. Add a buy for each holding there, then Read now.` : `Read from Ghostfolio at ${time}: ${n3(count3, "holding", "holdings")} in ${n3(held3.length, "account", "accounts")}.`;
       invest = { said: said4, unmatched: r3.unmatched };
       financesData.set(r3.view);
@@ -23060,7 +23141,7 @@ ${pays}
     return "It stopped before it finished.";
   }
   var num2 = (v3) => typeof v3 === "number" && Number.isFinite(v3) ? v3 : 0;
-  var count = (n3, one, many = one + "s") => `${n3.toLocaleString("en-US")} ${n3 === 1 ? one : many}`;
+  var count = (n3, one, many2 = one + "s") => `${n3.toLocaleString("en-US")} ${n3 === 1 ? one : many2}`;
   function summary2(j3) {
     const r3 = j3.result || {};
     if (j3.action === "lyrics" && !r3.check && !r3.tidy && typeof r3.songs === "number") {
@@ -23184,7 +23265,7 @@ ${pays}
     return `${tenths % 10 ? (tenths / 10).toFixed(1) : tenths / 10} ${units2[i3]}`;
   }
   var n2 = (v3) => typeof v3 === "number" ? v3 : Number(v3) || 0;
-  var count2 = (v3, one, many = one + "s") => `${v3.toLocaleString()} ${v3 === 1 ? one : many}`;
+  var count2 = (v3, one, many2 = one + "s") => `${v3.toLocaleString()} ${v3 === 1 ? one : many2}`;
   var lib = (d3, kind) => d3.libraries.find((l3) => l3.kind === kind);
   var last2 = (l3, action) => l3.last?.[action];
   var busy = (job2) => !!job2 && !job2.ended;
@@ -23690,15 +23771,15 @@ ${pays}
     } else if (k3 === "books") {
       const rv = last2(l3, "review");
       const changing = review2 ? review2.filter((b) => !b.held).map((b) => b.title) : [];
-      const many = review2 ? changing.length : Math.max(0, n2(rv?.result?.changes) - (rv?.result?.held || []).length);
+      const many2 = review2 ? changing.length : Math.max(0, n2(rv?.result?.changes) - (rv?.result?.held || []).length);
       if (l3.noCalibre) {
-        const many2 = n2(l3.loose);
-        if (many2) out.push({
+        const many3 = n2(l3.loose);
+        if (many3) out.push({
           kind: k3,
-          title: `Make a Calibre library from your ${things(k3, many2)}`,
+          title: `Make a Calibre library from your ${things(k3, many3)}`,
           sub: "",
           go: { label: "Make it…", run: () => act2.ask({
-            title: `Make a Calibre library from ${things(k3, many2)}?`,
+            title: `Make a Calibre library from ${things(k3, many3)}?`,
             action: "Make it",
             lead: `Calibre adds each book with the details and cover beside it. Calibre-Web is paused meanwhile. Nothing is deleted: your books' folders move to "${l3.folder.split(/[\\/]/).pop()} (before Calibre)" beside it, and stay there until you've looked.`,
             steps: ["Their folders move aside, on the same drive", "Calibre adds each one as a book, its formats together", "Every book is counted in before it says done"],
@@ -23709,7 +23790,7 @@ ${pays}
         return out;
       }
       if (!rv && !(review2 && !changing.length)) out.push({ kind: k3, title: "Look over your books", sub: "", go: { label: "Review", run: () => act2.review() } });
-      else if (many && !reviewApplied(l3)) out.push({ kind: k3, title: `${things(k3, many)} could look tidier`, sub: changing.length ? changing.slice(0, 2).join(", ") + (changing.length > 2 ? `, and ${changing.length - 2} more` : "") : "", go: { label: "Look…", run: () => act2.review() } });
+      else if (many2 && !reviewApplied(l3)) out.push({ kind: k3, title: `${things(k3, many2)} could look tidier`, sub: changing.length ? changing.slice(0, 2).join(", ") + (changing.length > 2 ? `, and ${changing.length - 2} more` : "") : "", go: { label: "Look…", run: () => act2.review() } });
     } else if (k3 === "audiobooks") {
       if (!scan) out.push({ kind: k3, title: "Look at your audiobooks first", sub: "", go: { label: "Scan", run: () => act2.run("audiobooks", "scan") } });
       else if (n2(scan.books)) out.push({ kind: k3, title: `Merge ${things(k3, n2(scan.books))}`, sub: `${count2(n2(scan.files), "file")} into one .m4b each, with chapters and one cover`, gain: n2(scan.saving), go: { label: "Merge", run: () => act2.run("audiobooks", "run") } });
@@ -24232,8 +24313,8 @@ ${pays}
   }
   function factsOf(l3) {
     const c4 = l3.counts || {};
-    const many = l3.kind === "music" ? n2(last2(l3, "run")?.result?.in_library) || n2(last2(l3, "scan")?.result?.files) : l3.kind === "movies" || l3.kind === "tv" ? n2(c4.lean) + n2(c4.bloated) + n2(c4.queued) + n2(l3.waiting) : l3.kind === "books" ? n2(last2(l3, "review")?.result?.books) : 0;
-    return [many ? things(l3.kind, many) : "", l3.size ? size(l3.size) : ""].filter(Boolean).join(" · ");
+    const many2 = l3.kind === "music" ? n2(last2(l3, "run")?.result?.in_library) || n2(last2(l3, "scan")?.result?.files) : l3.kind === "movies" || l3.kind === "tv" ? n2(c4.lean) + n2(c4.bloated) + n2(c4.queued) + n2(l3.waiting) : l3.kind === "books" ? n2(last2(l3, "review")?.result?.books) : 0;
+    return [many2 ? things(l3.kind, many2) : "", l3.size ? size(l3.size) : ""].filter(Boolean).join(" · ");
   }
   function Shelf2({ d: d3, act: act2, review: review2, pick }) {
     return /* @__PURE__ */ a3("section", { class: "tidyshelf", "aria-labelledby": "tidyShelfTitle", children: [
@@ -24281,10 +24362,10 @@ ${pays}
   }
   function LibHero({ l: l3 }) {
     const c4 = l3.counts || {};
-    const many = l3.kind === "music" ? n2(last2(l3, "run")?.result?.in_library) || n2(last2(l3, "scan")?.result?.files) : l3.kind === "movies" || l3.kind === "tv" ? n2(c4.lean) + n2(c4.bloated) + n2(c4.queued) + n2(l3.waiting) : l3.kind === "books" ? n2(last2(l3, "review")?.result?.books) || n2(l3.loose) : 0;
+    const many2 = l3.kind === "music" ? n2(last2(l3, "run")?.result?.in_library) || n2(last2(l3, "scan")?.result?.files) : l3.kind === "movies" || l3.kind === "tv" ? n2(c4.lean) + n2(c4.bloated) + n2(c4.queued) + n2(l3.waiting) : l3.kind === "books" ? n2(last2(l3, "review")?.result?.books) || n2(l3.loose) : 0;
     const m3 = meterOf(l3);
     const facts2 = [
-      ...many ? [[lead(unit[l3.kind][1]), many.toLocaleString()]] : [],
+      ...many2 ? [[lead(unit[l3.kind][1]), many2.toLocaleString()]] : [],
       ...l3.size ? [["On the drive", size(l3.size)]] : [],
       ...m3 ? [[lead(m3.words), `${Math.round(m3.share * 100)}%`]] : [],
       ...l3.freed ? [["Won back", size(l3.freed)]] : []
@@ -25544,6 +25625,7 @@ ${pays}
     show2(name);
     remember2();
   }
+  for (const d3 of [backupsData, jobsData, hostData]) d3.watch(generalChanged);
   var screens2 = ["choose", "status", "backups", "setup", "settings", "finances", "tidy"];
   var knownScreen = (s3) => s3 === "app" || screens2.includes(s3);
   var trail = (() => {
