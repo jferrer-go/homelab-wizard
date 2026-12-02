@@ -124,3 +124,12 @@ func TestRestore(t *testing.T) {
 		t.Fatal("a missing job should be an error")
 	}
 }
+
+// A target's address can hold a key: only its scheme is kept.
+func TestScheme(t *testing.T) {
+	for target, want := range map[string]string{"file:///backups/x": "file", "S3://bucket/x?auth-password=hunter2": "s3", "/backups/x": "", "": ""} {
+		if got := scheme(target); got != want {
+			t.Errorf("scheme(%q) = %q, want %q", target, got, want)
+		}
+	}
+}

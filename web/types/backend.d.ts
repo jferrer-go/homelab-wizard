@@ -644,6 +644,7 @@ declare namespace duplicati {
     files?: number;
     versions?: number;
     sources?: string[];
+    target?: string;
     checked?: string;
     checkProblem?: string;
   }
