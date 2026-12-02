@@ -3584,8 +3584,9 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
 .machinebar.storage > span { background:var(--cat-7); } .machinebar.memory > span { background:var(--cat-1); } .machinebar.cpu > span { background:var(--cat-3); }
 #machineSheet h3 { margin:20px 0 8px; font-size:14px; font-weight:600; }
 .machinebars { margin:0; padding:0; list-style:none; }
-.machinebars li { display:grid; grid-template-columns:minmax(0, 120px) minmax(0, 1fr) 72px; gap:10px; align-items:center; padding:5px 0; font-size:13px; }
-.machinebars li > :last-child { text-align:right; }
+.machinebars li { display:grid; grid-template-columns:minmax(0, 150px) minmax(0, 1fr) 84px; gap:10px; align-items:center; padding:5px 0; font-size:13px; }
+.machinebars li > :nth-child(3) { text-align:right; }
+.machinesub { grid-column:1 / -1; font-size:12px; text-align:left !important; }
 .machinename { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .machinepeak { margin:12px 0 6px; }
 #machineSheet .stackcheck { margin:14px 0 0; }

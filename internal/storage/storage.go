@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Snooper42/homelab-wizard/internal/diskspace"
 	"github.com/Snooper42/homelab-wizard/internal/lockedfile"
 	"github.com/Snooper42/homelab-wizard/internal/pgexec"
 )
@@ -38,6 +39,13 @@ type Record struct {
 	Photos []Person  `json:"photos"` // Immich, largest first
 	// Apps are the apps' folders under data/appdata, largest first.
 	Apps []Folder `json:"apps"`
+	// Spaces are where the disk's room goes, largest first, and Nights what
+	// each took the nights before.
+	Spaces []Space `json:"spaces,omitempty"`
+	Nights []Night `json:"nights,omitempty"`
+	// Free is the disk's free space by day (data/disk-history.json), filled in
+	// when the reading is asked for, never stored here.
+	Free []diskspace.Sample `json:"free,omitempty"`
 }
 
 // AppFolders measures each folder in dirs (data/appdata), largest first.

@@ -4,6 +4,7 @@ package diskspace
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"syscall"
 )
@@ -25,4 +26,18 @@ func volumeID(path string) string {
 		}
 	}
 	return path
+}
+
+// OnDisk is what a file takes on the disk, not how long it says it is: a
+// sparse file (a streaming cache) can claim hundreds of gigabytes and hold
+// few. link names a file with more than one name, "" for any other.
+func OnDisk(info fs.FileInfo) (bytes int64, link string) {
+	st, ok := info.Sys().(*syscall.Stat_t)
+	if !ok {
+		return info.Size(), ""
+	}
+	if st.Nlink > 1 {
+		link = fmt.Sprint(st.Dev, "/", st.Ino)
+	}
+	return st.Blocks * 512, link
 }
