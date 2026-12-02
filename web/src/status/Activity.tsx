@@ -37,7 +37,8 @@ export function whenText(at: string, now = new Date()): string {
   return `${dayText(d, days < 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' })}, ${clockText(d)}`;
 }
 
-const page = 5;
+// Three lines at first; Show earlier adds five.
+const first = 3, page = 5;
 
 function Line({ h, open, toggle, show, canChange }: { h: Happening; open: boolean; toggle: () => void; show: (id: string) => void; canChange: boolean }) {
   const [going, setGoing] = useState<Going | undefined>();
@@ -66,7 +67,7 @@ function Line({ h, open, toggle, show, canChange }: { h: Happening; open: boolea
 }
 
 function Activity({ list, problem, more, older, open: show, canChange }: ActivityProps) {
-  const [count, setCount] = useState(page);
+  const [count, setCount] = useState(first);
   const [open, setOpen] = useState('');
   const [busy, setBusy] = useState(false);
   const rows = (list || []).slice(0, count);

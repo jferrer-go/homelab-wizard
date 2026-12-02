@@ -4624,8 +4624,8 @@
       machine: thisMachine,
       open: (page2) => {
         const apps2 = navGroups.find((g3) => g3.head === "Advanced")?.items || [];
-        const first2 = (x2) => !x2 ? thisMachine : typeof x2 === "string" ? x2 : x2.pages[0] || thisMachine;
-        pickSettingsPage(page2 === "Advanced" ? first2(apps2[0]) : page2);
+        const first3 = (x2) => !x2 ? thisMachine : typeof x2 === "string" ? x2 : x2.pages[0] || thisMachine;
+        pickSettingsPage(page2 === "Advanced" ? first3(apps2[0]) : page2);
       },
       set: async (key7, value) => {
         try {
@@ -5186,9 +5186,9 @@
   function keyApp(key7) {
     let best = null, score = 0;
     for (const a4 of catalog?.apps || []) {
-      const first2 = envPrefix(a4.id.split("-")[0]);
+      const first3 = envPrefix(a4.id.split("-")[0]);
       const prefixes = [envPrefix(a4.id), envPrefix(a4.name)];
-      if (a4.kind !== "helper" && envPrefix(a4.name).startsWith(first2)) prefixes.push(first2);
+      if (a4.kind !== "helper" && envPrefix(a4.name).startsWith(first3)) prefixes.push(first3);
       for (const p3 of prefixes) {
         const sc = key7.startsWith(p3) ? p3.length * 2 + (a4.kind === "helper" ? 0 : 1) : 0;
         if (sc > score) {
@@ -6408,8 +6408,8 @@
 
   // web/src/finances/importData.ts
   function csvRows(text2) {
-    const first2 = text2.split(/\r?\n/, 1)[0] || "";
-    const sep = (first2.match(/;/g) || []).length > (first2.match(/,/g) || []).length ? ";" : first2.includes("	") && !first2.includes(",") ? "	" : ",";
+    const first3 = text2.split(/\r?\n/, 1)[0] || "";
+    const sep = (first3.match(/;/g) || []).length > (first3.match(/,/g) || []).length ? ";" : first3.includes("	") && !first3.includes(",") ? "	" : ",";
     const rows = [];
     let row = [], cell3 = "", quoted = false;
     for (let i3 = 0; i3 < text2.length; i3++) {
@@ -7575,9 +7575,9 @@
     return `${weekday(from2)} ${clock(from2)}, ${to ? lasted(to - from2.getTime()) : `down for ${lasted(now2 - from2.getTime())} now`}: ${o4.problem}`;
   }
   function WeekOutages({ outages: outages2 = [], now: now2 = Date.now() }) {
-    const end = new Date(now2), first2 = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 6);
-    const t0 = first2.getTime(), span = now2 - t0;
-    const days = Array.from({ length: 7 }, (_3, i3) => new Date(first2.getFullYear(), first2.getMonth(), first2.getDate() + i3));
+    const end = new Date(now2), first3 = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 6);
+    const t0 = first3.getTime(), span = now2 - t0;
+    const days = Array.from({ length: 7 }, (_3, i3) => new Date(first3.getFullYear(), first3.getMonth(), first3.getDate() + i3));
     const shown9 = outages2.filter((o4) => (o4.to ? new Date(o4.to).getTime() : now2) > t0);
     return /* @__PURE__ */ a3($2, { children: [
       /* @__PURE__ */ a3("span", { class: "outstrip", "aria-hidden": "true", children: [
@@ -8242,14 +8242,14 @@
     const toggle = (label) => setFold({ all: false, picked: { ...f4.all ? open5 : f4.picked, [label]: !open5[label] } });
     const kept5 = q2.trim() ? p3.groups.map((g3) => ({ g: g3, apps: g3.apps.filter((a4) => matches2(a4, q2)) })).filter((x2) => x2.apps.length) : null;
     const all = p3.groups.reduce((t3, g3) => t3 + g3.apps.length, 0);
-    const first2 = kept5?.[0]?.apps.find((a4) => a4.state !== "missing");
+    const first3 = kept5?.[0]?.apps.find((a4) => a4.state !== "missing");
     const openFirst = T2(() => {
     });
     openFirst.current = () => {
-      if (first2) p3.on.page(first2);
+      if (first3) p3.on.page(first3);
     };
     const opener = T2(() => openFirst.current());
-    A2(() => setFound({ n: kept5 ? kept5.reduce((t3, x2) => t3 + x2.apps.length, 0) : all, of: all, first: first2 ? opener.current : null }));
+    A2(() => setFound({ n: kept5 ? kept5.reduce((t3, x2) => t3 + x2.apps.length, 0) : all, of: all, first: first3 ? opener.current : null }));
     if (kept5 && !kept5.length) {
       return /* @__PURE__ */ a3("tr", { class: "nomatch", children: /* @__PURE__ */ a3("td", { colSpan: 4, children: [
         "No app’s name has “",
@@ -8641,11 +8641,11 @@
     ] });
   }
   function SetTile({ set: set2, catalog: catalog2, icons: icons4, install, change }) {
-    const first2 = catalog2?.apps.find((a4) => a4.id === set2.apps[0]);
+    const first3 = catalog2?.apps.find((a4) => a4.id === set2.apps[0]);
     return /* @__PURE__ */ a3("li", { class: "cattile toadd set" + (change ? " opens" : ""), "data-set": set2.id, onClick: change ? (e3) => {
       if (!e3.target.closest("button")) install(set2.id);
     } : void 0, children: [
-      /* @__PURE__ */ a3(AppMark, { id: first2?.id, name: set2.name, icon: first2 && icons4?.[first2.id] || "" }),
+      /* @__PURE__ */ a3(AppMark, { id: first3?.id, name: set2.name, icon: first3 && icons4?.[first3.id] || "" }),
       /* @__PURE__ */ a3("strong", { class: "catname", children: set2.name }),
       /* @__PURE__ */ a3("span", { class: "catline", title: set2.description, children: set2.description || `${set2.apps.length} apps` }),
       change && /* @__PURE__ */ a3("span", { class: "catbtn", children: /* @__PURE__ */ a3("button", { type: "button", class: "small", onClick: () => install(set2.id), children: [
@@ -9564,6 +9564,7 @@
     if (days === 1) return `Yesterday, ${clockText(d3)}`;
     return `${dayText(d3, days < 7 ? { weekday: "short" } : { day: "numeric", month: "short" })}, ${clockText(d3)}`;
   }
+  var first2 = 3;
   var page = 5;
   function Line({ h: h3, open: open5, toggle, show: show4, canChange }) {
     const [going, setGoing] = d2();
@@ -9583,7 +9584,7 @@
     ] });
   }
   function Activity({ list: list2, problem: problem2, more: more2, older, open: show4, canChange }) {
-    const [count3, setCount] = d2(page);
+    const [count3, setCount] = d2(first2);
     const [open5, setOpen] = d2("");
     const [busy2, setBusy] = d2(false);
     const rows = (list2 || []).slice(0, count3);
@@ -11179,11 +11180,11 @@
       document.addEventListener("mousedown", outside, true);
       return () => document.removeEventListener("mousedown", outside, true);
     }, [open5]);
-    const show4 = (first2) => {
+    const show4 = (first3) => {
       setOpen(true);
-      if (first2) requestAnimationFrame(() => {
+      if (first3) requestAnimationFrame(() => {
         const m3 = all();
-        m3[first2 === "first" ? 0 : m3.length - 1]?.focus();
+        m3[first3 === "first" ? 0 : m3.length - 1]?.focus();
       });
     };
     const menu2 = T2(null);
@@ -11327,8 +11328,8 @@
     const missed2 = days.filter((d3) => d3.all && d3.ok < d3.all);
     if (!missed2.length) return ["Up all week", ""];
     const share4 = Math.floor(ok / all * 1e3) / 10;
-    const first2 = new Date(now2);
-    const weekFrom = new Date(first2.getFullYear(), first2.getMonth(), first2.getDate() - 6).getTime();
+    const first3 = new Date(now2);
+    const weekFrom = new Date(first3.getFullYear(), first3.getMonth(), first3.getDate() - 6).getTime();
     if (outages2) return [`Up ${share4}%`, lastDown(outages2, weekFrom, now2)];
     const n3 = missed2.reduce((k3, d3) => k3 + d3.all - d3.ok, 0);
     return [`Up ${share4}%`, `It didn't answer ${n3} of its checks on ${missed2.map((d3) => d3.weekday).join(", ")}`];
@@ -12267,13 +12268,13 @@
     }
     return { months: month3, interest: Math.round(interest * 100) / 100, order: order2, ok: true };
   }
-  function dueOn(first2, k3) {
-    const y3 = +first2.slice(0, 4), m3 = +first2.slice(5, 7) - 1 + k3, d3 = +first2.slice(8, 10);
+  function dueOn(first3, k3) {
+    const y3 = +first3.slice(0, 4), m3 = +first3.slice(5, 7) - 1 + k3, d3 = +first3.slice(8, 10);
     const last3 = new Date(y3, m3 + 1, 0).getDate(), at2 = new Date(y3, m3, Math.min(d3, last3));
     return `${at2.getFullYear()}-${String(at2.getMonth() + 1).padStart(2, "0")}-${String(at2.getDate()).padStart(2, "0")}`;
   }
   var c3 = (x2) => Math.round(x2 * 100) / 100;
-  function installments(first2, original, rate, monthly, odd = 0) {
+  function installments(first3, original, rate, monthly, odd = 0) {
     const r3 = rate / 1200;
     let b = c3(original);
     const out = [];
@@ -12287,14 +12288,14 @@
         payment = c3(payment + b);
         b = 0;
       }
-      out.push({ date: dueOn(first2, k3), payment, principal: c3(payment - interest), interest, after: b });
+      out.push({ date: dueOn(first3, k3), payment, principal: c3(payment - interest), interest, after: b });
     }
     return out;
   }
   var interestOf = (rows) => c3(rows.reduce((t3, x2) => t3 + x2.interest, 0));
-  function oddDays(first2, original, rate, monthly, charge) {
+  function oddDays(first3, original, rate, monthly, charge) {
     const of = (odd) => {
-      const rows = installments(first2, original, rate, monthly, odd);
+      const rows = installments(first3, original, rate, monthly, odd);
       return rows ? interestOf(rows) : Infinity;
     };
     if (rate <= 0 || charge <= of(0) + 5e-3) return 0;
@@ -12608,8 +12609,8 @@
   var worthOn = (v3, a4, day3) => owed(a4.kind) ? -balanceOn(v3, a4, day3) : balanceOn(v3, a4, day3);
   var firstKept = (v3) => (v3.plan.accounts || []).flatMap((a4) => (a4.history || []).map((p3) => p3.date)).sort()[0] || v3.today;
   var worthStart = (v3) => {
-    const first2 = v3.worthEstimated?.length ? v3.worthEstimated[0].date : firstKept(v3);
-    return v3.plan.trackFrom && v3.plan.trackFrom > first2 ? v3.plan.trackFrom : first2;
+    const first3 = v3.worthEstimated?.length ? v3.worthEstimated[0].date : firstKept(v3);
+    return v3.plan.trackFrom && v3.plan.trackFrom > first3 ? v3.plan.trackFrom : first3;
   };
   function worthByMonth(v3, back2 = 3, ahead = 3) {
     const accounts = v3.plan.accounts || [];
@@ -12647,8 +12648,8 @@
   var checkingDays = (v3, n3 = 31) => (v3.days || []).slice(0, n3);
   var carClasses = { "": [0.2, 0.12], holds: [0.12, 0.08], fast: [0.25, 0.16] };
   function carFactor(holds, years) {
-    const [first2, later2] = carClasses[holds || ""] || carClasses[""];
-    const f4 = years <= 0 ? 1 : years < 1 ? 1 - first2 * years : (1 - first2) * Math.pow(1 - later2, years - 1);
+    const [first3, later2] = carClasses[holds || ""] || carClasses[""];
+    const f4 = years <= 0 ? 1 : years < 1 ? 1 - first3 * years : (1 - first3) * Math.pow(1 - later2, years - 1);
     return Math.max(f4, 0.1);
   }
   function carFromPrice(a4, day3) {
@@ -12671,10 +12672,10 @@
     const reach = (v3.days || []).at(-1)?.date || v3.today;
     const months = [];
     for (let k3 = -monthsBack; ; k3++) {
-      const first2 = new Date(today.getFullYear(), today.getMonth() + k3, 1);
-      const start = isoDay(first2);
+      const first3 = new Date(today.getFullYear(), today.getMonth() + k3, 1);
+      const start = isoDay(first3);
       if (k3 > 0 && start > reach) break;
-      const last3 = isoDay(new Date(first2.getFullYear(), first2.getMonth() + 1, 0));
+      const last3 = isoDay(new Date(first3.getFullYear(), first3.getMonth() + 1, 0));
       months.push({ start, last: last3, when: k3 < 0 ? "past" : k3 === 0 ? "now" : "ahead" });
     }
     return { months, now: monthsBack };
@@ -12917,7 +12918,7 @@
   }
 
   // web/src/finances/reportData.ts
-  function ranges(today, first2) {
+  function ranges(today, first3) {
     const d3 = parseDay(today);
     const month3 = (n3) => isoDay(new Date(d3.getFullYear(), d3.getMonth() + n3, 1));
     const end = (n3) => isoDay(new Date(d3.getFullYear(), d3.getMonth() + n3 + 1, 0));
@@ -12926,7 +12927,7 @@
       { key: "last", label: "Last month", from: month3(-1), to: end(-1) },
       { key: "three", label: "3 months", from: month3(-2), to: end(0) },
       { key: "year", label: "This year", from: `${d3.getFullYear()}-01-01`, to: `${d3.getFullYear()}-12-31` },
-      { key: "all", label: "All", from: first2 < month3(0) ? first2 : month3(0), to: end(0) }
+      { key: "all", label: "All", from: first3 < month3(0) ? first3 : month3(0), to: end(0) }
     ];
   }
   var inRange = (t3, r3) => t3.date >= r3.from && t3.date <= r3.to;
@@ -13021,8 +13022,8 @@
     const d3 = parseDay(today);
     const out = [];
     for (let k3 = n3 - 1; k3 >= 0; k3--) {
-      const first2 = new Date(d3.getFullYear(), d3.getMonth() - k3, 1);
-      const r3 = { key: "", label: "", from: isoDay(first2), to: isoDay(new Date(first2.getFullYear(), first2.getMonth() + 1, 0)) };
+      const first3 = new Date(d3.getFullYear(), d3.getMonth() - k3, 1);
+      const r3 = { key: "", label: "", from: isoDay(first3), to: isoDay(new Date(first3.getFullYear(), first3.getMonth() + 1, 0)) };
       const g3 = byCategory(txs, cats, r3).find((x2) => x2.name.toLowerCase() === group2.toLowerCase());
       out.push({ month: r3.from.slice(0, 7), label: monthName(r3.from).slice(0, 3), amount: g3?.amount || 0 });
     }
@@ -13178,7 +13179,7 @@
     opening = f4;
   };
   function Transactions({ v: v3, L: L2, ledger, edit, readReceipt, saveLedger: saveLedger2, logos, back: back2, summary: summary3 = true }) {
-    const [first2] = d2(() => {
+    const [first3] = d2(() => {
       const f4 = opening;
       opening = {};
       return f4;
@@ -13197,10 +13198,10 @@
         still({ id: t3.id, problem: String(e3?.message || e3) });
       }
     };
-    const [q2, setQ] = d2(first2.q || "");
-    const [accountPick, setAccount] = d2(first2.account || "");
-    const [categoryPick, setCategory] = d2(first2.category || "");
-    const [monthPick, setMonthPick] = d2(first2.month || "");
+    const [q2, setQ] = d2(first3.q || "");
+    const [accountPick, setAccount] = d2(first3.account || "");
+    const [categoryPick, setCategory] = d2(first3.category || "");
+    const [monthPick, setMonthPick] = d2(first3.month || "");
     const [way, setWay] = d2("");
     const [tagPick, setTag] = d2("");
     const [drawn, setDrawn] = d2({ key: "", n: txPage });
@@ -14424,10 +14425,10 @@
     const [typed, setTyped] = d2(() => ({ cushion: String(plan.cushion || 0), ...Object.fromEntries(accounts.flatMap((a4) => [[a4.id, cents(est(a4))], ...a4.kind === "card" ? [[a4.id + ":p", cents(a4.pending || 0)]] : []])) }));
     const { busy: busy2, keep: keep3, touched: touched2, watch: watch2 } = useSaving(props);
     const [problem2, setProblem] = d2("");
-    const first2 = T2(null);
+    const first3 = T2(null);
     F2(() => {
-      first2.current?.focus();
-      first2.current?.select();
+      first3.current?.focus();
+      first3.current?.select();
     }, []);
     const papered = (a4) => a4.kind === "loan" && !!a4.firstDue && (a4.original || 0) > 0;
     const firstShown = groups.flatMap((g3) => accounts.filter((a4) => g3.kinds.includes(a4.kind) && !papered(a4)))[0]?.id;
@@ -14500,7 +14501,7 @@
             ] }),
             papered(a4) ? /* @__PURE__ */ a3("span", { class: "balpapers muted", children: "From its papers" }) : /* @__PURE__ */ a3("span", { class: "moneyfield", children: [
               /* @__PURE__ */ a3("span", { "aria-hidden": "true", children: signOf(a4.currency) }),
-              /* @__PURE__ */ a3("input", { id: "bal-" + a4.id, ref: i3 === 0 ? first2 : void 0, inputmode: "decimal", value: typed[a4.id], onInput: type(a4.id) })
+              /* @__PURE__ */ a3("input", { id: "bal-" + a4.id, ref: i3 === 0 ? first3 : void 0, inputmode: "decimal", value: typed[a4.id], onInput: type(a4.id) })
             ] }),
             a4.kind === "card" && /* @__PURE__ */ a3("label", { class: "pendingfield", children: [
               /* @__PURE__ */ a3("span", { class: "moneyfield", children: [
@@ -17165,8 +17166,8 @@
     const total = accounts.reduce((t3, a4) => t3 + own2(a4), 0);
     const paid = lines.reduce((t3, l3) => t3 + inHome2(l3, l3.h ? l3.h.paid : l3.cash), 0);
     const gain = total - paid;
-    const first2 = v3.today.slice(0, 8) + "01";
-    const month3 = accounts.reduce((t3, a4) => t3 + own2(a4) - worthOn(v3, a4, first2), 0);
+    const first3 = v3.today.slice(0, 8) + "01";
+    const month3 = accounts.reduce((t3, a4) => t3 + own2(a4) - worthOn(v3, a4, first3), 0);
     const before3 = total - month3;
     const holdings = lines.filter((l3) => l3.h).length;
     const year = [...Array.from({ length: 12 }, (_3, i3) => {
@@ -17209,7 +17210,7 @@
           /* @__PURE__ */ a3("div", { class: "fx-sub", children: [
             amountsHidden() ? "" : share2(month3, before3) + " ",
             "since ",
-            dayShort(first2)
+            dayShort(first3)
           ] })
         ] })
       ] }),
@@ -18009,7 +18010,7 @@
   function TrackFrom({ v: v3, L: L2, keep: keep3 }) {
     const [day3, setDay] = d2(v3.plan.trackFrom || "");
     const [busy2, setBusy] = d2(false);
-    const first2 = firstKept(v3);
+    const first3 = firstKept(v3);
     const save4 = async (to) => {
       if (!keep3 || busy2) return;
       setBusy(true);
@@ -18027,13 +18028,13 @@
         ": the charts, reports and net worth start there, and transactions before it stay in your list without counting.",
         v3.worthEstimated?.length ? /* @__PURE__ */ a3($2, { children: [
           " Net worth before your first balance (",
-          dayShort(first2),
+          dayShort(first3),
           ") is worked back from your transactions."
         ] }) : null
       ] }) : /* @__PURE__ */ a3($2, { children: [
         "Net worth starts at your first balance, ",
-        dayShort(first2),
-        first2.slice(0, 4) !== v3.today.slice(0, 4) ? `, ${first2.slice(0, 4)}` : "",
+        dayShort(first3),
+        first3.slice(0, 4) !== v3.today.slice(0, 4) ? `, ${first3.slice(0, 4)}` : "",
         ", and the charts count every transaction."
       ] }) }),
       keep3 && /* @__PURE__ */ a3("div", { class: "fx-goesbackform", children: [
@@ -18818,13 +18819,13 @@ ${pays}
   function Calendar({ v: v3, L: L2, ledger, edit }) {
     const days = daysOf(v3, ledger);
     const dates = Object.keys(days).sort();
-    const first2 = dates[0] || v3.today, last3 = dates[dates.length - 1] || v3.today;
-    const from2 = (v3.days || [])[0]?.date || first2;
+    const first3 = dates[0] || v3.today, last3 = dates[dates.length - 1] || v3.today;
+    const from2 = (v3.days || [])[0]?.date || first3;
     const read2 = (v3.days || []).at(-1)?.date || last3;
     const [opened3] = d2(() => {
       const d3 = opening2;
       opening2 = "";
-      return d3 && days[d3] ? d3 : d3 && d3 < first2 ? first2 : from2;
+      return d3 && days[d3] ? d3 : d3 && d3 < first3 ? first3 : from2;
     });
     const [month3, setMonth] = d2(monthOf3(opened3));
     const [sel2, setSel] = d2(opened3);
@@ -18838,7 +18839,7 @@ ${pays}
     const cushion = v3.plan.cushion || 0;
     if (!dates.length) return /* @__PURE__ */ a3("div", { class: "fin", children: /* @__PURE__ */ a3(Widget, { title: "Calendar", span: "all", children: /* @__PURE__ */ a3(Empty, { children: "Nothing to show yet." }) }) });
     const go3 = (day3, focus = false) => {
-      const d3 = day3 < first2 ? first2 : day3 > last3 ? last3 : day3;
+      const d3 = day3 < first3 ? first3 : day3 > last3 ? last3 : day3;
       setSel(d3);
       setMonth(monthOf3(d3));
       if (focus) focusing.current = d3;
@@ -18847,7 +18848,7 @@ ${pays}
       const m3 = addMonths(month3, n3);
       setMonth(m3);
       const want = m3 + sel2.slice(7);
-      setSel(want < first2 ? first2 : want > last3 ? last3 : days[want] ? want : last3);
+      setSel(want < first3 ? first3 : want > last3 ? last3 : days[want] ? want : last3);
     };
     const keys2 = (e3) => {
       const day3 = sel2;
@@ -18883,7 +18884,7 @@ ${pays}
           kind: "fx-calendar",
           actions: /* @__PURE__ */ a3($2, { children: [
             /* @__PURE__ */ a3("button", { type: "button", class: "small", disabled: monthOf3(v3.today) === month3 && sel2 === (days[v3.today] ? v3.today : from2), onClick: () => go3(days[v3.today] ? v3.today : from2), children: "Today" }),
-            /* @__PURE__ */ a3(IconButton, { icon: "prev", label: "The month before", onClick: () => turn(-1), disabled: month3 <= monthOf3(first2) }),
+            /* @__PURE__ */ a3(IconButton, { icon: "prev", label: "The month before", onClick: () => turn(-1), disabled: month3 <= monthOf3(first3) }),
             /* @__PURE__ */ a3(IconButton, { icon: "next", label: "The month after", onClick: () => turn(1), disabled: month3 >= monthOf3(last3) })
           ] }),
           children: [
@@ -18965,7 +18966,7 @@ ${pays}
               }) }, i3)) })
             ] }),
             /* @__PURE__ */ a3("ul", { class: "fx-legend inline fx-callegend", "aria-hidden": "true", children: [
-              month3 <= monthOf3(from2) && first2 < from2 && /* @__PURE__ */ a3("li", { children: [
+              month3 <= monthOf3(from2) && first3 < from2 && /* @__PURE__ */ a3("li", { children: [
                 /* @__PURE__ */ a3("span", { class: "fx-key fx-keypast" }),
                 /* @__PURE__ */ a3("span", { class: "fx-legendlabel", children: "What your transactions recorded" })
               ] }),
@@ -20043,8 +20044,8 @@ ${pays}
   var kinds3 = ["investment", "retirement"];
   var share3 = (was, now2) => Math.abs(was) < 5e-3 ? "" : `${now2 >= was ? "+" : "−"}${Math.abs((now2 - was) / Math.abs(was) * 100).toFixed(1)}%`;
   function InvestSummaryWidget({ v: v3, open: open5, openAccount }) {
-    const first2 = v3.today.slice(0, 8) + "01";
-    const accounts = (v3.plan.accounts || []).filter((a4) => kinds3.includes(a4.kind)).map((a4) => ({ a: a4, now: todayOf(v3, a4), was: worthOn(v3, a4, first2) })).sort((x2, y3) => y3.now - x2.now);
+    const first3 = v3.today.slice(0, 8) + "01";
+    const accounts = (v3.plan.accounts || []).filter((a4) => kinds3.includes(a4.kind)).map((a4) => ({ a: a4, now: todayOf(v3, a4), was: worthOn(v3, a4, first3) })).sort((x2, y3) => y3.now - x2.now);
     if (!accounts.length) return null;
     const total = accounts.reduce((t3, x2) => t3 + x2.now, 0), before3 = accounts.reduce((t3, x2) => t3 + x2.was, 0);
     const month3 = share3(before3, total);
@@ -20371,8 +20372,8 @@ ${pays}
       if (paid.length < least) continue;
       const average = Math.round(paid.reduce((t3, p3) => t3 + p3.amount, 0) / paid.length * 100) / 100;
       if (Math.abs(average - x2.amount) < x2.amount * off) continue;
-      const first2 = paid.reduce((a4, p3) => p3.due < a4 ? p3.due : a4, paid[0].due);
-      out.push({ payment: x2.id, planned: x2.amount, average, months: Math.max(1, Math.round(daysBetween(first2, v3.today) / 30.4)), times: paid.length });
+      const first3 = paid.reduce((a4, p3) => p3.due < a4 ? p3.due : a4, paid[0].due);
+      out.push({ payment: x2.id, planned: x2.amount, average, months: Math.max(1, Math.round(daysBetween(first3, v3.today) / 30.4)), times: paid.length });
     }
     return out;
   }
@@ -20697,8 +20698,8 @@ ${pays}
       return n3 >= 0 && n3 < comingDays;
     });
     const who = (p3) => p3.people.map((id2) => L2.person[id2]?.name || id2).join(" and ");
-    const first2 = pays[0];
-    const before3 = first2 ? bills.filter((b) => !b.charge && b.date < first2.date).reduce((t3, b) => t3 - b.e.amount, 0) : 0;
+    const first3 = pays[0];
+    const before3 = first3 ? bills.filter((b) => !b.charge && b.date < first3.date).reduce((t3, b) => t3 - b.e.amount, 0) : 0;
     const payLine = (p3) => /* @__PURE__ */ a3(
       Row,
       {
@@ -20712,7 +20713,7 @@ ${pays}
     );
     return /* @__PURE__ */ a3(Widget, { title: "Coming up", kind: "fx-comingup", actions: calendar && /* @__PURE__ */ a3("button", { type: "button", class: "small", onClick: () => calendar(), children: "Calendar" }), children: bills.length ? /* @__PURE__ */ a3($2, { children: [
       /* @__PURE__ */ a3(Stat, { value: /* @__PURE__ */ a3(Amount, { value: out, form: "full" }), caption: `Out of checking in the next ${comingDays} days` + (charged ? ` · ${plural2(charged, "charge")} on cards` : "") }),
-      first2 && /* @__PURE__ */ a3("p", { class: "fx-sub fx-beforepay", children: before3 > 5e-3 ? `${money2(before3)} of it before ${who(first2)}'s paycheck on ${dayShort(first2.date)}` : `None of it before ${who(first2)}'s paycheck on ${dayShort(first2.date)}` }),
+      first3 && /* @__PURE__ */ a3("p", { class: "fx-sub fx-beforepay", children: before3 > 5e-3 ? `${money2(before3)} of it before ${who(first3)}'s paycheck on ${dayShort(first3.date)}` : `None of it before ${who(first3)}'s paycheck on ${dayShort(first3.date)}` }),
       /* @__PURE__ */ a3(Rows, { kind: "fx-rows fx-comingrows", children: [
         bills.map((b, i3) => {
           const x2 = L2.payment[b.e.payment || ""];
@@ -22037,9 +22038,9 @@ ${pays}
       userVerification: "required",
       extensions: { prf: { eval: { first: PRF_INPUT } } }
     } });
-    const first2 = c4 && prfOf(c4)?.results?.first;
-    if (!first2) throw new Error("This phone’s passkey can’t open them here. Use your recovery code instead.");
-    return bytes2(first2);
+    const first3 = c4 && prfOf(c4)?.results?.first;
+    if (!first3) throw new Error("This phone’s passkey can’t open them here. Use your recovery code instead.");
+    return bytes2(first3);
   }
   async function makePasskey() {
     if (!window.PublicKeyCredential || !navigator.credentials?.create) return null;
@@ -23335,11 +23336,11 @@ ${pays}
     return out;
   }
   function TodoRows({ todos, job: job2 }) {
-    const first2 = todos.findIndex((t3) => t3.go && !t3.go.quiet && !t3.go.risky);
+    const first3 = todos.findIndex((t3) => t3.go && !t3.go.quiet && !t3.go.risky);
     let warned = 0;
     while (warned < todos.length && todos[warned].warn) warned++;
-    const order2 = first2 > warned ? [...todos.slice(0, warned), todos[first2], ...todos.slice(warned, first2), ...todos.slice(first2 + 1)] : todos;
-    const main2 = first2 >= 0 ? todos[first2] : void 0;
+    const order2 = first3 > warned ? [...todos.slice(0, warned), todos[first3], ...todos.slice(warned, first3), ...todos.slice(first3 + 1)] : todos;
+    const main2 = first3 >= 0 ? todos[first3] : void 0;
     return /* @__PURE__ */ a3(Rows, { kind: "fx-rows tidytodo", children: order2.map((t3, i3) => /* @__PURE__ */ a3(
       Row,
       {
@@ -23556,8 +23557,8 @@ ${pays}
     return [...plug, ...tools, ...machine, ...LIBRARIES.flatMap((k3) => todosFor(lib(d3, k3), d3, act2, review2, pick)), ...gone];
   }
   function Overview2({ d: d3, job: job2, act: act2, review: review2, pick, placing: placing2, folders }) {
-    const first2 = d3.libraries.every((l3) => !l3.found) && !d3.checks.some((c4) => c4.id === "drive" && !c4.ok);
-    if (first2 || placing2) return /* @__PURE__ */ a3("div", { class: "fx-board", children: /* @__PURE__ */ a3(PlacesWidget, { d: d3, job: job2, act: act2, first: first2 && !placing2 }) });
+    const first3 = d3.libraries.every((l3) => !l3.found) && !d3.checks.some((c4) => c4.id === "drive" && !c4.ok);
+    if (first3 || placing2) return /* @__PURE__ */ a3("div", { class: "fx-board", children: /* @__PURE__ */ a3(PlacesWidget, { d: d3, job: job2, act: act2, first: first3 && !placing2 }) });
     const todos = needsFor(d3, act2, review2, pick);
     const waiting2 = todos.filter((t3) => t3.go && !t3.away).length;
     const gain = todos.reduce((t3, x2) => t3 + (x2.gain || 0), 0);
@@ -23638,7 +23639,7 @@ ${pays}
   var shelfUnit = { music: ["artist", "artists"], movies: ["film", "films"], tv: ["show", "shows"], books: ["author", "authors"], audiobooks: ["author", "authors"] };
   var kindWords2 = { music: "music", movies: "films", tv: "TV", books: "books", audiobooks: "audiobooks" };
   var listWords = (w3) => w3.length < 2 ? w3.join("") : w3.slice(0, -1).join(", ") + " and " + w3[w3.length - 1];
-  function PlacesWidget({ d: d3, job: job2, act: act2, first: first2 }) {
+  function PlacesWidget({ d: d3, job: job2, act: act2, first: first3 }) {
     const [drives, setDrives] = d2(null);
     const [picked, setPicked] = d2("");
     const [place2, setPlace] = d2(null);
@@ -23670,7 +23671,7 @@ ${pays}
       return x2.total ? `${free}Nothing here yet` : "A folder you chose";
     };
     return /* @__PURE__ */ a3(Widget, { title: "Where should your libraries live?", span: "all", kind: "tidyplaces", children: [
-      /* @__PURE__ */ a3("p", { class: "muted tidyinboxlead", children: first2 ? "Pick the drive for your music, films, shows, books, and audiobooks. The homelab looks for libraries already on it, and files everything new there. You can change this later." : "Pick the drive or folder for your music, films, shows, books, and audiobooks. Nothing is moved or copied: the homelab and your apps look there from now on." }),
+      /* @__PURE__ */ a3("p", { class: "muted tidyinboxlead", children: first3 ? "Pick the drive for your music, films, shows, books, and audiobooks. The homelab looks for libraries already on it, and files everything new there. You can change this later." : "Pick the drive or folder for your music, films, shows, books, and audiobooks. Nothing is moved or copied: the homelab and your apps look there from now on." }),
       !drives ? /* @__PURE__ */ a3(Empty, { children: "Looking at your drives…" }) : /* @__PURE__ */ a3("div", { class: "tidydrives", role: "radiogroup", "aria-label": "Where your libraries live", children: [
         drives.map((x2) => /* @__PURE__ */ a3("button", { role: "radio", "aria-checked": x2.root === picked, class: "tidydrive" + (x2.root === picked ? " picked" : ""), disabled: x2.backups, onClick: () => setPicked(x2.root), children: [
           /* @__PURE__ */ a3(LibIcon, { kind: x2.internal ? "machine" : "drive" }),
@@ -23708,7 +23709,7 @@ ${pays}
       ] }),
       /* @__PURE__ */ a3("div", { class: "tidyplacego", children: [
         chosen?.current ? /* @__PURE__ */ a3("span", { class: "muted", children: "Your libraries are here now." }) : /* @__PURE__ */ a3(Go, { primary: true, label: chosen ? `Use ${label(chosen)}` : "Use it", job: job2, onClick: () => chosen && act2.useMediaRoot(chosen.root, label(chosen)) }),
-        !first2 && /* @__PURE__ */ a3("button", { class: "small", onClick: () => act2.places(false), children: chosen?.current ? "Close" : "Cancel" })
+        !first3 && /* @__PURE__ */ a3("button", { class: "small", onClick: () => act2.places(false), children: chosen?.current ? "Close" : "Cancel" })
       ] }),
       !chosen?.current && /* @__PURE__ */ a3("p", { class: "muted tidyplacenote", children: "The apps that read the libraries restart once. Nothing is moved or copied." })
     ] });
@@ -25305,9 +25306,9 @@ ${pays}
   });
   addEventListener("pagehide", () => leavePlace(document.querySelector(".screen.active")?.id));
   {
-    const first2 = document.querySelector(".screen.active")?.id;
-    if (first2) {
-      arrivePlace(first2);
+    const first3 = document.querySelector(".screen.active")?.id;
+    if (first3) {
+      arrivePlace(first3);
       placed2 = true;
     }
   }
