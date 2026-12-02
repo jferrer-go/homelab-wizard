@@ -154,6 +154,12 @@ function bringUp(ctx: FixContext, ids: string[]): Flow {
   };
 }
 
+/** Starts a stopped app again, saying so first (Activity). */
+export function startAgain(ctx: FixContext, id: string): Flow {
+  const name = named(ctx, id).name;
+  return { ...bringUp(ctx, [id]), preview: [`Starts ${name} again.`], cta: `Start ${name}` };
+}
+
 /** Restores a few files from a backup and compares them (homelab restore-test --auto). The record it leaves is the proof. */
 function testRestore(): Flow {
   return {
