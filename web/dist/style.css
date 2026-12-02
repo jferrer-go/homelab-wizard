@@ -3483,3 +3483,30 @@ nav .sidemenulist .sidedot + .total { margin-left:8px; }
 html.companion, html.companion body { overscroll-behavior:none; overflow:hidden; width:100%; height:100%; }
 html.companion main { overscroll-behavior:contain; overflow-x:hidden; overflow-x:clip; touch-action:pan-y pinch-zoom; -webkit-overflow-scrolling:touch; }
 html.companion main > .screen { max-width:100%; overflow-x:clip; }
+
+/* The verdict atop Home, and its Status drawer (status/Verdict.tsx): at the right on a wide page, from the bottom on a narrow one. */
+#verdict { margin:0 0 16px; }
+.verdict { display:flex; align-items:center; gap:12px; min-height:44px; padding:0; border:0; background:none; color:var(--text); text-align:left; }
+.verdicttext { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.verdict strong { font-size:24px; line-height:1.25; letter-spacing:-.02em; }
+.verdictmore, .checkchev { color:var(--muted); font-size:20px; line-height:1; }
+#healthSheet.panel.sheet:not([hidden]) { left:auto; right:16px; top:16px; bottom:16px; transform:none; width:min(460px, calc(100vw / var(--zoom, 1) - 32px)); max-height:none; padding:20px; border-radius:18px; animation:none; }
+.healthhead { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding-bottom:12px; }
+#healthSheet .healthhead h2 { margin:0; padding:0; font-size:20px; text-transform:none; letter-spacing:-.01em; color:var(--text); }
+.healthhead p { margin:2px 0 0; }
+.checks { list-style:none; margin:0; padding:0; }
+.checkrow { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:0; border:0; border-top:1px solid var(--line); background:none; color:var(--text); text-align:left; }
+.checkmark { flex:none; width:16px; text-align:center; font-weight:700; }
+.checklabel { flex:1; min-width:0; }
+.checkvalue { text-align:right; }
+.checkchev { transition:transform .15s ease; }
+.checkchev.on { transform:rotate(90deg); }
+.checkmore { margin:2px 0 12px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--sunken); }
+.checkmore p { margin:0 0 6px; }
+#healthSheet .healthhead .btn, #healthSheet .checkmore button { min-height:36px; padding:6px 16px; }
+.checkmore button { margin-top:6px; }
+@media (max-width:760px) {
+  #healthSheet.panel.sheet:not([hidden]) { left:0; right:0; top:auto; bottom:0; width:auto; max-height:calc(82vh / var(--zoom, 1)); border-radius:18px 18px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+  #healthSheet .healthhead .btn, #healthSheet .checkmore button { min-height:44px; }
+  html.companion #status:not([data-part]) > #verdict { order:-2; }
+}

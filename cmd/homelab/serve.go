@@ -148,6 +148,23 @@ type phoneHost struct {
 	RootOK    bool   `json:"rootOK"`
 	RuntimeOK bool   `json:"runtimeOK"`
 	Version   string `json:"version"`
+	// Verdict: Home opens with Verdict's headline and its checks (HOME_VERDICT).
+	Verdict bool `json:"verdict,omitempty"`
+}
+
+// verdictDefault is HOME_VERDICT when .env doesn't say.
+const verdictDefault = false
+
+// homeVerdict is whether Home shows Verdict's headline: HOME_VERDICT yes or
+// true, no or false, in any case.
+func homeVerdict(env map[string]string) bool {
+	switch strings.ToLower(strings.TrimSpace(env["HOME_VERDICT"])) {
+	case "yes", "true":
+		return true
+	case "no", "false":
+		return false
+	}
+	return verdictDefault
 }
 
 // phoneSettings is the Settings form a phone gets: the .env settings as
@@ -420,7 +437,7 @@ func (h *homelab) phoneMethods() map[string]companion.Method {
 		"Host": read(func(ctx context.Context, _ []json.RawMessage) (any, error) {
 			p := host.Current()
 			_, _, err := core.Containers(ctx)
-			return phoneHost{OS: p.Name, Machine: p.Machine, Runtime: p.Runtime, Scheduler: p.Scheduler, Supported: p.Supported, RootOK: true, RuntimeOK: err == nil, Version: version}, nil
+			return phoneHost{OS: p.Name, Machine: p.Machine, Runtime: p.Runtime, Scheduler: p.Scheduler, Supported: p.Supported, RootOK: true, RuntimeOK: err == nil, Version: version, Verdict: homeVerdict(h.envMap())}, nil
 		}),
 		"Screen": member(read(func(context.Context, []json.RawMessage) (any, error) { return "status", nil })),
 		// The agent's last reading, drawn at once while Status reads a fresh one.
