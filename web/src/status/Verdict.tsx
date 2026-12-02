@@ -60,10 +60,10 @@ export function Headline({ answer }: { answer: HealthAnswer }) {
   );
 }
 
-interface Going { flow: Flow; at: 'preview' | 'run' | 'done'; step: number; done?: FlowResult }
+export interface Going { flow: Flow; at: 'preview' | 'run' | 'done'; step: number; done?: FlowResult }
 
 /** A flow in its row: the preview with its one button, then the steps, then what the fresh look found. */
-function FlowPanel({ g, start, undo, close }: { g: Going; start: () => void; undo: (f: Flow) => void; close: () => void }) {
+export function FlowPanel({ g, start, undo, close }: { g: Going; start: () => void; undo: (f: Flow) => void; close: () => void }) {
   if (g.at === 'preview') return (
     <>
       {g.flow.preview.map((l) => <p key={l}>{l}</p>)}
@@ -125,19 +125,22 @@ let flowEnded = () => {};
 /** Called as each flow ends, to read the checks again. */
 export const onFlowEnded = (f: () => void) => { flowEnded = f; };
 
+/** Runs a flow, telling set where it is; what it throws is its result. */
+export async function runFlow(flow: Flow, set: (g: Going) => void) {
+  set({ flow, at: 'run', step: 0 });
+  flowing++;
+  let done: FlowResult;
+  try { done = await flow.run((step) => set({ flow, at: 'run', step })); } catch (e) { done = { ok: false, result: [String((e as Error)?.message || e)] }; } finally { flowing--; }
+  set({ flow, at: 'done', step: flow.steps.length, done });
+  flowEnded();
+}
+
 function Drawer({ answer, canChange, fix }: { answer: HealthAnswer; canChange: boolean; fix: FixRunner }) {
   const [open, setOpen] = useState('');
   // Kept here, by check, so a flow carries on and its result stays while its row is folded or the list is closed.
   const [goings, setGoings] = useState<Record<string, Going | undefined>>({});
   const set = (id: string, g?: Going) => setGoings((all) => ({ ...all, [id]: g }));
-  const start = async (id: string, flow: Flow) => {
-    set(id, { flow, at: 'run', step: 0 });
-    flowing++;
-    let done: FlowResult;
-    try { done = await flow.run((step) => set(id, { flow, at: 'run', step })); } catch (e) { done = { ok: false, result: [String((e as Error)?.message || e)] }; } finally { flowing--; }
-    set(id, { flow, at: 'done', step: flow.steps.length, done });
-    flowEnded();
-  };
+  const start = (id: string, flow: Flow) => runFlow(flow, (g) => set(id, g));
   return (
     <Sheet id={sheetId} titleId="healthTitle" onClose={() => setOpen('')}>
       <div class="healthhead">

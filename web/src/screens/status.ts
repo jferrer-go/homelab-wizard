@@ -30,6 +30,7 @@ import { mountCrashNote } from '../status/CrashNote';
 import { mountOutside } from '../status/Outside';
 import { closeHealth, flowRunning, type HealthAnswer, type HealthCheck, mountVerdict, onFlowEnded } from '../status/Verdict';
 import { flowFor } from './fixes';
+import { noActivity, readActivity } from './activity';
 import { type History as UsageHistory, record as recordUsage } from '../status/Usage';
 import { memoryByApp, parseMem } from '../status/memory';
 import { fitMenu } from '../parts/place';
@@ -420,9 +421,10 @@ let health: HealthAnswer | null = null;
 let healthAt = 0;
 const canChangeHere = () => !onPhone() || document.documentElement.classList.contains('can-change');
 function drawVerdict() { mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix }); }
+// Only the companion serves it: the desktop app has no Verdict.
+const verdictOn = () => onPhone() && !!(hostData.value?.i as any)?.verdict;
 async function readHealth(now = false) {
-  // Only the companion serves it: the desktop app has no Verdict.
-  if (!onPhone() || !(hostData.value?.i as any)?.verdict) { if (health) { health = null; drawVerdict(); } return; }
+  if (!verdictOn()) { if (health) { health = null; drawVerdict(); } noActivity(); return; }
   if (flowRunning() || (!now && Date.now() - healthAt < 30000)) return;
   healthAt = Date.now();
   try { health = await (go() as any).Verdict(); } catch (e) {
@@ -446,9 +448,12 @@ function healthFix(c: HealthCheck) {
   }
   return null;
 }
-onFlowEnded(() => { void loadStatus(); void readHealth(true); });
-statusData.watch(() => { void readHealth(); });
-hostData.watch(() => { void readHealth(); });
+const activityContext = () => ({ status: lastStatus, catalog, canChange: canChangeHere(), open: (id: string) => pageOpener.open(id) });
+onFlowEnded(() => { void loadStatus(); void readHealth(true); void readActivity(activityContext, true); });
+// Activity is drawn with every Status (what can start again depends on it), and read at most every 30 seconds.
+const readBoth = () => { void readHealth(); if (verdictOn()) void readActivity(activityContext); };
+statusData.watch(readBoth);
+hostData.watch(readBoth);
 // Backups says why a stale copy is stale from its app's state: drawn again as it changes.
 statusData.watch(() => redrawBackups());
 // The groups folded on Status are the computer's, the same on every device: read each time Status is (statusData),

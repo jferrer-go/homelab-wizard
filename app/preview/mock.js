@@ -149,6 +149,7 @@ try { if ((window.__MOCK || {}).tidyTab) localStorage.setItem('homelab.tidyTab',
     Logs: (id) => later(M.logs[id] || M.logs.default),
     // What was done (internal/history): newest first, by app and search.
     History: (app, search, before) => {
+      if (M.historyFails) return Promise.reject(new Error(M.historyFails));
       const q = (search || '').trim().toLowerCase();
       const all = (M.history || []).filter((e) => (!app || e.app === app) && (!q || [e.text, e.app || '', e.who].some((s) => s.toLowerCase().includes(q))) && (!before || e.id < before));
       return later(all.sort((a, b) => b.id - a.id));

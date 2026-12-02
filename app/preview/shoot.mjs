@@ -839,6 +839,12 @@ const healthDown = { ...healthLook, verdict: 'down', headline: 'Vikunja is down'
   ...healthLook.checks.filter((c) => c.id !== 'apps')] };
 const openHealth = async (page) => { await page.click('#verdict .verdict'); await page.waitForSelector('#healthSheet:not([hidden]) .checkrow', { timeout: 5000 }); await page.waitForTimeout(250); };
 const changes = ['companion', 'can-change'];
+// What was done, newest first, as History gives it.
+const did = (id, h, kind, app, who, text) => ({ id, at: hoursAgo(h), kind, app, who, text });
+const happened = [did(9, 1, 'stop', 'grocy', 'this computer', 'Stopped Grocy'), did(8, 3, 'restart', 'vikunja', 'the watchdog', 'Restarted Vikunja'),
+  did(7, 10, 'update', 'karakeep', 'the nightly update', 'Updated Karakeep'), did(6, 10.1, 'update', 'vikunja', 'the nightly update', 'Updated Vikunja'), did(5, 10.2, 'update', 'grocy', 'the nightly update', 'Updated Grocy'),
+  did(4, 50, 'settings', '', 'this computer', 'Changed TZ')];
+const stoppedGrocy = { ...status, apps: [...status.apps.filter((a) => a.id !== 'grocy'), { id: 'grocy', name: 'Grocy', state: 'stopped', health: '' }] };
 const rowOf = (page, label) => page.locator(`#healthSheet .checkrow:has(.checklabel:text("${label}"))`).first();
 const openRow = async (page, label) => { await openHealth(page); await rowOf(page, label).click(); await page.waitForSelector('#healthSheet .checkmore', { timeout: 2000 }); };
 /** The same with the page's clock held (page.clock). */
@@ -1026,6 +1032,50 @@ const smokes = [
       if (text.includes('Recorded in Backups') !== (passed !== null) || (passed !== true && text.includes('Done and checked'))) throw new Error(text);
       if ((await page.evaluate(() => window.__MOCK.homelabAsked)) !== 'restore-test') throw new Error('another action');
     } })),
+  // Activity, below: from the homelab's own record, alerts and restore tests, newest first.
+  { name: 'Activity: off with the verdict, and nothing asked', screen: 'status', phone: changes, mock: { history: happened }, run: async (page) => {
+    await page.waitForTimeout(800);
+    if (await page.locator('#statusActivity').isVisible()) throw new Error('Activity shows with the setting off');
+  } },
+  { name: 'Activity: newest first, the nightly update in one line, Show earlier', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthGood, history: happened, alertLog: [{ id: 1, at: hoursAgo(2), topic: 'tunnel-watchdog', title: 'Vikunja stopped answering', body: 'It was restarted.' }], backups: { ...backups, restoreTest: { lastTest: hoursAgo(30), history: [{ when: hoursAgo(30), passed: true, summary: '12 of 12 files match', job: 'Homelab AppData' }] } } }, run: async (page) => {
+    await page.waitForSelector('#statusActivity .actrow', { timeout: 5000 });
+    const texts = () => page.$$eval('#statusActivity .actrow .checklabel', (l) => l.map((x) => x.textContent));
+    const first = await texts();
+    if (first.join('|') !== 'Stopped Grocy|Vikunja stopped answering|Restarted Vikunja|Updated 3 apps|Restore test passed') throw new Error(first.join('|'));
+    await page.locator('#statusActivity .actrow:has-text("Updated 3 apps")').click();
+    const more = await page.textContent('#statusActivity .checkmore');
+    if (!more.includes('By the nightly update.') || !more.includes('Updated Karakeep')) throw new Error(more);
+    await page.click('#statusActivity .earlier');
+    if ((await texts()).length !== 6) throw new Error('earlier: ' + (await texts()).join('|'));
+    if (await page.locator('#statusActivity .earlier').count()) throw new Error('Show earlier stays with nothing earlier');
+    const wide = await page.evaluate(() => { const r = document.getElementById('statusActivity'); const edge = r.getBoundingClientRect().right; return r.scrollWidth > r.clientWidth + 1 ? [...r.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > edge + 1).map((e) => `${e.className || e.tagName} ${Math.round(e.getBoundingClientRect().right - edge)}px`).join(', ') || 'unknown' : ''; });
+    if (wide) throw new Error('Activity scrolls sideways: ' + wide);
+  } },
+  { name: 'Activity: a stopped app says it can start again, and does', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthGood, history: happened, status: stoppedGrocy }, run: async (page) => {
+    await page.waitForSelector('#statusActivity .actrow', { timeout: 5000 });
+    await page.locator('#statusActivity .actrow:has-text("Stopped Grocy")').click();
+    await page.click('#statusActivity button:text-is("Start it again")');
+    await page.waitForSelector('#statusActivity .checkmore:has-text("Starts Grocy again.")', { timeout: 2000 });
+    if (await page.evaluate(() => (window.__MOCK.acted || []).length)) throw new Error('it acted on the preview');
+    await page.click('#statusActivity button:text-is("Start Grocy")');
+    await page.waitForSelector('#statusActivity .checkmore:has-text("Grocy is running")', { timeout: 8000 });
+    const acted = JSON.stringify(await page.evaluate(() => window.__MOCK.acted));
+    if (acted !== '[["grocy","start"]]') throw new Error(acted);
+  } },
+  { name: 'Activity: a device that only looks gets no Start it again', screen: 'status', phone: ['companion'], mock: { host: verdictHost, verdict: healthGood, history: happened, status: stoppedGrocy }, run: async (page) => {
+    await page.waitForSelector('#statusActivity .actrow', { timeout: 5000 });
+    await page.locator('#statusActivity .actrow:has-text("Stopped Grocy")').click();
+    await page.waitForSelector('#statusActivity .checkmore', { timeout: 2000 });
+    if (await page.locator('#statusActivity button:text-is("Start it again")').count()) throw new Error('a button that changes things');
+  } },
+  { name: 'Activity: nothing recorded yet', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthGood, history: [], alertLog: [], backups: { ...backups, restoreTest: { lastTest: '' } } }, run: async (page) => {
+    await page.waitForSelector('#statusActivity :text("Nothing yet.")', { timeout: 5000 });
+    if (await page.locator('#statusActivity .earlier').count()) throw new Error('Show earlier on an empty list');
+  } },
+  { name: 'Activity: a history that cannot be read says so', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthGood, historyFails: 'the computer did not answer' }, run: async (page) => {
+    await page.waitForSelector('#statusActivity :text("Activity couldn\'t be read.")', { timeout: 5000 });
+    if (await page.locator('#statusActivity .actrow').count()) throw new Error('rows with nothing read');
+  } },
   // A read that fails, or a computer without Verdict, leaves no old answer up.
   { name: 'Verdict: one that cannot be read shows nothing', screen: 'status', phone: changes, mock: { host: verdictHost, verdictFails: 'the computer did not answer' }, run: async (page) => {
     await page.waitForFunction(() => window.__MOCK.verdictReads > 0, null, { timeout: 5000 });
