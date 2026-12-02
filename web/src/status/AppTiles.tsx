@@ -3,6 +3,8 @@ import { useState } from 'preact/hooks';
 import { Address } from '../parts/Address';
 import { Sheet } from '../parts/Sheet';
 import { startedText } from '../format';
+import { Plot, type Span, Spans, useSpan } from './Plot';
+import { Strip } from './Tiles';
 import { type Flow, FlowPanel, type Going, runFlow } from './Verdict';
 
 /** One way to reach an app, tagged by where it works. */
@@ -26,6 +28,11 @@ export interface Tile {
   check?: { id: string; text: string };
   /** The stack it belongs to, when it is only watched. */
   watched?: string;
+  /** Its processor and memory, read when its drawer is open; mixed: recorded together with another of the same name. */
+  use: () => { day: Span | null; week: Span | null; mixed?: boolean };
+  /** The watchdog's checks of it, a day each, oldest first; none when it has none. */
+  up?: { days: { date: string; ok: number; all: number }[] };
+  facts: { label: string; value: string }[];
   /** Stop, or Start when it is stopped; none for a watched one. */
   act?: { label: string; flow: () => Flow };
 }
@@ -35,6 +42,8 @@ export interface StackProps {
   /** The groups' names in order; a watched stack's is "Rusty (watched)". */
   groups: { key: string; label: string }[];
   canChange: boolean;
+  /** The machine's cores; none from an older computer. */
+  cores?: number;
   copy: (text: string) => Promise<void>;
   open: (url: string) => void;
   page: (id: string) => void;
@@ -56,6 +65,35 @@ function WayRow({ w, copy, open }: { w: Way; copy: StackProps['copy']; open: Sta
   );
 }
 
+const dayTone = (d: { ok: number; all: number }) => (!d.all ? 'none' : d.ok === d.all ? 'ok' : d.ok ? 'warn' : 'bad');
+const dayName = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+
+/** How it has been: the watchdog's days, then its processor and memory over a day or a week. */
+function Past({ t, p }: { t: Tile; p: StackProps }) {
+  const [span, pick] = useSpan();
+  const use = t.use(), h = span === 'day' ? use.day : use.week;
+  const ok = (t.up?.days || []).reduce((n, d) => n + d.ok, 0), all = (t.up?.days || []).reduce((n, d) => n + d.all, 0);
+  return (
+    <div class="apppast">
+      {t.up && all > 0 && (
+        <div class="appup">
+          <p>Passed {ok === all ? 'all' : ok.toLocaleString()} {ok === all ? '' : 'of '}{all.toLocaleString()} checks</p>
+          <Strip slots={14} from="14 days ago" to="Today" label={`The last two weeks: passed ${ok} of ${all} checks`}
+            squares={t.up.days.map((d) => ({ key: d.date, tone: dayTone(d), words: `${dayName(d.date)}: ${d.all ? `${d.ok} of ${d.all} checks passed` : 'not checked'}` }))} />
+        </div>
+      )}
+      {use.mixed ? <p class="muted">Its processor and memory are recorded together with another app of the same name, so they aren’t shown.</p> : (use.day || use.week) && (
+        <>
+          <Spans span={span} pick={pick} />
+          <Plot key={'c' + span} kind="cpu" title={p.cores ? 'Processor, of all cores' : 'Processor, of one core'} h={h} />
+          <Plot key={'m' + span} kind="memory" title="Memory" h={h} />
+        </>
+      )}
+      {t.facts.length > 0 && <dl class="appfacts">{t.facts.map((f) => <div key={f.label}><dt class="muted">{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
+    </div>
+  );
+}
+
 function AppDrawer({ t, p }: { t: Tile; p: StackProps }) {
   const [going, setGoing] = useState<Going | undefined>();
   const best = t.ways.find((w) => w.here);
@@ -69,6 +107,7 @@ function AppDrawer({ t, p }: { t: Tile; p: StackProps }) {
       {t.check && <button type="button" class={'stackcheck ' + t.tone} onClick={() => { sheet(true); p.check(t.check!.id); }}><span>{t.check.text}</span><span aria-hidden="true">›</span></button>}
       {t.what && <p>{t.what}</p>}
       {t.ways.length ? <ul class="ways">{t.ways.map((w) => <WayRow key={w.url} w={w} copy={p.copy} open={p.open} />)}</ul> : !t.watched && <p class="muted">No web page. It works in the background.</p>}
+      <Past t={t} p={p} />
       {going ? <div class="checkmore"><FlowPanel g={going} start={() => void runFlow(going.flow, setGoing)} undo={(f) => void runFlow(f, setGoing)} close={() => setGoing(undefined)} /></div> : (
         <div class="flowend stackacts">
           {best && <button type="button" class="primary small" onClick={() => p.open(best.url)}>Open</button>}

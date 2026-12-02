@@ -873,6 +873,11 @@ async function assertStackSheet(page, id = 'stackSheet') {
 const usageSpan = (n, step) => ({ at: Array.from({ length: n }, (_, i) => new Date(Date.now() - (n - 1 - i) * step).toISOString()), cpu: Array.from({ length: n }, (_, i) => 80 + 40 * Math.sin(i / 5)), mem: Array.from({ length: n }, (_, i) => (8 + Math.sin(i / 9)) * 2 ** 30), apps: {}, jobs: [] });
 const machineMock = { ...stackMock, machine: { free: 3 * 2 ** 40, total: 3.6 * 2 ** 40, low: false, keptAwake: true, memory: 63 * 2 ** 30, cores: 16 },
   usage: [{ name: 'vikunja', cpu: 160, mem: '2GiB' }, { name: 'mealie', cpu: 32, mem: '4GiB' }, { name: 'immich-server', cpu: 8, mem: '1GiB' }], usageDay: usageSpan(288, 300e3), usageWeek: usageSpan(400, 1512e3) };
+const appSpan = (h) => ({ ...h, apps: Object.fromEntries(['vikunja', 'immich-server', 'plex', 'seerr', 'mealie'].map((id, k) => [id, { cpu: h.cpu.map((v) => v * (k + 1) / 10), mem: h.mem.map((v) => v / (k + 4)) }])) });
+const dayAgo = (n) => new Date(Date.now() - n * 86400e3).toISOString().slice(0, 10);
+const chartMock = { ...machineMock, usageDay: appSpan(machineMock.usageDay), usageWeek: appSpan(machineMock.usageWeek),
+  watchdog: { lastRun: new Date().toISOString(), checks: 9, failing: [], pending: 0, week: {}, daily: [], days: { vikunja: { [dayAgo(0)]: [40, 40], [dayAgo(1)]: [90, 96], [dayAgo(2)]: [96, 96] }, 'Rusty: plex': { [dayAgo(0)]: [40, 40] } } },
+  status: { ...stackStatus, apps: stackStatus.apps.map((a) => (a.id === 'vikunja' ? { ...a, updatedAt: hoursAgo(20) } : a)) } };
 const machineCard = (page, label) => page.locator(`#statusMachines .machinecard:has(> .muted:text-is("${label}"))`);
 const openMachine = async (page, label) => { await machineCard(page, label).click(); await page.waitForSelector(`#machineSheet:not([hidden]) h2:text-is("${label}")`, { timeout: 3000 }); await page.waitForTimeout(250); };
 const rowOf = (page, label) => page.locator(`#healthSheet .checkrow:has(.checklabel:text("${label}"))`).first();
@@ -897,6 +902,7 @@ async function assertHealthSheet(page) {
 const settingsMock = { ...stackMock, settings: [{ key: 'TZ', value: 'America/New_York', section: 'General settings', help: 'Time zone' }], duplicatiJobs: [{ id: '1', name: 'Apps', state: 'ok', lastFinished: hoursAgo(9), nextRun: new Date(Date.now() + 9 * 3600e3).toISOString(), versions: 7 }] };
 const openGeneral = async (page) => { await page.click('#machinePill button'); await page.waitForSelector('#settings.active #factMachine', { timeout: 5000 }); await page.waitForSelector('#factBackups :text("Versions kept")', { timeout: 5000 }); };
 const layoutScreens = [
+  ['Home › Overview, an app’s charts', 'status', async (page) => { await page.waitForSelector('#statusMachines .machineline', { timeout: 5000 }); await openTile(page, 'Vikunja'); await page.waitForSelector('#stackSheet .machineline', { timeout: 5000 }); await assertStackSheet(page); await page.click('#stackSheet button:text-is("Close")'); }, { phone: changes, mock: chartMock }],
   ['Settings › General on the web page', 'status', openGeneral, { phone: changes, mock: settingsMock }],
   ['Home › Overview, the machine cards', 'status', async (page) => { await page.waitForSelector('#statusMachines .machineline', { timeout: 5000 }); await openMachine(page, 'Processor'); await assertStackSheet(page, 'machineSheet'); await page.click('#machineSheet button:text-is("Close")'); }, { phone: changes, mock: machineMock }],
   ['Home › Overview, the Stack', 'status', async (page) => { await page.waitForSelector('#statusStack .stacktile', { timeout: 5000 }); await openTile(page, 'Vikunja'); await assertStackSheet(page); await page.click('#stackSheet button:text-is("Close")'); await page.locator('#statusStack').scrollIntoViewIfNeeded(); }, { phone: changes, mock: stackMock }],
@@ -1214,6 +1220,38 @@ const smokes = [
     await page.waitForTimeout(400);
     if (await page.locator('#machinePill').isVisible()) throw new Error('the name shows without a verdict');
     if (await page.locator('#generalCard .factboard').count()) throw new Error('General without a verdict');
+  } },
+  { name: 'App charts: two weeks of checks, its own use over a day or a week, and its last update', screen: 'status', phone: changes, mock: chartMock, run: async (page) => {
+    await page.waitForSelector('#statusMachines .machineline', { timeout: 8000 });
+    await openTile(page, 'Vikunja');
+    await page.waitForSelector('#stackSheet .machineline.cpu', { timeout: 5000 });
+    const text = (await page.innerText('#stackSheet')).replace(/\n+/g, ' ');
+    for (const want of ['Passed 226 of 232 checks', 'Processor, of all cores 0.7% at most', 'Memory', 'Last update']) if (!text.includes(want)) throw new Error(`no "${want}": ${text}`);
+    if ((await page.locator('#stackSheet .machineline').count()) !== 2) throw new Error('not two charts');
+    await page.hover('#stackSheet .machineplot >> nth=0');
+    await page.waitForSelector('#stackSheet .machinehair', { state: 'attached', timeout: 2000 });
+    await page.click('#stackSheet button:text-is("7 days")');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    await assertStackSheet(page);
+  } },
+  { name: 'App charts: a watched app has its own, and one with nothing recorded draws none', screen: 'status', phone: changes, mock: chartMock, run: async (page) => {
+    await page.waitForSelector('#statusMachines .machineline', { timeout: 8000 });
+    await openTile(page, 'Plex');
+    await page.waitForSelector('#stackSheet .machineline', { timeout: 5000 });
+    if (!(await page.innerText('#stackSheet')).includes('Passed all 40 checks')) throw new Error(await page.innerText('#stackSheet'));
+    await page.click('#stackSheet button:text-is("Close")');
+    await openTile(page, 'Grocy');
+    if (await page.locator('#stackSheet .machineline, #stackSheet .ovstrip').count()) throw new Error('a chart of nothing');
+  } },
+  { name: 'App charts: two apps of one name running are not shown as one', screen: 'status', phone: changes, mock: { ...chartMock, status: { ...chartMock.status, apps: [...chartMock.status.apps.filter((a) => a.id !== 'seerr'), { id: 'plex', name: 'Plex', state: 'running', health: 'healthy', since: hoursAgo(8) }] } }, run: async (page) => {
+    await page.waitForSelector('#statusMachines .machineline', { timeout: 8000 });
+    for (const n of [0, 1]) {
+      await tileOf(page, 'Plex').nth(n).click();
+      await page.waitForSelector('#stackSheet :text("recorded together with another app of the same name")', { timeout: 3000 });
+      if (await page.locator('#stackSheet .machineline').count()) throw new Error('a mixed figure is drawn');
+      await page.click('#stackSheet button:text-is("Close")');
+    }
   } },
   // Activity, below: from the homelab's own record, alerts and restore tests, newest first.
   { name: 'Activity: off with the verdict, and nothing asked', screen: 'status', phone: changes, mock: { history: happened }, run: async (page) => {

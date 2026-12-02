@@ -439,7 +439,7 @@ function drawVerdict() {
   generalChanged();
   mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix });
   // The Stack takes the app list's place; without an answer, or while Status can't be read, the list is there as before.
-  drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), page: (id) => pageOpener.open(id), check: showCheck } : null);
+  drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), cores: phoneMachine?.cores, watch: lastWatch, copies: backupsData.value?.copies, page: (id) => pageOpener.open(id), check: showCheck } : null);
   drawMachine(health && lastStatus ? { health, facts: phoneMachine, stats: lastStats, storage: lastStorage, catalog, check: showCheck, paused: !!lastStatus.updates?.paused, onPause: pauseFrom } : null);
 }
 // Only the companion serves it: the desktop app has no Verdict.
