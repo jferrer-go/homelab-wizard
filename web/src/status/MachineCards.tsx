@@ -5,13 +5,21 @@ import { Outside, Sheet } from '../parts/Sheet';
 import { PauseButton } from './Tiles';
 import { Line, Plot, share, type Span, Spans, useSpan } from './Plot';
 
-export interface Bar { name: string; value: number; text: string }
+export interface Bar { name: string; value: number; text: string; /** Under it, smaller: what it grew. */ sub?: string }
 
 export interface MachineProps {
   /** Null: not read yet, or not shown here. */
   disk: { free: number; total: number; low: boolean } | null;
   /** Each app's folder as the nightly backup measured it, biggest first; and when, in words. */
   space: Bar[];
+  /** What Immich's photos and videos take together; 0 when not known. */
+  photos: number;
+  /** Where the disk's room goes, biggest first; empty until the first night measured it. */
+  spaces: Bar[];
+  /** The disk's free space, a value a day, and since when; what it says about filling up. */
+  free: number[];
+  freeSince: string;
+  filling: string;
   spaceWhen: string;
   /** The machine's memory in bytes; none where it can't be told. */
   memory?: number;
@@ -51,12 +59,12 @@ function MachineCard({ kind, label, big, small, note, warn, children, pick }: { 
   );
 }
 
-function Bars({ title, list, kind }: { title: string; list: Bar[]; kind: Kind }) {
+function Bars({ title, list, kind, most = 6 }: { title: string; list: Bar[]; kind: Kind; most?: number }) {
   const top = Math.max(...list.map((b) => b.value), 1e-9);
   return list.length ? (
     <>
       <h3>{title}</h3>
-      <ul class="machinebars">{list.slice(0, 6).map((b) => <li key={b.name}><span class="machinename">{b.name}</span><Meter part={b.value / top} kind={kind} /><span class="muted">{b.text}</span></li>)}</ul>
+      <ul class="machinebars">{list.slice(0, most).map((b) => <li key={b.name}><span class="machinename">{b.name}</span><Meter part={b.value / top} kind={kind} /><span class="muted">{b.text}</span>{b.sub && <span class="machinesub muted">{b.sub}</span>}</li>)}</ul>
     </>
   ) : null;
 }
@@ -72,8 +80,20 @@ function Details({ kind, p }: { kind: Kind; p: MachineProps }) {
       <p>{bytes(p.disk.free)} free of {bytes(p.disk.total)}.</p>
       <Meter part={(p.disk.total - p.disk.free) / p.disk.total} kind="storage" />
       {p.backups && <button type="button" class="stackcheck" onClick={() => { sheet(true); p.check(p.backups!.id); }}><span>Backups need a look</span><span aria-hidden="true">›</span></button>}
-      <Bars title="App data folders" list={p.space} kind="storage" />
-      {p.space.length > 0 && <p class="muted">Measured {p.spaceWhen}. Photos, media and everything else on the disk are not in this list.</p>}
+      {p.free.length > 1 && (
+        <>
+          <h3>Free space since {p.freeSince}</h3>
+          <Line values={p.free} kind="memory" w={400} h={80} top={p.disk.total} label={`Free space by day, from ${bytes(p.free[0])} to ${bytes(p.free[p.free.length - 1])}`} />
+          <p class="muted">{p.filling}</p>
+        </>
+      )}
+      <Bars title="Where the space goes" list={p.spaces} kind="storage" most={14} />
+      {!p.spaces.length && (p.photos > 0 || p.space.length > 0) && <Bars title="What the homelab measured" list={[
+        ...(p.photos ? [{ name: 'Photos (Immich)', value: p.photos, text: bytes(p.photos) }] : []),
+        ...(p.space.length ? [{ name: 'App data', value: p.space.reduce((n, b) => n + b.value, 0), text: bytes(p.space.reduce((n, b) => n + b.value, 0)) }] : []),
+      ]} kind="storage" />}
+      <Bars title="Biggest app data folders" list={p.space} kind="storage" />
+      {(p.photos > 0 || p.space.length > 0) && <p class="muted">Measured {p.spaceWhen}. {p.spaces.length ? 'The system’s own files and other folders are not measured.' : 'Media, Docker’s images and everything else on the disk are measured with the next nightly backup.'}</p>}
     </>
   );
   if (kind === 'memory') return (

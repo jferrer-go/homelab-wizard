@@ -362,6 +362,8 @@ func (h *homelab) backup(ctx context.Context, args []string) error {
 			rec.Photos = photos
 		}
 	}
+	// Where the disk's room goes, and what each part grew.
+	core.RecordSpaces(h.root, &rec, core.Spaces(ctx, h.root, client, containers))
 	if err := rec.Save(storage.Path(h.root)); err != nil {
 		u.Warn("recording the storage: %v", err)
 	}

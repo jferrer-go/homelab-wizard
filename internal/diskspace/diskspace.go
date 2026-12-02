@@ -105,6 +105,9 @@ func Check(locations []Location) []Volume {
 	return vols
 }
 
+// ID tells one disk from another: two folders with the same one share it.
+func ID(path string) string { return volumeID(path) }
+
 // Lowest sorts the disks with the least free space first.
 func Lowest(vols []Volume) []Volume {
 	out := append([]Volume(nil), vols...)

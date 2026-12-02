@@ -20,6 +20,7 @@ import (
 	"github.com/Snooper42/homelab-wizard/internal/api"
 	"github.com/Snooper42/homelab-wizard/internal/companion"
 	"github.com/Snooper42/homelab-wizard/internal/core"
+	"github.com/Snooper42/homelab-wizard/internal/diskspace"
 	"github.com/Snooper42/homelab-wizard/internal/explain"
 	"github.com/Snooper42/homelab-wizard/internal/kept"
 	"github.com/Snooper42/homelab-wizard/internal/people"
@@ -85,8 +86,12 @@ func (h *homelab) webMethods() map[string]companion.Method {
 			}
 			return out, nil
 		}),
-		"Usage":            read(func(ctx context.Context, _ []json.RawMessage) (any, error) { return core.Usage(ctx) }),
-		"Storage":          read(func(context.Context, []json.RawMessage) (any, error) { return storage.Load(storage.Path(root)), nil }),
+		"Usage": read(func(ctx context.Context, _ []json.RawMessage) (any, error) { return core.Usage(ctx) }),
+		"Storage": read(func(context.Context, []json.RawMessage) (any, error) {
+			r := storage.Load(storage.Path(root))
+			r.Free = diskspace.LoadHistory(diskspace.HistoryPath(root))["homelab folder"]
+			return r, nil
+		}),
 		"BackupGaps":       read(func(ctx context.Context, _ []json.RawMessage) (any, error) { return core.BackupGaps(ctx, root) }),
 		"DownloadsPrivate": read(func(ctx context.Context, _ []json.RawMessage) (any, error) { return core.DownloadsPrivate(ctx, root) }),
 		"Explainer": read(func(ctx context.Context, _ []json.RawMessage) (any, error) {

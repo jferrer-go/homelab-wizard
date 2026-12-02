@@ -81,7 +81,7 @@ The facts, code layout, and rules for anyone changing this repository.
 | `media` | Tidy Up: the homelab's side of the engines in `tools/media` (their settings from `.env`, Python, the lock, the record of what each run did) |
 | `ghostfolio`, `cardprice`, `sitelogo` | Finances' outside reads, each on a click: the homelab's own Ghostfolio (investments), TCGdex (the Collection's prices), and a company's logo from its website |
 | `finance` | The Finances screen's plan (who gets paid, accounts, payments that repeat) in `data/finance.json`, and reading it forward from the day each balance was typed in (what has happened since counts, and is listed): paydays moved before weekends and bank holidays, each paycheck's payments, and every account post-pay; each balance typed in is kept by its day, for net worth over time |
-| `storage` | What each person keeps in Immich and the largest app folders (`AppFolders`), recorded nightly in `data/storage.json` |
+| `storage` | What each person keeps in Immich and the largest app folders (`AppFolders`), and where the disk's room goes (`Measure`, `Grown`), recorded nightly in `data/storage.json` |
 | `ui` | Terminal colours, tables, prompts, and the app picker |
 | `tools` | Development tools (`coverfloor`, which `make coverage` runs) |
 

@@ -3510,10 +3510,13 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
 .checkmore .checkmark { display:inline-block; }
 .activity { margin-top:28px; }
 #statusActivity h2 { margin:0 0 6px; padding:0; font-size:17px; font-weight:600; text-transform:none; letter-spacing:0; color:var(--text); }
-.actrow { min-height:44px; font-size:13px; }
+.actrow { min-height:36px; font-size:12px; }
+.activity .checkmore { font-size:12px; }
+.activity .checkchev { font-size:16px; height:16px; line-height:16px; }
 .activity .earlier { min-height:44px; }
 .flowend { display:flex; flex-wrap:wrap; gap:10px; }
 @media (max-width:760px) {
+  .actrow { min-height:44px; }
   #healthSheet.panel.sheet:not([hidden]) { left:0; right:0; top:auto; bottom:0; width:auto; max-height:calc(82vh / var(--zoom, 1)); border-radius:18px 18px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
   #healthSheet .healthhead .btn, #healthSheet .checkmore button { min-height:44px; }
   html.companion #status:not([data-part]) > #verdict { order:-2; }
@@ -3581,8 +3584,9 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
 .machinebar.storage > span { background:var(--cat-7); } .machinebar.memory > span { background:var(--cat-1); } .machinebar.cpu > span { background:var(--cat-3); }
 #machineSheet h3 { margin:20px 0 8px; font-size:14px; font-weight:600; }
 .machinebars { margin:0; padding:0; list-style:none; }
-.machinebars li { display:grid; grid-template-columns:minmax(0, 120px) minmax(0, 1fr) 72px; gap:10px; align-items:center; padding:5px 0; font-size:13px; }
-.machinebars li > :last-child { text-align:right; }
+.machinebars li { display:grid; grid-template-columns:minmax(0, 150px) minmax(0, 1fr) 84px; gap:10px; align-items:center; padding:5px 0; font-size:13px; }
+.machinebars li > :nth-child(3) { text-align:right; }
+.machinesub { grid-column:1 / -1; font-size:12px; text-align:left !important; }
 .machinename { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .machinepeak { margin:12px 0 6px; }
 #machineSheet .stackcheck { margin:14px 0 0; }

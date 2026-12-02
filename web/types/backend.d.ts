@@ -555,6 +555,14 @@ declare namespace custom {
   }
 }
 
+declare namespace diskspace {
+  interface Sample {
+    day: string;
+    free: number;
+    total: number;
+  }
+}
+
 declare namespace dnsguard {
   interface Devices {
     lan: string;
@@ -1387,6 +1395,10 @@ declare namespace storage {
     app: string;
     bytes: number;
   }
+  interface Night {
+    day: string;
+    sizes: Record<string, number>;
+  }
   interface Person {
     name: string;
     email?: string;
@@ -1396,6 +1408,17 @@ declare namespace storage {
     when: string;
     photos: storage.Person[];
     apps: storage.Folder[];
+    spaces?: storage.Space[];
+    nights?: storage.Night[];
+    free?: diskspace.Sample[];
+  }
+  interface Space {
+    id: string;
+    name: string;
+    bytes: number;
+    day?: number | null;
+    week?: number | null;
+    partial?: boolean;
   }
 }
 

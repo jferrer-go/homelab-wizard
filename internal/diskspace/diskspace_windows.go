@@ -1,6 +1,7 @@
 package diskspace
 
 import (
+	"io/fs"
 	"path/filepath"
 	"strings"
 	"syscall"
@@ -29,3 +30,6 @@ func volumeID(path string) string {
 	}
 	return strings.ToUpper(filepath.VolumeName(path))
 }
+
+// OnDisk is the file's size: what it takes on the disk isn't asked here.
+func OnDisk(info fs.FileInfo) (bytes int64, link string) { return info.Size(), "" }

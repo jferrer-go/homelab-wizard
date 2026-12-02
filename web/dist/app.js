@@ -2165,8 +2165,8 @@
       }
     );
   }
-  function Machine({ id: id2, name, free, total, low, line, u: u3, onPause, extra, memory: memory3, appsMemory, pause }) {
-    const used = total ? Math.min(100, Math.max(1, Math.round(100 * (1 - free / total)))) : 0;
+  function Machine({ id: id2, name, free: free2, total, low, line, u: u3, onPause, extra, memory: memory3, appsMemory, pause }) {
+    const used = total ? Math.min(100, Math.max(1, Math.round(100 * (1 - free2 / total)))) : 0;
     const share5 = memory3 && appsMemory ? Math.min(1, appsMemory / memory3) : 0;
     const pct2 = Math.round(share5 * 100);
     return /* @__PURE__ */ a3(Card, { kind: "tile ovcard", id: id2, children: [
@@ -2175,10 +2175,10 @@
         u3?.paused ? /* @__PURE__ */ a3("span", { class: "warn", children: "Updates paused" }) : null
       ] }),
       /* @__PURE__ */ a3("div", { class: "antfig" + (low ? " bad" : ""), children: total ? /* @__PURE__ */ a3($2, { children: [
-        bytes(free).replace(/ \S+$/, ""),
+        bytes(free2).replace(/ \S+$/, ""),
         /* @__PURE__ */ a3("span", { class: "muted", children: [
           " ",
-          bytes(free).replace(/^\S+ /, ""),
+          bytes(free2).replace(/^\S+ /, ""),
           " free"
         ] })
       ] }) : "—" }),
@@ -2191,7 +2191,7 @@
           /* @__PURE__ */ a3("small", { class: "muted barlabel", children: "Storage" }),
           /* @__PURE__ */ a3("span", { class: "antbar", role: "img", "aria-label": `Storage ${used}% used`, children: /* @__PURE__ */ a3("span", { style: { width: `${used}%` } }) }),
           /* @__PURE__ */ a3("small", { class: "muted", children: [
-            bytes(total - free),
+            bytes(total - free2),
             " of ",
             bytes(total),
             " used"
@@ -2219,8 +2219,8 @@
     const runtime = i3.runtimeOK ? { key: "runtime", label: "Runs the apps", value: name, tone: "ok", sub: (i3.runtimeFound || "").split(",").slice(1).join(",").trim() || "Running", short: name } : { key: "runtime", label: "Runs the apps", value: `${i3.runtime} is not running`, tone: "bad", sub: i3.runtimeHint || "", short: `${i3.runtime} is not running` };
     const power = h3.power === "battery" ? { key: "power", label: "Power", value: "On battery", tone: "warn", sub: `The apps sleep when ${machine} does: plug it in`, short: "On battery" } : h3.power === "plugged" ? h3.keptAwake ? { key: "power", label: "Power", value: "Plugged in", tone: "ok", sub: "Kept awake while plugged in; the screen still sleeps", short: "Plugged in" } : { key: "power", label: "Power", value: "Plugged in", tone: "warn", sub: `${cap(machine)} may sleep: keeping it awake is off in Settings`, short: "Plugged in, may sleep" } : h3.keptAwake ? { key: "power", label: "Sleep", value: "Kept awake", tone: "ok", sub: "The screen still sleeps", short: "Kept awake" } : { key: "power", label: "Sleep", value: "May sleep", tone: "warn", sub: "Keeping it awake is off in Settings; the apps go away while it sleeps", short: "May sleep" };
     const d3 = (i3.disks || [])[0];
-    const free = d3 ? d3.space.replace(/\s*\(\d+%\)$/, "") : "";
-    const [freeWords, ofWords] = free.includes(" free of ") ? free.split(" free of ") : [free, ""];
+    const free2 = d3 ? d3.space.replace(/\s*\(\d+%\)$/, "") : "";
+    const [freeWords, ofWords] = free2.includes(" free of ") ? free2.split(" free of ") : [free2, ""];
     const disk2 = d3 ? {
       key: "disk",
       label: `Room on ${machine}`,
@@ -6816,8 +6816,8 @@
   }
   var pairDays = 3;
   function pairs(txs) {
-    const free = (t3) => !t3.to && !t3.payment && !t3.apart && !t3.splits?.length;
-    const outs = txs.filter((t3) => free(t3) && t3.amount < 0), ins = txs.filter((t3) => free(t3) && t3.amount > 0);
+    const free2 = (t3) => !t3.to && !t3.payment && !t3.apart && !t3.splits?.length;
+    const outs = txs.filter((t3) => free2(t3) && t3.amount < 0), ins = txs.filter((t3) => free2(t3) && t3.amount > 0);
     const all = [];
     for (const o4 of outs) for (const i3 of ins) {
       const gap2 = dayNo(i3.date) - dayNo(o4.date);
@@ -9058,7 +9058,7 @@
     ] }) : /* @__PURE__ */ a3("span", { class: "antwho", children: "Not read yet" });
     const used = disk2 && disk2.total ? Math.min(100, Math.max(1, Math.round(100 * (1 - disk2.free / disk2.total)))) : 0;
     const folders = (storage?.apps || []).reduce((s3, f4) => s3 + f4.bytes, 0);
-    const photos = (storage?.photos || []).reduce((s3, p3) => s3 + p3.bytes, 0);
+    const photos2 = (storage?.photos || []).reduce((s3, p3) => s3 + p3.bytes, 0);
     return /* @__PURE__ */ a3("div", { class: "antpage", children: [
       trail2 && /* @__PURE__ */ a3(Crumbs, { trail: trail2, here: "Analytics" }),
       /* @__PURE__ */ a3("div", { class: "row header", children: /* @__PURE__ */ a3("div", { children: /* @__PURE__ */ a3("h1", { children: "Analytics" }) }) }),
@@ -9102,7 +9102,7 @@
             " ",
             /* @__PURE__ */ a3("span", { class: "muted", children: "free" })
           ] }) : "—" }),
-          /* @__PURE__ */ a3("div", { class: "antline muted", children: /* @__PURE__ */ a3("span", { class: "antwho", children: folders ? `The apps' data ${formatDisk(folders)}${photos ? ` · photos ${formatDisk(photos)}` : ""}` : disk2 ? `${formatDisk(disk2.total - disk2.free)} used` : "Not read yet" }) }),
+          /* @__PURE__ */ a3("div", { class: "antline muted", children: /* @__PURE__ */ a3("span", { class: "antwho", children: folders ? `The apps' data ${formatDisk(folders)}${photos2 ? ` · photos ${formatDisk(photos2)}` : ""}` : disk2 ? `${formatDisk(disk2.total - disk2.free)} used` : "Not read yet" }) }),
           /* @__PURE__ */ a3("div", { class: "antfoot", children: disk2?.total ? /* @__PURE__ */ a3("div", { class: "antbar", role: "img", "aria-label": `${used}% used`, children: /* @__PURE__ */ a3("span", { style: { width: `${used}%` } }) }) : /* @__PURE__ */ a3("span", { class: "antempty" }) })
         ] })
       ] }),
@@ -10006,14 +10006,15 @@
       /* @__PURE__ */ a3("span", { class: "machinenote " + (warn ? "warn" : "muted"), children: note })
     ] });
   }
-  function Bars({ title: title2, list: list2, kind }) {
+  function Bars({ title: title2, list: list2, kind, most = 6 }) {
     const top = Math.max(...list2.map((b) => b.value), 1e-9);
     return list2.length ? /* @__PURE__ */ a3($2, { children: [
       /* @__PURE__ */ a3("h3", { children: title2 }),
-      /* @__PURE__ */ a3("ul", { class: "machinebars", children: list2.slice(0, 6).map((b) => /* @__PURE__ */ a3("li", { children: [
+      /* @__PURE__ */ a3("ul", { class: "machinebars", children: list2.slice(0, most).map((b) => /* @__PURE__ */ a3("li", { children: [
         /* @__PURE__ */ a3("span", { class: "machinename", children: b.name }),
         /* @__PURE__ */ a3(Meter, { part: b.value / top, kind }),
-        /* @__PURE__ */ a3("span", { class: "muted", children: b.text })
+        /* @__PURE__ */ a3("span", { class: "muted", children: b.text }),
+        b.sub && /* @__PURE__ */ a3("span", { class: "machinesub muted", children: b.sub })
       ] }, b.name)) })
     ] }) : null;
   }
@@ -10040,11 +10041,25 @@
         /* @__PURE__ */ a3("span", { children: "Backups need a look" }),
         /* @__PURE__ */ a3("span", { "aria-hidden": "true", children: "›" })
       ] }),
-      /* @__PURE__ */ a3(Bars, { title: "App data folders", list: p3.space, kind: "storage" }),
-      p3.space.length > 0 && /* @__PURE__ */ a3("p", { class: "muted", children: [
+      p3.free.length > 1 && /* @__PURE__ */ a3($2, { children: [
+        /* @__PURE__ */ a3("h3", { children: [
+          "Free space since ",
+          p3.freeSince
+        ] }),
+        /* @__PURE__ */ a3(Line, { values: p3.free, kind: "memory", w: 400, h: 80, top: p3.disk.total, label: `Free space by day, from ${bytes(p3.free[0])} to ${bytes(p3.free[p3.free.length - 1])}` }),
+        /* @__PURE__ */ a3("p", { class: "muted", children: p3.filling })
+      ] }),
+      /* @__PURE__ */ a3(Bars, { title: "Where the space goes", list: p3.spaces, kind: "storage", most: 14 }),
+      !p3.spaces.length && (p3.photos > 0 || p3.space.length > 0) && /* @__PURE__ */ a3(Bars, { title: "What the homelab measured", list: [
+        ...p3.photos ? [{ name: "Photos (Immich)", value: p3.photos, text: bytes(p3.photos) }] : [],
+        ...p3.space.length ? [{ name: "App data", value: p3.space.reduce((n3, b) => n3 + b.value, 0), text: bytes(p3.space.reduce((n3, b) => n3 + b.value, 0)) }] : []
+      ], kind: "storage" }),
+      /* @__PURE__ */ a3(Bars, { title: "Biggest app data folders", list: p3.space, kind: "storage" }),
+      (p3.photos > 0 || p3.space.length > 0) && /* @__PURE__ */ a3("p", { class: "muted", children: [
         "Measured ",
         p3.spaceWhen,
-        ". Photos, media and everything else on the disk are not in this list."
+        ". ",
+        p3.spaces.length ? "The system’s own files and other folders are not measured." : "Media, Docker’s images and everything else on the disk are measured with the next nightly backup."
       ] })
     ] });
     if (kind === "memory") return /* @__PURE__ */ a3($2, { children: [
@@ -10097,10 +10112,22 @@
   var day3 = null;
   var week = null;
   var readAt = 0;
+  var photos = 0;
+  var spaces = [];
+  var free = [];
   async function readMachine() {
     if (Date.now() - readAt < every2) return false;
     readAt = Date.now();
-    const [d3, w3] = await Promise.all([go().UsageHistory(1).catch(() => null), go().UsageHistory(7).catch(() => null)]);
+    const [d3, w3, kept5] = await Promise.all([
+      go().UsageHistory(1).catch(() => null),
+      go().UsageHistory(7).catch(() => null),
+      go().Storage().catch(() => null)
+    ]);
+    if (kept5) {
+      photos = (kept5.photos || []).reduce((n3, p3) => n3 + p3.bytes, 0);
+      spaces = kept5.spaces || [];
+      free = kept5.free || [];
+    }
     day3 = d3 || day3;
     week = w3 || week;
     return true;
@@ -10114,6 +10141,20 @@
       return { at: h3.at, cpu: sum("cpu", cores), mem: sum("mem", 1) };
     };
     return { day: of(day3), week: of(week) };
+  }
+  function grew(s3) {
+    const part = (n3, when3) => n3 && Math.abs(n3) >= 1e8 ? `${n3 > 0 ? "+" : "−"}${bytes(Math.abs(n3))} ${when3}` : "";
+    return [part(s3.day, "since the night before"), part(s3.week, "in a week")].filter(Boolean).join(", ");
+  }
+  function fillingText(list2) {
+    const at2 = (d3) => Date.parse(`${d3}T12:00:00Z`) / 864e5;
+    const last3 = list2[list2.length - 1], recent = list2.filter((s3) => at2(last3.day) - at2(s3.day) <= 21);
+    const days = at2(last3.day) - at2(recent[0].day), gone = recent[0].free - last3.free;
+    const so = gone > 0 ? `${bytes(gone)} less free than ${days === 1 ? "a day" : `${days} days`} before.` : "Not filling up.";
+    if (gone <= 0) return so;
+    if (recent.length < 4 || days < 6) return `${so} When it would be full shows after a week of days.`;
+    const left = last3.free / (gone / days);
+    return `${so} At that rate it is full in about ${left < 60 ? `${Math.max(1, Math.round(left))} days` : left < 730 ? `${Math.round(left / 30.4)} months` : `${Math.round(left / 365)} years`}.`;
   }
   function drawMachine(ctx) {
     $("status").classList.toggle("newmachine", !!ctx?.facts);
@@ -10134,6 +10175,11 @@
     const backups = health2.checks.find((c4) => ["restore-tested", "offsite", "backups"].includes(c4.id) && (c4.state === "warn" || c4.state === "bad"));
     mountMachine($("statusMachines"), {
       disk: f4.total ? { free: f4.free, total: f4.total, low: f4.low } : null,
+      photos,
+      spaces: spaces.map((s3) => ({ name: s3.name, value: s3.bytes, text: (s3.partial ? "over " : "") + bytes(s3.bytes), sub: grew(s3) })),
+      free: free.map((s3) => s3.free),
+      freeSince: free.length ? dayText(/* @__PURE__ */ new Date(`${free[0].day}T12:00:00`), { day: "numeric", month: "short" }) : "",
+      filling: free.length > 1 ? fillingText(free) : "",
       space: (ctx.storage?.apps || []).filter((a4) => a4.bytes > 0).sort((a4, b) => b.bytes - a4.bytes).map((a4) => ({ name: name(a4.app), value: a4.bytes, text: bytes(a4.bytes) })),
       spaceWhen: ago(ctx.storage?.when),
       memory: f4.memory,
@@ -18253,7 +18299,7 @@
   function Unmatched({ v: v3, state: state3, keep: keep3, read: read2 }) {
     const left = state3.unmatched || [];
     if (!left.length || !keep3 || !read2) return null;
-    const free = (v3.plan.accounts || []).filter((a4) => (a4.kind === "investment" || a4.kind === "retirement") && !a4.ghostfolio);
+    const free2 = (v3.plan.accounts || []).filter((a4) => (a4.kind === "investment" || a4.kind === "retirement") && !a4.ghostfolio);
     const pick = async (name, to) => {
       if (!to) return;
       const plan = v3.plan;
@@ -18267,7 +18313,7 @@
         " in Ghostfolio is",
         /* @__PURE__ */ a3("select", { disabled: state3.busy, onChange: (e3) => pick(name, e3.target.value), children: [
           /* @__PURE__ */ a3("option", { value: "", children: "Pick an account…" }),
-          free.map((a4) => /* @__PURE__ */ a3("option", { value: a4.id, children: a4.name }, a4.id)),
+          free2.map((a4) => /* @__PURE__ */ a3("option", { value: a4.id, children: a4.name }, a4.id)),
           /* @__PURE__ */ a3("option", { value: "new", children: [
             "A new account, “",
             name,
@@ -18781,10 +18827,10 @@
     const txs = ledger?.transactions || [];
     const newest4 = (list2) => [...list2].sort((x2, y3) => x2.date < y3.date ? 1 : x2.date > y3.date ? -1 : 0);
     const linked = newest4(txs.filter((t3) => t3.payment && byId[t3.payment]));
-    const free = newest4(txs.filter((t3) => !t3.payment && !t3.notPlanned && !t3.to && t3.amount < 0));
+    const free2 = newest4(txs.filter((t3) => !t3.payment && !t3.notPlanned && !t3.to && t3.amount < 0));
     const payees = [...new Set(linked.map((t3) => t3.payee || ""))].filter(Boolean);
-    const offers2 = into2.length ? free.filter((t3) => payees.some((n3) => alike(n3, t3.payee || ""))).slice(0, 6) : [];
-    const pick = free.filter((t3) => !offers2.includes(t3)).slice(0, 12);
+    const offers2 = into2.length ? free2.filter((t3) => payees.some((n3) => alike(n3, t3.payee || ""))).slice(0, 6) : [];
+    const pick = free2.filter((t3) => !offers2.includes(t3)).slice(0, 12);
     const keep3 = async (change) => {
       if (!saveLedger2 || !ledger || busy2) return;
       setBusy(true);
@@ -23865,7 +23911,7 @@ ${pays}
         steps: ["Pause the apps that use your music (Navidrome, beets, Lidarr)", "Back up Navidrome: plays, favourites, and playlists", "Clear Navidrome's artwork cache, so covers don't show as blank records", "Swap the folders: your old library is kept as a hidden backup", "Start everything again: Navidrome rescans on its own"],
         go: () => act2.run("music", "finalize", [], true)
       });
-      const free = () => act2.ask({
+      const free2 = () => act2.ask({
         title: "Free the space?",
         action: "Free the space",
         twice: true,
@@ -23878,7 +23924,7 @@ ${pays}
         scanned: { kind: k3, title: `Build a tidy copy of ${files ? count2(files, "song") : "your music"}`, sub: "Your originals stay as they are, and Navidrome keeps playing", go: { label: "Build", run: () => act2.run("music", "run") } },
         built: { kind: k3, title: "Swap in your tidy library", sub: `${songs ? count2(songs, "song") + " ready · " : ""}Navidrome is paused and backed up first`, go: { label: "Swap in…", run: swap } },
         swapped: { kind: k3, title: "Check nothing went missing", sub: "Every song in the old library is looked for in the new one", go: { label: "Check", run: () => act2.run("music", "verify") } },
-        verified: { kind: k3, title: "Free the old music library", sub: `Every song made it${n2(run2?.set_aside) ? " · " + count2(n2(run2?.set_aside), "copy", "copies") + " set aside go with it" : ""}`, go: { label: "Free it…", run: free, risky: true } }
+        verified: { kind: k3, title: "Free the old music library", sub: `Every song made it${n2(run2?.set_aside) ? " · " + count2(n2(run2?.set_aside), "copy", "copies") + " set aside go with it" : ""}`, go: { label: "Free it…", run: free2, risky: true } }
       };
       const ver = last2(l3, "verify");
       if (l3.stage === "swapped" && ver && !ver.ok && n2(ver.result?.missing) > 0) {
@@ -24302,12 +24348,12 @@ ${pays}
       setPicked(p3);
     };
     const note = (x2) => {
-      const free = x2.total ? `${size(x2.free)} free. ` : "";
+      const free2 = x2.total ? `${size(x2.free)} free. ` : "";
       if (x2.backups) return "Duplicati backs up to it, so your libraries stay off it";
-      if (x2.current) return `${free}Your libraries are here now`;
-      if (x2.found.length) return `${free}Your ${listWords(x2.found.map((k3) => kindWords2[k3]))} ${x2.found.length === 1 && x2.found[0] !== "books" && x2.found[0] !== "films" ? "is" : "are"} already here`;
-      if (x2.internal) return `${free}It fills up fast: better for a few things`;
-      return x2.total ? `${free}Nothing here yet` : "A folder you chose";
+      if (x2.current) return `${free2}Your libraries are here now`;
+      if (x2.found.length) return `${free2}Your ${listWords(x2.found.map((k3) => kindWords2[k3]))} ${x2.found.length === 1 && x2.found[0] !== "books" && x2.found[0] !== "films" ? "is" : "are"} already here`;
+      if (x2.internal) return `${free2}It fills up fast: better for a few things`;
+      return x2.total ? `${free2}Nothing here yet` : "A folder you chose";
     };
     return /* @__PURE__ */ a3(Widget, { title: "Where should your libraries live?", span: "all", kind: "tidyplaces", children: [
       /* @__PURE__ */ a3("p", { class: "muted tidyinboxlead", children: first3 ? "Pick the drive for your music, films, shows, books, and audiobooks. The homelab looks for libraries already on it, and files everything new there. You can change this later." : "Pick the drive or folder for your music, films, shows, books, and audiobooks. Nothing is moved or copied: the homelab and your apps look there from now on." }),
