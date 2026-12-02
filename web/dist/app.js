@@ -11044,12 +11044,12 @@
   }
   function drawVerdict() {
     drawTop();
-    if (health && lastStatus) homeAnswered();
     setHealthVerdict(health && { text: health.headline, tone: { good: "ok", look: "warn", down: "bad" }[health.verdict] });
     generalChanged();
     mountVerdict($("verdict"), $("healthBox"), { answer: health, canChange: canChangeHere(), fix: healthFix });
     drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), cores: phoneMachine?.cores, watch: lastWatch, copies: backupsData.value?.copies, page: (id2) => pageOpener.open(id2), check: showCheck, find: (text2) => pickStatusPart("find", text2) } : null);
     drawMachine(health && lastStatus ? { health, facts: phoneMachine, stats: lastStats, storage: lastStorage, catalog, check: showCheck, paused: !!lastStatus.updates?.paused, onPause: pauseFrom } : null);
+    if (health && lastStatus && machineIn) homeAnswered();
   }
   var verdictOn = () => onPhone() && !!hostData.value?.i?.verdict;
   async function readHealth(now2 = false) {
@@ -11128,6 +11128,7 @@
   }
   var boardNo = 0;
   var phoneMachine = null;
+  var machineIn = false;
   var machineAt = 0;
   var boardStatus = null;
   var boardFailed = false;
@@ -11191,6 +11192,7 @@
         break;
       case "machine":
         phoneMachine = err ? null : data2;
+        machineIn = true;
         if (onPhone() && phoneMachine?.total) {
           const m3 = phoneMachine;
           drawFoot({ machine: { words: `${bytes(m3.free)} free${m3.power === "battery" ? " · on battery" : m3.power === "plugged" ? " · plugged in" : ""}`, tone: m3.low ? "bad" : m3.power === "battery" ? "warn" : "ok" } });
