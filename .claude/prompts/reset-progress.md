@@ -188,7 +188,7 @@ The one backlog during the stop-the-line reliability reset (`CLAUDE.md`, `lanes.
 
 ### PR 29: Finances' audit (beautify handoff, PR 2), #1002, merged
 
-- **Owner notice:** Finances' sidebar shows *Chase Checking*, *BofA Savings* and *Credit cards* whole (on two lines) where it cut them to *Chase …* and *Credit ca…*; Transactions' filters sit in two even rows at every window width.
+- **Owner notice:** Finances' sidebar shows *Everyday Checking*, *High-Yield Savings* and *Credit cards* whole (on two lines) where it cut them to *Chase …* and *Credit ca…*; Transactions' filters sit in two even rows at every window width.
 - **Governance:** Finances is the current section (`lanes.md`), its scope freeze lifted; its log, with its Vision and findings F1 to F8, is `.claude/prompts/sections/finances.md`.
 - **Files:** `web/dist/style.css`, `web/src/finances/{Transactions,Worth,Account,Collection}.tsx`, `web/src/finances/widgets/{Trend,Flow,Investments}.tsx`, `web/dist/app.js`, `app/preview/shoot.mjs` (five cases added), `CHANGELOG.md`, `.claude/prompts/{lanes,owner,reset-progress,beautify-progress}.md`, `.claude/prompts/sections/finances.md` (new).
 
@@ -228,7 +228,7 @@ The one backlog during the stop-the-line reliability reset (`CLAUDE.md`, `lanes.
 
 ### PR 35: The DNS relay on the Mac (ISSUE-0029; the owner's yes, Nov 30, `lanes.md` rule 6), #1009
 
-- **Owner notice:** `./homelab adguard relay on` has the homelab answer DNS on the Mac's own address and pass each lookup to AdGuard Home on `127.0.0.1`, so a device pointed at `10.0.0.16` gets answers again where OrbStack's port can't be reached from the house.
+- **Owner notice:** `./homelab adguard relay on` has the homelab answer DNS on the Mac's own address and pass each lookup to AdGuard Home on `127.0.0.1`, so a device pointed at `192.168.1.10` gets answers again where OrbStack's port can't be reached from the house.
 - **Built:** `internal/dnsrelay` (UDP and TCP, bytes passed as they are, only private, tailnet and local callers, 256 at once, 5 s per answer, 30 s idle TCP, follows the address every 30 s), `homelab adguard relay [on | off]`, the agent's `dnsrelay` part, `ADGUARD_DNS_RELAY` (default `false`), Home's words naming it, `adguard check`'s line.
 - **Files:** `internal/dnsrelay/{dnsrelay.go,dnsrelay_test.go}` (new), `cmd/homelab/{dnsrelay.go,dnsrelay_test.go}` (new), `cmd/homelab/{adguard.go,agent.go,dnsguard.go}`, `internal/dnsguard/{dnsguard.go,dnsguard_test.go}`, `.env.example`, `web/src/screens/settings.ts` (its name in Settings), `web/dist/app.js`, `app/preview/shoot.mjs` (Settings' save case clicks the first switch on the page shown, not one on a hidden page), `coverage-floors.txt` (`internal/dnsrelay 88`, added), `docs/{Commands,Environment,Known Issues}.md`, `services/network/AdGuard Home.md`, `CHANGELOG.md`, `.claude/prompts/{owner,reset-progress}.md`.
 - **Open:** on macOS, taking port 53 without an administrator and the Local Network prompt for the homelab binary are for the Mac to show.
@@ -248,7 +248,7 @@ The one backlog during the stop-the-line reliability reset (`CLAUDE.md`, `lanes.
 - **Next:** the owner's Mac run of the DNS card (`owner.md`, *Your House's DNS*).
 
 
-### PR 38: Outside stacks (Javi Ferrer's #1010, carried; the owner's yes, Nov 30)
+### PR 38: Outside stacks (Javi's #1010, carried; the owner's yes, Nov 30)
 
 - **Owner notice:** a Compose stack run beside the homelab and listed in `data/outside.json` is checked by every watchdog run (its containers, mounts, self-run jobs and addresses) and alerted about by name, never restarted; `./homelab outside` runs the same checks now.
 - **Javi's:** `internal/outside` (new), `cmd/homelab/outside.go` (new), the watchdog's call, `homelab outside`, `catalog.Outside` and `detect.Analyze` leaving those projects' containers alone, with tests.
@@ -258,7 +258,7 @@ The one backlog during the stop-the-line reliability reset (`CLAUDE.md`, `lanes.
 
 ### PR 39: your apps' names over Tailscale, at home and away (the owner, Dec 1: "Build out everything")
 
-- **Owner notice:** with a domain, `homelab adguard names tailnet` points the apps' names at the Mac's own Tailscale address, so `https://passwords.snooper42.com` opens on mobile data, and the watchdog no longer moves the names back to the home address when the router renumbers the Mac.
+- **Owner notice:** with a domain, `homelab adguard names tailnet` points the apps' names at the Mac's own Tailscale address, so `https://passwords.example.com` opens on mobile data, and the watchdog no longer moves the names back to the home address when the router renumbers the Mac.
 - **Found on the Mac first (Dec 1, the owner's output):** the homelab's Tailscale container reached the iPhone only through the Miami relay, at home too; the Mac's own Tailscale app reached it directly. The home network reaches OrbStack's port 443 (only 53 is blocked, ISSUE-0029); the relay can't take port 53 on macOS. Set up by hand that evening, it worked at home and on mobile data (ISSUE-0030).
 - **Changed:** `internal/tailnet/host.go` (the machine's own Tailscale: `HostCLI`, `ParsePrefs`, `NamesKey`), `cmd/homelab/hosttailnet.go` (`hostTailnet`, `homelab adguard names`, `warnHostDNS`), `cmd/homelab/home.go` (followHome: AdGuard follows the Tailscale address when the names are there, Cloudflare the home one), `cmd/homelab/domain.go` (domain setup and its plan), `cmd/homelab/dnsguard.go` (`tailnetDNS`: the Mac's own address first when AdGuard listens on every address), `internal/dnsguard/dnsguard.go` (`Look.TailnetAlso`: devices on either address have DNS), `internal/domain/home.go` (`Home.Tailnet`), `cmd/homelab/doctor.go`, `cmd/homelab/adguard.go`.
 - **Tests:** `internal/tailnet/host_test.go`, `cmd/homelab/hosttailnet_test.go` (followHome on the tailnet, `adguard names` both ways and its refusals, the address preferred, domain setup's plan), `internal/dnsguard/dnsguard_test.go` (three cases); every command test answers *no Tailscale on this machine* unless it says otherwise (`dnscheck_test.go`).
@@ -272,6 +272,21 @@ The one backlog during the stop-the-line reliability reset (`CLAUDE.md`, `lanes.
 - **Changed:** `web/src/status/dismissed.ts` (new: closed warnings kept by app and reason, in this window's storage), `web/src/status/{Tiles,CategoryPanel}.tsx`, `web/src/screens/status.ts`, `web/src/page/AppPage.tsx`, `web/src/icons.ts` (Feather's x), `web/dist/{app.js,style.css}`, `cmd/homelab/apps.go` (`startApps`: restart makes again an app whose settings changed).
 - **Tests:** `cmd/homelab/heal_test.go` (`TestRestartAppliesChangedSettings`); `app/preview/shoot.mjs`: the × test and the Apply test (new), two layout cases (new), and the checks that expected the removed words now say the new ones and that the old ones are gone.
 - **Next:** Part 3: the tunnel off, UPnP, the relay's future (`owner.md`, *Parked*).
+
+### PR 40: the owner's details out of the public repository (the owner, Dec 1: "remove the secrets from the repo … fine to have the code be public")
+
+- **Owner notice:** the repository on GitHub no longer shows your domain, your Mac's home and Tailscale addresses, your internet provider or your first name in its current files.
+- **Found:** no secret in any of the 1,013 commits (a scan for GitHub, Tailscale, AWS, Slack and API tokens, private keys and tunnel tokens matched only the tests' made-up values). Personal details were in the notes and docs: the domain, `10.0.0.x` home addresses and `100.x` Tailscale ones, the provider, the owner's first name, a car and two subscriptions; and a contributor's full name.
+- **Changed:** the domain becomes `example.com` (`example.org` and `our-family-homelab.com` where a preview check types one); home and Tailscale addresses in prose and code comments become `192.168.1.x` and `100.64.0.x`; the provider becomes "the router"; the first name, car and subscriptions become generic; Javi is Javi. Test data keeps its generic private addresses; the demo's bank and brand names stay (they are the demo's, throughout its data and tests).
+- **Not changed:** git history keeps older versions; the owner chose a public repository knowing it (Dec 1).
+
+### The web page on a server that isn't in a home, `COMPANION_TAILNET_AWAY` (Javi, Dec 1)
+
+- **Owner notice:** on a server in a datacenter, `COMPANION_TAILNET_AWAY=yes` makes the companion's web page open on a phone or computer on the tailnet, where every device got *this device is away from the home network*.
+- **Found:** `tailnet.AtHome` calls a device at home when Tailscale reaches it straight at a private address. A datacenter machine reaches every device over the internet or a relay, so none is ever at home and the web page answers nobody over the tailnet.
+- **Changed:** `cmd/homelab/serve_home.go` (`tailnetAway`, read from `.env` on each request, before Tailscale is asked), `cmd/homelab/serve.go` (`phoneConnects`), `.env.example`, `docs/Environment.md`, `services/system/Phone companion.md` (*Troubleshooting*), `CHANGELOG.md`, `.claude/prompts/{owner,reset-progress}.md`. Empty by default: no machine changes until someone sets it.
+- **Tests:** `cmd/homelab/tailnetaway_test.go` (new: the values taken; the companion as `homelab serve` builds it, empty, yes, no, without a restart; a public address still refused; a call still needs a pairing), `cmd/homelab/serve_test.go` (a phone's SaveSettings refuses it).
+- **Next:** a Settings label for the key (needs `web/dist` rebuilt).
 
 ## Open risks
 

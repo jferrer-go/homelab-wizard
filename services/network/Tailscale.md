@@ -69,7 +69,7 @@ Useful commands:
 
 ## Tailscale on the Mac itself (with a domain)
 
-The `tailscale` container sits behind the container engine's network and the router's, so phones and laptops often reach it only through one of Tailscale's relays, even on the same Wi-Fi (the owner's Mac, Dec 1, 2026: `tailscale ping` from the container showed `via DERP(mia)` at home, the Mac's own app `via 10.0.0.177:41641`, a direct connection). The Tailscale app installed on the Mac itself connects directly, so with a domain, point the apps' names and the tailnet's DNS at its address:
+The `tailscale` container sits behind the container engine's network and the router's, so phones and laptops often reach it only through one of Tailscale's relays, even on the same Wi-Fi (the owner's Mac, Dec 1, 2026: `tailscale ping` from the container showed `via DERP(mia)` at home, the Mac's own app `via 192.168.1.23:41641`, a direct connection). The Tailscale app installed on the Mac itself connects directly, so with a domain, point the apps' names and the tailnet's DNS at its address:
 
 1. Install the Tailscale app on the Mac and sign in with the household's account. Then keep the Mac's own DNS off the tailnet: `/Applications/Tailscale.app/Contents/MacOS/Tailscale set --accept-dns=false` (or Tailscale › Settings › **Use Tailscale DNS settings** off). Otherwise the Mac asks its own AdGuard Home, and can't look anything up while AdGuard Home is down; `./homelab doctor` warns.
 2. Keep AdGuard Home's DNS on every address: `./homelab adguard relay off` (the relay puts it on `127.0.0.1` only).

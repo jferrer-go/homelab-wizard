@@ -127,6 +127,7 @@ Pair a screen the way you pair a phone, with `&kiosk` at the end of the pairing 
 |---|---|
 | The link does not open | At home: the Mac's address is right and the serve job runs (`./homelab schedule status`). Away: Tailscale is on, and you used the tailnet address |
 | "the phone companion answers only at home and on the tailnet" | The request came from a public address or through Cloudflare. Use the home or tailnet address |
+| "the web page answers only at home: this device is away from the home network" | Tailscale reaches the device over the internet, not straight from the home network. Connect to the home Wi-Fi. On a server that isn't in a home (a machine in a datacenter), set `COMPANION_TAILNET_AWAY=yes` in `.env` ([Environment](<../../docs/Environment.md>)) |
 | "that code does not work" | It was used, mistyped, or is over 10 minutes old: run `phone pair` again |
 | Back on the pairing form | The phone was removed on the Mac, or Safari cleared its website data. Pair again |
 | Restart or Stop is missing | The phone is read-only: `./homelab phone allow <id>` |

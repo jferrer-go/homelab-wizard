@@ -4,7 +4,7 @@ The current section (`CLAUDE.md`, *Section focus*), after Library (the owner's b
 
 ## Vision
 
-Finances answers one question first: **what's left after this paycheck's bills, and is anything about to go wrong?** Everything else (where the money went, net worth, the accounts) is one click under it, never in the way. It reads like a calm bank statement written by someone who knows the household: whole names (*Chase Checking*, never *Chase …*), figures that agree wherever they appear, plain sentence-case words, and nothing that leaves the house. On a good day it says so in a glance; on a bad day (a bill that will overdraw checking, an account a month out of date) it says which, and the one thing to do.
+Finances answers one question first: **what's left after this paycheck's bills, and is anything about to go wrong?** Everything else (where the money went, net worth, the accounts) is one click under it, never in the way. It reads like a calm bank statement written by someone who knows the household: whole names (*Everyday Checking*, never *Chase …*), figures that agree wherever they appear, plain sentence-case words, and nothing that leaves the house. On a good day it says so in a glance; on a bad day (a bill that will overdraw checking, an account a month out of date) it says which, and the one thing to do.
 
 *(Drafted Nov 29; the owner corrects it here.)*
 

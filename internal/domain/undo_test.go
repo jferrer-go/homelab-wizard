@@ -164,7 +164,7 @@ func (n *nrptTable) do(t *testing.T) func(c *exec.Cmd) error {
 
 // homelab's Windows rule is removed, and only homelab's: its own comment, or,
 // from an older homelab that wrote none, no comment and only home-network
-// servers (the owner's PC, Nov 28: .snooper42.com → 10.0.0.242, an address
+// servers (the owner's PC, Nov 28: .example.com → 192.168.1.20, an address
 // no device has any more, left after the PC stopped being the homelab's host,
 // so every name under the domain timed out). A rule with someone's own
 // comment, or one sending the names to a public server, stays.

@@ -161,10 +161,11 @@ type phoneSettings struct {
 // phoneConnects are the settings a phone reaches the homelab through: the
 // companion itself, where it and the proxy listen, the domain and its key,
 // the address the proxy reaches the companion at, the DNS the phone asks,
-// and Tailscale. A phone could cut itself off, or every phone, with one of
-// these, so they are changed on the computer, as every secret is.
+// Tailscale, and whether tailnet devices away from home get in. A phone
+// could cut itself off, or every phone, or let every away device in, with
+// one of these, so they are changed on the computer, as every secret is.
 var phoneConnects = map[string]bool{
-	"PHONE_COMPANION": true, "COMPANION_BIND_IP": true, "LAN_BIND_IP": true, "BIND_IP": true, "HOST_GATEWAY": true,
+	"PHONE_COMPANION": true, "COMPANION_BIND_IP": true, "COMPANION_TAILNET_AWAY": true, "LAN_BIND_IP": true, "BIND_IP": true, "HOST_GATEWAY": true,
 	"HOMELAB_DOMAIN": true, "COMPANION_PROXY_KEY": true, "NPM_HTTP_PORT": true, "NPM_HTTPS_PORT": true,
 	"ADGUARD_DNS_BIND_IP": true, "TAILSCALE_HOST": true, "TAILSCALE_ROUTES": true, "TAILSCALE_EXTRA_ARGS": true,
 }

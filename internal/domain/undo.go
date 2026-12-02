@@ -17,7 +17,7 @@ import (
 // someone's own comment or sending the names to a public server. An older
 // homelab wrote its Windows rule without a comment: a rule for the domain
 // with none that sends it only to home-network addresses counts as
-// homelab's (the owner's PC, Nov 28: .snooper42.com → 10.0.0.242, left once
+// homelab's (the owner's PC, Nov 28: .example.com → 192.168.1.20, left once
 // the PC stopped being the homelab's host, broke every name under it).
 
 // writtenBy starts every file SetResolver writes.

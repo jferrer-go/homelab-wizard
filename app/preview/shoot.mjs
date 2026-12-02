@@ -3828,10 +3828,10 @@ const smokes = [
   } },
   { name: 'Testing the Cloudflare token saves the Domain typed above it', screen: 'settings', run: async (page) => {
     await page.click('#settingsNav .pagebtn[data-page="Reaching the apps"]', { timeout: 5000 });
-    await page.fill('#setting-HOMELAB_DOMAIN input', 'snooper42.com');
+    await page.fill('#setting-HOMELAB_DOMAIN input', 'example.org');
     await page.click('#setting-CLOUDFLARE_API_TOKEN button:has-text("Test")');
     await page.waitForSelector('#setting-CLOUDFLARE_API_TOKEN .test.ok', { timeout: 5000 });
-    if (await page.evaluate(() => window.__MOCK.saved?.HOMELAB_DOMAIN) !== 'snooper42.com') throw new Error('Test did not save the typed Domain first');
+    if (await page.evaluate(() => window.__MOCK.saved?.HOMELAB_DOMAIN) !== 'example.org') throw new Error('Test did not save the typed Domain first');
   } },
   { name: 'Save typed settings, a switch too; a search keeps what was typed', screen: 'settings', run: async (page) => {
     await page.click('#settingsNav .pagebtn[data-page="This Mac"]', { timeout: 5000 });
@@ -5949,7 +5949,7 @@ const smokes = [
   } },
   ...[['Mac', { platform: 'MacIntel' }], ['Windows', { platform: 'Win32' }], ['GNOME', { platform: 'Linux x86_64', host: { ...host, os: 'Ubuntu 24.04', machine: 'this machine', desktop: 'gnome' } }], ['KDE', { platform: 'Linux x86_64', host: { ...host, os: 'Linux (SteamOS 3.7)', machine: 'Steam Machine', desktop: 'kde' } }]]
     .flatMap(([sys, m]) => ['status', 'backups', 'setup', 'settings', 'finances', 'tidy', 'app:vikunja'].map((screen) => ({ name: `Nothing scrolls sideways in the smallest window, ${screen.replace('app:vikunja', 'an app’s page')}, ${sys}`, screen, mock: { ...m, weekly: longWeek,
-      status: { ...status, apps: status.apps.map((a, i) => ({ ...a, address: a.address && a.address.replace('example.com', 'snooper42-homelab.com'), ...(i % 5 === 2 ? { state: 'stopped', waitingFor: '/Volumes/Hobbies' } : {}), ...(i % 7 === 1 ? { restarts: 3, held: true, settingsChanged: true } : {}) })) } }, run: async (page) => {
+      status: { ...status, apps: status.apps.map((a, i) => ({ ...a, address: a.address && a.address.replace('example.com', 'our-family-homelab.com'), ...(i % 5 === 2 ? { state: 'stopped', waitingFor: '/Volumes/Hobbies' } : {}), ...(i % 7 === 1 ? { restarts: 3, held: true, settingsChanged: true } : {}) })) } }, run: async (page) => {
       await page.setViewportSize({ width: 860, height: 560 });
       await page.waitForTimeout(300);
       for (const zoom of ['1', '1.2', '1.5', '2']) {

@@ -27,7 +27,7 @@ func PublicLookup(ctx context.Context, host string) ([]string, error) {
 // Reachable is the public addresses the internet's DNS gives host: those
 // that lead somewhere from outside the home (through Cloudflare's tunnel,
 // say). None when the name gives only home addresses (Set up the domain's
-// home record, *.example.com → 10.0.0.16, leads nowhere outside) or no
+// home record, *.example.com → 192.168.1.10, leads nowhere outside) or no
 // answer at all.
 //
 // This is how a home-only app is checked to be home only without asking
