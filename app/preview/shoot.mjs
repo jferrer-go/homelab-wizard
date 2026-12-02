@@ -1041,11 +1041,11 @@ const smokes = [
     await page.waitForSelector('#statusActivity .actrow', { timeout: 5000 });
     const texts = () => page.$$eval('#statusActivity .actrow .checklabel', (l) => l.map((x) => x.textContent));
     const first = await texts();
-    if (first.join('|') !== 'Stopped Grocy|Vikunja stopped answering|Restarted Vikunja|Updated 3 apps|Restore test passed') throw new Error(first.join('|'));
+    if (first.join('|') !== 'Stopped Grocy|Vikunja stopped answering|Restarted Vikunja') throw new Error(first.join('|'));
+    await page.click('#statusActivity .earlier');
     await page.locator('#statusActivity .actrow:has-text("Updated 3 apps")').click();
     const more = await page.textContent('#statusActivity .checkmore');
     if (!more.includes('By the nightly update.') || !more.includes('Updated Karakeep')) throw new Error(more);
-    await page.click('#statusActivity .earlier');
     if ((await texts()).length !== 6) throw new Error('earlier: ' + (await texts()).join('|'));
     if (await page.locator('#statusActivity .earlier').count()) throw new Error('Show earlier stays with nothing earlier');
     const wide = await page.evaluate(() => { const r = document.getElementById('statusActivity'); const edge = r.getBoundingClientRect().right; return r.scrollWidth > r.clientWidth + 1 ? [...r.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > edge + 1).map((e) => `${e.className || e.tagName} ${Math.round(e.getBoundingClientRect().right - edge)}px`).join(', ') || 'unknown' : ''; });
