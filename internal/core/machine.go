@@ -2,6 +2,7 @@ package core
 
 import (
 	"os"
+	"runtime"
 	"strings"
 	"time"
 
@@ -26,6 +27,9 @@ type MachineFacts struct {
 	// Memory is the machine's memory in bytes, 0 where it can't be told
 	// (lane D, D5: the machine card's "Memory · 11 of 32 GB").
 	Memory uint64 `json:"memory,omitempty"`
+	// Cores is how many processor cores the machine has: docker stats counts
+	// a percent of one core, and a screen says a share of them all.
+	Cores int `json:"cores,omitempty"`
 	// Booted is when the machine last started, absent where it can't be
 	// told ("Up 23 days").
 	Booted time.Time `json:"booted,omitzero"`
@@ -34,7 +38,7 @@ type MachineFacts struct {
 // Machine reads the facts for the homelab at root.
 func Machine(root string) MachineFacts {
 	env := Env(root)
-	m := MachineFacts{KeptAwake: !strings.EqualFold(strings.TrimSpace(env["KEEP_AWAKE"]), "false"), Memory: host.Memory(), Booted: host.Booted()}
+	m := MachineFacts{KeptAwake: !strings.EqualFold(strings.TrimSpace(env["KEEP_AWAKE"]), "false"), Memory: host.Memory(), Cores: runtime.NumCPU(), Booted: host.Booted()}
 	home, _ := os.UserHomeDir()
 	if vols := diskspace.Check(diskspace.Locations(root, home, env)); len(vols) > 0 {
 		m.Free, m.Total, m.Low = vols[0].Free, vols[0].Total, vols[0].Low()

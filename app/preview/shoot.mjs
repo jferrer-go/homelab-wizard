@@ -858,17 +858,23 @@ const stackHealth = { ...healthLook, checks: [{ id: 'apps', label: 'Apps', state
 const stackMock = { host: verdictHost, verdict: stackHealth, status: stackStatus, history: [] };
 const tileOf = (page, name) => page.locator(`#statusStack .stacktile:has(.stackname:text-is("${name}"))`);
 const openTile = async (page, name) => { await tileOf(page, name).first().click(); await page.waitForSelector(`#stackSheet:not([hidden]) h2:text-is("${name}")`, { timeout: 3000 }); await page.waitForTimeout(250); };
-/** The app drawer inside the window, nothing past its sides, its buttons tall enough. */
-async function assertStackSheet(page) {
-  const out = await page.evaluate(() => {
-    const s = document.getElementById('stackSheet'), r = s.getBoundingClientRect(), bad = [], narrow = innerWidth <= 760;
+/** A drawer inside the window, nothing past its sides, its buttons tall enough. */
+async function assertStackSheet(page, id = 'stackSheet') {
+  const out = await page.evaluate((id) => {
+    const s = document.getElementById(id), r = s.getBoundingClientRect(), bad = [], narrow = innerWidth <= 760;
     if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push(`out of the window: ${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)} in ${innerWidth}×${innerHeight}`);
     if (s.scrollWidth > s.clientWidth + 1) bad.push(`scrolls sideways: ${s.scrollWidth} in ${s.clientWidth}`);
     for (const b of s.querySelectorAll('button')) { const h = b.getBoundingClientRect().height; if (h < (narrow ? 44 : 20)) bad.push(`"${b.textContent.trim()}" is ${Math.round(h)}px tall`); }
     return bad;
-  });
+  }, id);
   if (out.length) throw new Error(out.join('; '));
 }
+// This machine: 16 cores, a day and a week of the apps' use (percent of one core, as the homelab keeps it).
+const usageSpan = (n, step) => ({ at: Array.from({ length: n }, (_, i) => new Date(Date.now() - (n - 1 - i) * step).toISOString()), cpu: Array.from({ length: n }, (_, i) => 80 + 40 * Math.sin(i / 5)), mem: Array.from({ length: n }, (_, i) => (8 + Math.sin(i / 9)) * 2 ** 30), apps: {}, jobs: [] });
+const machineMock = { ...stackMock, machine: { free: 3 * 2 ** 40, total: 3.6 * 2 ** 40, low: false, keptAwake: true, memory: 63 * 2 ** 30, cores: 16 },
+  usage: [{ name: 'vikunja', cpu: 160, mem: '2GiB' }, { name: 'mealie', cpu: 32, mem: '4GiB' }, { name: 'immich-server', cpu: 8, mem: '1GiB' }], usageDay: usageSpan(288, 300e3), usageWeek: usageSpan(400, 1512e3) };
+const machineCard = (page, label) => page.locator(`#statusMachines .machinecard:has(> .muted:text-is("${label}"))`);
+const openMachine = async (page, label) => { await machineCard(page, label).click(); await page.waitForSelector(`#machineSheet:not([hidden]) h2:text-is("${label}")`, { timeout: 3000 }); await page.waitForTimeout(250); };
 const rowOf = (page, label) => page.locator(`#healthSheet .checkrow:has(.checklabel:text("${label}"))`).first();
 const openRow = async (page, label) => { await openHealth(page); await rowOf(page, label).click(); await page.waitForSelector('#healthSheet .checkmore', { timeout: 2000 }); };
 /** The same with the page's clock held (page.clock). */
@@ -889,6 +895,7 @@ async function assertHealthSheet(page) {
 }
 
 const layoutScreens = [
+  ['Home › Overview, the machine cards', 'status', async (page) => { await page.waitForSelector('#statusMachines .machineline', { timeout: 5000 }); await openMachine(page, 'Processor'); await assertStackSheet(page, 'machineSheet'); await page.click('#machineSheet button:text-is("Close")'); }, { phone: changes, mock: machineMock }],
   ['Home › Overview, the Stack', 'status', async (page) => { await page.waitForSelector('#statusStack .stacktile', { timeout: 5000 }); await openTile(page, 'Vikunja'); await assertStackSheet(page); await page.click('#stackSheet button:text-is("Close")'); await page.locator('#statusStack').scrollIntoViewIfNeeded(); }, { phone: changes, mock: stackMock }],
   ...[['needs a look', healthLook], ['down', healthDown], ['all good', healthGood]].map(([label, health]) => [`Home › Overview, the verdict: ${label}`, 'status', async (page) => { await page.waitForSelector('#verdict .verdict', { timeout: 5000 }); await openHealth(page); await assertHealthSheet(page); await page.click('#healthSheet button:text-is("Close")'); }, { phone: changes, mock: { host: verdictHost, verdict: health } }]),
   ['Home › Overview', 'status', async (page) => { await toStatusPart(page, 'overview'); await page.waitForSelector('#statusApps', { timeout: 5000 }); }],
@@ -1119,6 +1126,42 @@ const smokes = [
   } },
   { name: 'Stack: no apps yet', screen: 'status', phone: changes, mock: { ...stackMock, verdict: healthGood, status: { ...status, apps: [], outside: [] } }, run: async (page) => {
     await page.waitForSelector('#statusStack :text("No apps yet.")', { timeout: 5000 });
+  } },
+  { name: 'Machine cards: the processor is a share of all the cores, and the old cards are gone', screen: 'status', phone: changes, mock: machineMock, run: async (page) => {
+    await page.waitForSelector('#statusMachines .machinecard:has-text("13%")', { timeout: 8000 });
+    const cpu = await machineCard(page, 'Processor').innerText();
+    if (!/of all cores/.test(cpu) || !/Busiest: Vikunja/.test(cpu) || /200%/.test(cpu)) throw new Error(cpu);
+    if (!/7\.0 GB\s+of 63 GB/.test(await machineCard(page, 'Memory').innerText())) throw new Error(await machineCard(page, 'Memory').innerText());
+    if (!/Backups need a look/.test(await machineCard(page, 'Storage').innerText())) throw new Error(await machineCard(page, 'Storage').innerText());
+    if (await machineCard(page, 'Power').count()) throw new Error('a Power card without a battery');
+    if (await page.locator('#tiles .ovcard:visible').count()) throw new Error('the old cards still show');
+    if (!(await page.locator('#statusMachines button:text-is("Pause updates")').isVisible())) throw new Error('no Pause updates on the page');
+    for (const label of ['Storage', 'Memory', 'Processor']) { await openMachine(page, label); await assertStackSheet(page, 'machineSheet'); if (label !== 'Processor') await page.click('#machineSheet button:text-is("Close")'); }
+    const sheet = await page.innerText('#machineSheet');
+    if (!sheet.includes('of all 16 cores') || !sheet.includes('Vikunja')) throw new Error(sheet);
+    await page.hover('#machineSheet .machineplot');
+    await page.waitForSelector('#machineSheet .machinehair', { state: 'attached', timeout: 2000 });
+    if (/at most/.test(await page.textContent('#machineSheet .machinepeak'))) throw new Error('the sample under the pointer is not said');
+    await page.click('#machineSheet button:text-is("7 days")');
+    await page.waitForSelector('#machineSheet .machineline', { timeout: 2000 });
+  } },
+  { name: 'Machine cards: a laptop has Power, and nothing recorded draws no line', screen: 'status', phone: changes, mock: { ...machineMock, usageDay: null, usageWeek: null, verdict: { ...stackHealth, checks: [...stackHealth.checks.filter((c) => c.id !== 'power'), { id: 'power', label: 'On power', state: 'warn', value: 'On battery', why: ['The apps stop when the battery runs out.'], counts: true }] } }, run: async (page) => {
+    await page.waitForSelector('#statusMachines .machinecard:has-text("On battery")', { timeout: 8000 });
+    if (await page.locator('#statusMachines .machineline').count()) throw new Error('a line with nothing recorded');
+    await openMachine(page, 'Power');
+    await page.click('#machineSheet button:text-is("Close")');
+    await openMachine(page, 'Memory');
+    await page.waitForSelector('#machineSheet :text("Nothing recorded yet.")', { timeout: 2000 });
+  } },
+  { name: 'Machine cards: a computer that does not say its cores is said of one core', screen: 'status', phone: ['companion'], mock: { ...machineMock, machine: { ...machineMock.machine, cores: undefined } }, run: async (page) => {
+    await page.waitForSelector('#statusMachines .machinecard:has-text("200%")', { timeout: 8000 });
+    if (!/of one core/.test(await machineCard(page, 'Processor').innerText())) throw new Error(await machineCard(page, 'Processor').innerText());
+    if (await page.locator('#statusMachines button:text-is("Pause updates")').isVisible()) throw new Error('Pause on a device that only looks');
+  } },
+  { name: 'Machine cards: without a verdict the old cards are there', screen: 'status', phone: changes, mock: { ...machineMock, verdict: null, verdictFails: 'the computer did not answer' }, run: async (page) => {
+    await page.waitForSelector('#tiles .ovcard', { timeout: 5000 });
+    await page.waitForTimeout(500);
+    if (await page.locator('#statusMachines').isVisible() || !(await page.locator('#tiles .ovcard').first().isVisible())) throw new Error('no cards without a verdict');
   } },
   // Activity, below: from the homelab's own record, alerts and restore tests, newest first.
   { name: 'Activity: off with the verdict, and nothing asked', screen: 'status', phone: changes, mock: { history: happened }, run: async (page) => {

@@ -100,8 +100,11 @@ func TestMachine(t *testing.T) {
 	if m.Memory != host.Memory() || !m.Booted.Equal(host.Booted()) {
 		t.Errorf("memory %d, booted %v", m.Memory, m.Booted)
 	}
+	if m.Cores < 1 {
+		t.Errorf("cores %d", m.Cores)
+	}
 	// Sent as JSON: an older phone that doesn't know them skips them; where they can't be told, they're absent.
-	if data, _ := json.Marshal(MachineFacts{}); strings.Contains(string(data), "memory") || strings.Contains(string(data), "booted") {
+	if data, _ := json.Marshal(MachineFacts{}); strings.Contains(string(data), "memory") || strings.Contains(string(data), "booted") || strings.Contains(string(data), "cores") {
 		t.Errorf("unknown facts sent: %s", data)
 	}
 	if err := os.WriteFile(filepath.Join(root, ".env"), []byte("KEEP_AWAKE=false\n"), 0o600); err != nil {

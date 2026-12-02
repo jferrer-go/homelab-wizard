@@ -31,6 +31,7 @@ import { mountOutside } from '../status/Outside';
 import { closeHealth, flowRunning, type HealthAnswer, type HealthCheck, mountVerdict, onFlowEnded, showCheck } from '../status/Verdict';
 import { flowFor } from './fixes';
 import { drawStack } from './apptiles';
+import { drawMachine, readMachine } from './machinecards';
 import { noActivity, readActivity } from './activity';
 import { type History as UsageHistory, record as recordUsage } from '../status/Usage';
 import { memoryByApp, parseMem } from '../status/memory';
@@ -100,15 +101,16 @@ function weekSquares(): { days: string[]; titles: string[]; checked: string } | 
   });
   return { days, titles: [], checked: run };
 }
+async function pauseFrom(paused: boolean) {
+  try { await go().SetUpdatesPaused(paused); } catch (err) { showError(err); }
+  await loadStatus();
+}
 function renderTiles(st: api.Status) {
   const trouble = st.apps.filter((a) => troubled(a, st.stopped));
   mountTiles($('tiles'), {
     status: st,
     history: savingsHistory,
-    onPause: async (paused) => {
-      try { await go().SetUpdatesPaused(paused); } catch (err) { showError(err); }
-      await loadStatus();
-    },
+    onPause: pauseFrom,
     onChoose: () => pickStatusPart('find'),
     words: (a) => stateOf(a, batteryPaused, held)[1],
     start: (a) => appActions.act(a, 'start'),
@@ -425,6 +427,7 @@ function drawVerdict() {
   mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix });
   // The Stack takes the app list's place; without an answer, or while Status can't be read, the list is there as before.
   drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), page: (id) => pageOpener.open(id), check: showCheck } : null);
+  drawMachine(health && lastStatus ? { health, facts: phoneMachine, stats: lastStats, storage: lastStorage, catalog, check: showCheck, paused: !!lastStatus.updates?.paused, onPause: pauseFrom } : null);
 }
 // Only the companion serves it: the desktop app has no Verdict.
 const verdictOn = () => onPhone() && !!(hostData.value?.i as any)?.verdict;
@@ -456,7 +459,7 @@ function healthFix(c: HealthCheck) {
 const activityContext = () => ({ status: lastStatus, catalog, canChange: canChangeHere(), open: (id: string) => pageOpener.open(id) });
 onFlowEnded(() => { void loadStatus(); void readHealth(true); void readActivity(activityContext, true); });
 // Activity is drawn with every Status (what can start again depends on it), and read at most every 30 seconds.
-const readBoth = () => { if (health) drawVerdict(); void readHealth(); if (verdictOn()) void readActivity(activityContext); };
+const readBoth = () => { if (health) drawVerdict(); void readHealth(); if (verdictOn()) { void readActivity(activityContext); void readMachine().then((fresh) => { if (fresh && health) drawVerdict(); }); } };
 statusData.watch(readBoth);
 hostData.watch(readBoth);
 // Backups says why a stale copy is stale from its app's state: drawn again as it changes.
@@ -532,8 +535,9 @@ function showCard(c) {
         drawFoot({ machine: { words: `${bytes(m.free)} free${m.power === 'battery' ? ' · on battery' : m.power === 'plugged' ? ' · plugged in' : ''}`, tone: m.low ? 'bad' : m.power === 'battery' ? 'warn' : 'ok' } });
       }
       if (lastStatus) renderTiles(lastStatus);
+      if (health) drawVerdict();
       break;
-    case 'usage': showUsage((!err && data) || []); break;
+    case 'usage': showUsage((!err && data) || []); if (health) drawVerdict(); break;
     case 'answers':
       if (c.board !== boardNo) return;
       boardAnswers = data || {};
