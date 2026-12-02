@@ -232,7 +232,9 @@
     const d = await r.json().catch(() => ({}));
     told(d);
     document.documentElement.classList.toggle('can-change', !!d.canChange);
-    document.documentElement.classList.toggle('finances', !kiosk && (d.finances === 'view' || d.finances === 'edit'));
+    // This fork hides the Finances tab on every device (Library is never on the web page): true shows it again.
+    const showFinances = false;
+    document.documentElement.classList.toggle('finances', showFinances && !kiosk && (d.finances === 'view' || d.finances === 'edit'));
     // The money card on Status: a phone allowed only it, or a wall screen allowed it or more.
     document.documentElement.classList.toggle('wallcard', d.finances === 'card' || (kiosk && (d.finances === 'view' || d.finances === 'edit')));
     const foot = document.getElementById('foot');
