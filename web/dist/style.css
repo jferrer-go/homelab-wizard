@@ -3625,10 +3625,12 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
 /* The web page as one page (screens/status.ts, drawTop): the top row in place of the side menu and the shell's bar; what
  * they led to is under Settings › General › More. Without a verdict, Home's old header and list are there as before. */
 #topRow { display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:1280px; margin:0 auto 18px; }
-#topRow[hidden] { display:none; }
+html.onepage #topRow { display:flex !important; }
 .tophome { display:flex; align-items:center; gap:10px; min-height:36px; padding:0; border:0; background:none; color:var(--text); font-size:15px; font-weight:600; }
 .tophome img { width:26px; height:26px; border-radius:7px; }
 html.onepage nav, html.onepage .shellnav, html.onepage #statusChips, html.onepage #setupOnStatus, html.onepage #status.newhome > .row.header { display:none !important; }
+/* Opened as one page (first.js), until the first answer: the old header and list never show for a moment. */
+html.homewait #status > :is(.row.header, .statusbar, #statusPanel, table.grouped, #statusOutside, #tiles) { display:none !important; }
 html.onepage main { --below-bar:0px; }
 html.onepage #status.newhome #tiles.tiles { margin:0; }
 html.onepage #status.newhome #statusMachines { margin-top:0; }

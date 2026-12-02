@@ -1247,6 +1247,39 @@ const smokes = [
     if (/Alex|@example/.test(said)) throw new Error('it says whose photos');
     if (process.env.SMOKE_SHOTS) { mkdirSync(process.env.SMOKE_SHOTS, { recursive: true }); await page.setViewportSize({ width: 1280, height: 900 }); await page.waitForTimeout(300); await page.screenshot({ path: join(process.env.SMOKE_SHOTS, 'spaces.png') }); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300); await page.screenshot({ path: join(process.env.SMOKE_SHOTS, 'spaces-phone.png') }); }
   } },
+  ...[['the old layout never shows, though the computer is slow to answer', {}], ['a verdict that fails brings the old list back', { verdict: null, verdictFails: 'the computer did not answer' }]].map(([what, more]) => ({ name: `Reopened: ${what}`, screen: 'status', phone: changes, mock: { ...machineMock, ...more }, run: async (page) => {
+    // What the device kept is put there by hand, as the other reopening checks do; each frame is looked at from the first.
+    await page.addInitScript(() => {
+      localStorage.setItem('homelab.onepage', '1');
+      const app = window.go.main.App;
+      for (const m of ['Host', 'Verdict']) { const was = app[m]; app[m] = async (...a) => { await new Promise((r) => setTimeout(r, 700)); return was(...a); }; }
+      window.__old = []; window.__frames = 0; window.__top = 0;
+      const seen = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; };
+      const look = () => {
+        if (document.querySelector('main')) {
+          window.__frames++;
+          if (seen('#topRow')) window.__top++;
+          for (const q of ['body > nav', '#shellNav', '#statusChips', '#status > .row.header', '#statusPanel', '#statusAppsHead']) if (seen(q) && !window.__old.includes(q)) window.__old.push(q);
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.reload();
+    if (more.verdictFails) {
+      await page.waitForFunction(() => !document.documentElement.classList.contains('homewait'), null, { timeout: 6000 });
+      await page.locator('#statusRows:visible, #statusPanel:visible').first().waitFor({ timeout: 3000 });
+      if (await page.locator('body > nav').isVisible()) throw new Error('the side menu is back');
+      return;
+    }
+    await page.waitForSelector('#statusStack .stackhead', { timeout: 8000 });
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ({ old: window.__old, frames: window.__frames, top: window.__top, kept: localStorage.getItem('homelab.onepage'), wait: document.documentElement.classList.contains('homewait') }));
+    if (r.frames < 5) throw new Error(`only ${r.frames} frames looked at`);
+    if (r.old.length) throw new Error(`the old layout showed: ${r.old.join(', ')}`);
+    if (r.top !== r.frames) throw new Error(`the top row was missing in ${r.frames - r.top} of ${r.frames} frames`);
+    if (r.kept !== '1' || r.wait) throw new Error(JSON.stringify(r));
+  } })),
   { name: 'One page: the top row is in place of the side menu, and More leads where it did', screen: 'status', phone: changes, mock: machineMock, run: async (page) => {
     for (const [w, h] of [[1280, 800], [1024, 720], [390, 844]]) {
       await page.setViewportSize({ width: w, height: h });

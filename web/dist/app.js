@@ -10997,8 +10997,16 @@
   var machineHealth = () => health ? { health, status: lastStatus, groups: lastStatus ? groupCounts({ status: lastStatus, catalog, health, canChange: false, page: () => {
   }, check: () => {
   } }) : [] } : null;
+  var homeAnswered = () => document.documentElement.classList.remove("homewait");
   function drawTop() {
-    const on2 = verdictOn() && !document.documentElement.classList.contains("kiosk");
+    const root = document.documentElement, kiosk = root.classList.contains("kiosk");
+    const on2 = !kiosk && (hostData.value ? verdictOn() : root.classList.contains("onepage"));
+    if (onPhone() && hostData.value && !kiosk) try {
+      if (on2) localStorage.setItem("homelab.onepage", "1");
+      else localStorage.removeItem("homelab.onepage");
+    } catch {
+    }
+    if (!on2) homeAnswered();
     document.documentElement.classList.toggle("onepage", on2);
     $("topRow").hidden = !on2;
     const atHome = $("status").classList.contains("active") && statusHere === "overview";
@@ -11036,6 +11044,7 @@
   }
   function drawVerdict() {
     drawTop();
+    if (health && lastStatus) homeAnswered();
     setHealthVerdict(health && { text: health.headline, tone: { good: "ok", look: "warn", down: "bad" }[health.verdict] });
     generalChanged();
     mountVerdict($("verdict"), $("healthBox"), { answer: health, canChange: canChangeHere(), fix: healthFix });
@@ -11062,6 +11071,7 @@
       if (now2 && !notOnPhone(e3)) showError(e3);
     }
     drawVerdict();
+    if (!health) homeAnswered();
   }
   function healthFix(c4) {
     const goes = (label, there) => ({ changes: false, label, run: () => {
