@@ -15,7 +15,17 @@ export interface HealthAnswer {
 
 /** What a fix does here: run it, or null when this page can't (its words say what to do instead). One that only goes
  * to another screen says so in label, never the action it doesn't take. */
-export type FixRunner = (check: HealthCheck) => { run: () => void | Promise<void>; changes: boolean; label?: string } | null;
+export type FixRunner = (check: HealthCheck) => { run?: () => void | Promise<void>; flow?: Flow; changes: boolean; label?: string } | null;
+
+/** An action in four parts: what will happen, the steps, what a fresh look found, and what the homelab recorded. */
+export interface Flow {
+  preview: string[];
+  cta: string;
+  steps: string[];
+  /** Does it, calling step as it moves on. ok only when a fresh read says so, never because the command ended. */
+  run: (step: (n: number) => void) => Promise<FlowResult>;
+}
+export interface FlowResult { ok: boolean; result: string[]; recorded?: string; undo?: Flow }
 
 export interface VerdictProps {
   /** Null: not read yet, or not shown here. */
@@ -50,7 +60,36 @@ export function Headline({ answer }: { answer: HealthAnswer }) {
   );
 }
 
-function CheckRow({ c, open, toggle, canChange, fix }: { c: HealthCheck; open: boolean; toggle: () => void; canChange: boolean; fix: FixRunner }) {
+interface Going { flow: Flow; at: 'preview' | 'run' | 'done'; step: number; done?: FlowResult }
+
+/** A flow in its row: the preview with its one button, then the steps, then what the fresh look found. */
+function FlowPanel({ g, start, undo, close }: { g: Going; start: () => void; undo: (f: Flow) => void; close: () => void }) {
+  if (g.at === 'preview') return (
+    <>
+      {g.flow.preview.map((l) => <p key={l}>{l}</p>)}
+      <button type="button" class="primary small" onClick={start}>{g.flow.cta}</button>
+    </>
+  );
+  if (g.at === 'run') return (
+    <ol class="flowsteps" aria-live="polite">
+      {g.flow.steps.map((s, i) => <li key={s} class={i > g.step ? 'muted' : ''}><span class="checkmark" aria-hidden="true">{i < g.step ? '✓' : i === g.step ? '…' : '○'}</span>{s}</li>)}
+    </ol>
+  );
+  const d = g.done!;
+  return (
+    <div role="status">
+      <p class={d.ok ? 'ok' : 'bad'}><span class="checkmark" aria-hidden="true">{d.ok ? '✓' : '✕'}</span> {d.ok ? 'Done and checked' : "It didn't work"}</p>
+      {d.result.map((l) => <p key={l}>{l}</p>)}
+      {d.recorded && <p class="muted">{d.recorded}</p>}
+      <div class="flowend">
+        {d.undo && <button type="button" class="btn" onClick={() => undo(d.undo!)}>Undo</button>}
+        <button type="button" class="btn" onClick={close}>OK</button>
+      </div>
+    </div>
+  );
+}
+
+function CheckRow({ c, open, toggle, canChange, fix, going, begin, start, close }: { c: HealthCheck; open: boolean; toggle: () => void; canChange: boolean; fix: FixRunner; going?: Going; begin: (f: Flow) => void; start: (f: Flow) => void; close: () => void }) {
   const [busy, setBusy] = useState(false);
   const todo = c.fix && fix(c);
   const look = !!todo && todo.changes && !canChange;
@@ -62,13 +101,14 @@ function CheckRow({ c, open, toggle, canChange, fix }: { c: HealthCheck; open: b
         <span class="checkvalue muted">{c.value}</span>
         <span class={'checkchev' + (open ? ' on' : '')} aria-hidden="true">›</span>
       </button>
-      {open && (
+      {open && going && <div class="checkmore"><FlowPanel g={going} start={() => start(going.flow)} undo={start} close={close} /></div>}
+      {open && !going && (
         <div class="checkmore">
           {c.why.map((line) => <p key={line}>{line}</p>)}
           {!c.why.length && <p>{c.state === 'ok' ? 'Nothing to do.' : c.value}</p>}
           {look && <p class="muted">This device can only look.</p>}
           {c.fix && todo && !look && (
-            <button type="button" class="primary small" disabled={busy} onClick={async () => { setBusy(true); try { await todo.run(); } finally { setBusy(false); } }}>
+            <button type="button" class="primary small" disabled={busy} onClick={async () => { if (todo.flow) { begin(todo.flow); return; } setBusy(true); try { await todo.run?.(); } finally { setBusy(false); } }}>
               {busy ? 'Working…' : todo.label || c.fix.label}
             </button>
           )}
@@ -78,8 +118,26 @@ function CheckRow({ c, open, toggle, canChange, fix }: { c: HealthCheck; open: b
   );
 }
 
+// How many flows run now: the list isn't read again by itself meanwhile (screens/status.ts), so a flow's row stays put.
+let flowing = 0;
+export const flowRunning = () => flowing > 0;
+let flowEnded = () => {};
+/** Called as each flow ends, to read the checks again. */
+export const onFlowEnded = (f: () => void) => { flowEnded = f; };
+
 function Drawer({ answer, canChange, fix }: { answer: HealthAnswer; canChange: boolean; fix: FixRunner }) {
   const [open, setOpen] = useState('');
+  // Kept here, by check, so a flow carries on and its result stays while its row is folded or the list is closed.
+  const [goings, setGoings] = useState<Record<string, Going | undefined>>({});
+  const set = (id: string, g?: Going) => setGoings((all) => ({ ...all, [id]: g }));
+  const start = async (id: string, flow: Flow) => {
+    set(id, { flow, at: 'run', step: 0 });
+    flowing++;
+    let done: FlowResult;
+    try { done = await flow.run((step) => set(id, { flow, at: 'run', step })); } catch (e) { done = { ok: false, result: [String((e as Error)?.message || e)] }; } finally { flowing--; }
+    set(id, { flow, at: 'done', step: flow.steps.length, done });
+    flowEnded();
+  };
   return (
     <Sheet id={sheetId} titleId="healthTitle" onClose={() => setOpen('')}>
       <div class="healthhead">
@@ -87,7 +145,8 @@ function Drawer({ answer, canChange, fix }: { answer: HealthAnswer; canChange: b
         <button type="button" class="btn" onClick={closeSheet}>Close</button>
       </div>
       <ul class="checks">
-        {answer.checks.map((c) => <CheckRow key={c.id} c={c} open={open === c.id} toggle={() => setOpen(open === c.id ? '' : c.id)} canChange={canChange} fix={fix} />)}
+        {answer.checks.map((c) => <CheckRow key={c.id} c={c} open={open === c.id} toggle={() => setOpen(open === c.id ? '' : c.id)} canChange={canChange} fix={fix}
+          going={goings[c.id]} begin={(flow) => set(c.id, { flow, at: 'preview', step: 0 })} start={(flow) => void start(c.id, flow)} close={() => set(c.id)} />)}
       </ul>
     </Sheet>
   );
