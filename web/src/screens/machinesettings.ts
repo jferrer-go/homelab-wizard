@@ -1,5 +1,6 @@
 // The web page's Settings › General, where Home opens with the verdict: read-only facts, each from what the homelab
-// already reads. What can't be read has no row. A watched app group has no switch: the homelab can't turn one off.
+// already reads. What can't be read has no row. A watched group's switch turns its checks and
+// alerts on or off, never its containers.
 import type { HealthAnswer } from '../status/Verdict';
 import { type Fact, type FactSection } from '../settings/MachineSettings';
 import { ago, never } from '../format';
@@ -14,6 +15,8 @@ export interface MachineSettingsContext {
   backups?: backup.Overview;
   jobs?: duplicati.Job[];
   openZone: () => void;
+  /** Turns a watched group on or off; none on a device that only looks. */
+  watch?: (project: string, on: boolean) => Promise<boolean>;
 }
 
 const many = (n: number, one: string, more = one + 's') => `${n} ${n === 1 ? one : more}`;
@@ -27,6 +30,9 @@ export function machineSections(c: MachineSettingsContext): FactSection[] {
   const least = Math.min(...versions), most = Math.max(...versions);
   const test = [c.backups?.restoreTest?.lastTest, c.backups?.restoreTest?.lastKopiaTest].filter((t): t is string => !never(t)).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
   const offsite = check('offsite');
+  const watched = (label: string, project: string, on: boolean, value: string): Fact => (c.watch
+    ? { label, value, sub: on ? `${value}. Off stops its checks and alerts, not its apps.` : `${value}. No checks or alerts.`, toggle: { on, set: (to) => c.watch!(project, to) } }
+    : { label, value });
   return [
     { id: 'factMachine', title: 'This machine', facts: [
       ...fact('Address', location.host), ...fact('Time zone', c.zone, c.openZone), ...fact('Version', c.version),
@@ -39,6 +45,9 @@ export function machineSections(c: MachineSettingsContext): FactSection[] {
       ...fact('Last restore test', c.backups && (test ? ago(test) : 'Never')),
     ] },
     { id: 'factGroups', title: 'App groups', facts: c.groups.map((g) => ({ label: g.label, value: many(g.count, 'app') })) },
-    { id: 'factWatched', title: 'Watched only', facts: (c.status?.outside || []).map((v) => ({ label: v.name, value: many(v.containers.length, 'container') })) },
+    { id: 'factWatched', title: 'Watched only', facts: [
+      ...(c.status?.outside || []).map((v) => watched(v.name, v.project, true, many(v.containers.length, 'container'))),
+      ...(c.status?.outsideOff || []).map((v) => watched(v.name, v.project, false, `Off since ${soon(v.since)}`)),
+    ] },
   ];
 }

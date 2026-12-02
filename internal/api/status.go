@@ -207,8 +207,11 @@ func statusOf(ctx context.Context, c *catalog.Catalog, containers []docker.Conta
 	})
 	st.Updates = updates.Get(env)
 	if c.Root != "" {
-		if stacks, err := outside.Load(c.Root); err == nil && len(stacks) > 0 {
-			st.Outside = outside.Views(stacks, containers)
+		if stacks, off, err := outside.Watched(c.Root); err == nil {
+			if len(stacks) > 0 {
+				st.Outside = outside.Views(stacks, containers)
+			}
+			st.OutsideOff = off
 		}
 	}
 	return st

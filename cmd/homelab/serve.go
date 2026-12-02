@@ -32,6 +32,7 @@ import (
 	"github.com/Snooper42/homelab-wizard/internal/history"
 	"github.com/Snooper42/homelab-wizard/internal/host"
 	"github.com/Snooper42/homelab-wizard/internal/notify"
+	"github.com/Snooper42/homelab-wizard/internal/outside"
 	"github.com/Snooper42/homelab-wizard/internal/people"
 	"github.com/Snooper42/homelab-wizard/internal/procattr"
 	"github.com/Snooper42/homelab-wizard/internal/savings"
@@ -1186,6 +1187,26 @@ func (h *homelab) phoneMethods() map[string]companion.Method {
 				h.record("settings", "", whoAsked(ctx), history.SettingsChanged(values))
 			}
 			return v, nil, nil
+		}},
+		// Watching a stack run outside the homelab, on or off: its checks and
+		// alerts only. Its containers are never touched, and only a stack
+		// listed in data/outside.json has a switch.
+		"SetOutsideWatched": {Change: true, Call: func(ctx context.Context, args []json.RawMessage) (any, []string, error) {
+			var project string
+			var on *bool
+			if len(args) < 2 || json.Unmarshal(args[0], &project) != nil || json.Unmarshal(args[1], &on) != nil || on == nil {
+				return nil, nil, errors.New("SetOutsideWatched takes a stack's project and true or false")
+			}
+			name, err := outside.SetWatched(root, project, *on, time.Now())
+			if err != nil {
+				return nil, nil, err
+			}
+			said := "Stopped watching " + name
+			if *on {
+				said = "Watching " + name + " again"
+			}
+			h.record("settings", "", whoAsked(ctx), said)
+			return nil, nil, nil
 		}},
 		"SetUpdatesPaused": {Change: true, Call: func(ctx context.Context, args []json.RawMessage) (any, []string, error) {
 			var paused bool

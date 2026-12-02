@@ -295,6 +295,9 @@ type Status struct {
 	// updates any of them. None when the file is missing or can't be read
 	// (the watchdog says what is wrong with it).
 	Outside []outside.View `json:"outside,omitempty"`
+	// OutsideOff are the listed stacks whose watching is turned off
+	// (SetOutsideWatched): not in Outside, not checked, no alerts.
+	OutsideOff []outside.Unwatched `json:"outsideOff,omitempty"`
 }
 
 // Reading is a Status and when it was read. The agent keeps its last one,

@@ -424,6 +424,13 @@ statusData.watch(drawStatus);
 let health: HealthAnswer | null = null;
 let healthAt = 0;
 const canChangeHere = () => !onPhone() || document.documentElement.classList.contains('can-change');
+/** Turns a watched group's checks on or off, then reads Status and the verdict afresh: what shows is what was read. */
+export async function watchOutside(project: string, on: boolean): Promise<boolean> {
+  try { await (go() as any).SetOutsideWatched(project, on); } catch (e) { showError(e); return false; }
+  await loadStatus();
+  await readHealth(true);
+  return true;
+}
 /** What Settings › General says with, on the web page where the verdict is on; null otherwise. */
 export const machineHealth = () => (health ? { health, status: lastStatus, groups: lastStatus ? groupCounts({ status: lastStatus, catalog, health, canChange: false, page: () => {}, check: () => {} }) : [] } : null);
 function drawVerdict() {
