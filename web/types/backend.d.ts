@@ -27,6 +27,7 @@ declare namespace api {
     macApp?: boolean;
     phone?: string;
     replaces?: string[];
+    coveredBy?: string;
   }
   interface AppStatus {
     id: string;
@@ -41,6 +42,7 @@ declare namespace api {
     startedBy?: string;
     updatedAt?: string;
     held?: boolean;
+    coveredBy?: string;
     updateDays?: string[];
     quiet?: boolean;
     pinned?: boolean;

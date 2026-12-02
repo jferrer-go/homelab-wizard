@@ -113,7 +113,7 @@ func statusOf(ctx context.Context, c *catalog.Catalog, containers []docker.Conta
 		if a.Internal() && !all {
 			continue
 		}
-		s := AppStatus{ID: a.ID, Name: a.Name()}
+		s := AppStatus{ID: a.ID, Name: a.Name(), CoveredBy: c.Covered[a.ID]}
 		if n := a.Native(); n != nil {
 			// The phone companion, turned off in Settings: nothing to show.
 			if a.ID == "homelab-companion" && strings.EqualFold(env["PHONE_COMPANION"], "false") {
@@ -156,7 +156,9 @@ func statusOf(ctx context.Context, c *catalog.Catalog, containers []docker.Conta
 					continue
 				}
 				s.State = "missing"
-				st.Missing++
+				if c.Covered[a.ID] == "" {
+					st.Missing++
+				}
 			}
 		}
 		if domainName != "" && a.HasWeb() && !a.Internal() && !a.Local() {
