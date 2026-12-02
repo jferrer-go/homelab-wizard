@@ -23,12 +23,16 @@ export interface MachineContext {
 /** A sample comes every 5 minutes; asked again no sooner. */
 const every = 5 * 60000;
 let day: usage.History | null = null, week: usage.History | null = null, readAt = 0;
+/** What everyone's photos take together, as the nightly backup read it: only the sum is kept, never whose. */
+let photos = 0;
 
 /** Reads the last day and week again when due; true when there is something new to draw. */
 export async function readMachine(): Promise<boolean> {
   if (Date.now() - readAt < every) return false;
   readAt = Date.now();
-  const [d, w] = await Promise.all([go().UsageHistory(1).catch(() => null), go().UsageHistory(7).catch(() => null)]);
+  const [d, w, kept] = await Promise.all([go().UsageHistory(1).catch(() => null), go().UsageHistory(7).catch(() => null),
+    go().Storage().then((r) => (r?.photos || []).reduce((n, p) => n + p.bytes, 0), () => null)]);
+  if (kept !== null) photos = kept;
   day = d || day; week = w || week;
   return true;
 }
@@ -62,6 +66,7 @@ export function drawMachine(ctx: MachineContext | null) {
   const backups = health.checks.find((c) => ['restore-tested', 'offsite', 'backups'].includes(c.id) && (c.state === 'warn' || c.state === 'bad'));
   mountMachine($('statusMachines'), {
     disk: f.total ? { free: f.free, total: f.total, low: f.low } : null,
+    photos,
     space: (ctx.storage?.apps || []).filter((a) => a.bytes > 0).sort((a, b) => b.bytes - a.bytes).map((a) => ({ name: name(a.app), value: a.bytes, text: bytes(a.bytes) })),
     spaceWhen: ago(ctx.storage?.when), memory: f.memory, memUsed: stats.length ? sum(memBars) : null, memBars,
     cores: f.cores, cpu: stats.length ? sum(cpuBars) : null, cpuBars, day: span(day, cores), week: span(week, cores),

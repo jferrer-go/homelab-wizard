@@ -3510,10 +3510,13 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
 .checkmore .checkmark { display:inline-block; }
 .activity { margin-top:28px; }
 #statusActivity h2 { margin:0 0 6px; padding:0; font-size:17px; font-weight:600; text-transform:none; letter-spacing:0; color:var(--text); }
-.actrow { min-height:44px; font-size:13px; }
+.actrow { min-height:36px; font-size:12px; }
+.activity .checkmore { font-size:12px; }
+.activity .checkchev { font-size:16px; height:16px; line-height:16px; }
 .activity .earlier { min-height:44px; }
 .flowend { display:flex; flex-wrap:wrap; gap:10px; }
 @media (max-width:760px) {
+  .actrow { min-height:44px; }
   #healthSheet.panel.sheet:not([hidden]) { left:0; right:0; top:auto; bottom:0; width:auto; max-height:calc(82vh / var(--zoom, 1)); border-radius:18px 18px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
   #healthSheet .healthhead .btn, #healthSheet .checkmore button { min-height:44px; }
   html.companion #status:not([data-part]) > #verdict { order:-2; }

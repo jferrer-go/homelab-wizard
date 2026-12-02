@@ -12,6 +12,8 @@ export interface MachineProps {
   disk: { free: number; total: number; low: boolean } | null;
   /** Each app's folder as the nightly backup measured it, biggest first; and when, in words. */
   space: Bar[];
+  /** What Immich's photos and videos take together; 0 when not known. */
+  photos: number;
   spaceWhen: string;
   /** The machine's memory in bytes; none where it can't be told. */
   memory?: number;
@@ -72,8 +74,12 @@ function Details({ kind, p }: { kind: Kind; p: MachineProps }) {
       <p>{bytes(p.disk.free)} free of {bytes(p.disk.total)}.</p>
       <Meter part={(p.disk.total - p.disk.free) / p.disk.total} kind="storage" />
       {p.backups && <button type="button" class="stackcheck" onClick={() => { sheet(true); p.check(p.backups!.id); }}><span>Backups need a look</span><span aria-hidden="true">›</span></button>}
-      <Bars title="App data folders" list={p.space} kind="storage" />
-      {p.space.length > 0 && <p class="muted">Measured {p.spaceWhen}. Photos, media and everything else on the disk are not in this list.</p>}
+      {(p.photos > 0 || p.space.length > 0) && <Bars title="What the homelab measured" list={[
+        ...(p.photos ? [{ name: 'Photos (Immich)', value: p.photos, text: bytes(p.photos) }] : []),
+        ...(p.space.length ? [{ name: 'App data', value: p.space.reduce((n, b) => n + b.value, 0), text: bytes(p.space.reduce((n, b) => n + b.value, 0)) }] : []),
+      ]} kind="storage" />}
+      <Bars title="Biggest app data folders" list={p.space} kind="storage" />
+      {(p.photos > 0 || p.space.length > 0) && <p class="muted">Measured {p.spaceWhen}. Media, Docker’s images and everything else on the disk are not measured.</p>}
     </>
   );
   if (kind === 'memory') return (

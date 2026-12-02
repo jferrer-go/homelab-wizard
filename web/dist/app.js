@@ -9058,7 +9058,7 @@
     ] }) : /* @__PURE__ */ a3("span", { class: "antwho", children: "Not read yet" });
     const used = disk2 && disk2.total ? Math.min(100, Math.max(1, Math.round(100 * (1 - disk2.free / disk2.total)))) : 0;
     const folders = (storage?.apps || []).reduce((s3, f4) => s3 + f4.bytes, 0);
-    const photos = (storage?.photos || []).reduce((s3, p3) => s3 + p3.bytes, 0);
+    const photos2 = (storage?.photos || []).reduce((s3, p3) => s3 + p3.bytes, 0);
     return /* @__PURE__ */ a3("div", { class: "antpage", children: [
       trail2 && /* @__PURE__ */ a3(Crumbs, { trail: trail2, here: "Analytics" }),
       /* @__PURE__ */ a3("div", { class: "row header", children: /* @__PURE__ */ a3("div", { children: /* @__PURE__ */ a3("h1", { children: "Analytics" }) }) }),
@@ -9102,7 +9102,7 @@
             " ",
             /* @__PURE__ */ a3("span", { class: "muted", children: "free" })
           ] }) : "—" }),
-          /* @__PURE__ */ a3("div", { class: "antline muted", children: /* @__PURE__ */ a3("span", { class: "antwho", children: folders ? `The apps' data ${formatDisk(folders)}${photos ? ` · photos ${formatDisk(photos)}` : ""}` : disk2 ? `${formatDisk(disk2.total - disk2.free)} used` : "Not read yet" }) }),
+          /* @__PURE__ */ a3("div", { class: "antline muted", children: /* @__PURE__ */ a3("span", { class: "antwho", children: folders ? `The apps' data ${formatDisk(folders)}${photos2 ? ` · photos ${formatDisk(photos2)}` : ""}` : disk2 ? `${formatDisk(disk2.total - disk2.free)} used` : "Not read yet" }) }),
           /* @__PURE__ */ a3("div", { class: "antfoot", children: disk2?.total ? /* @__PURE__ */ a3("div", { class: "antbar", role: "img", "aria-label": `${used}% used`, children: /* @__PURE__ */ a3("span", { style: { width: `${used}%` } }) }) : /* @__PURE__ */ a3("span", { class: "antempty" }) })
         ] })
       ] }),
@@ -10040,11 +10040,15 @@
         /* @__PURE__ */ a3("span", { children: "Backups need a look" }),
         /* @__PURE__ */ a3("span", { "aria-hidden": "true", children: "›" })
       ] }),
-      /* @__PURE__ */ a3(Bars, { title: "App data folders", list: p3.space, kind: "storage" }),
-      p3.space.length > 0 && /* @__PURE__ */ a3("p", { class: "muted", children: [
+      (p3.photos > 0 || p3.space.length > 0) && /* @__PURE__ */ a3(Bars, { title: "What the homelab measured", list: [
+        ...p3.photos ? [{ name: "Photos (Immich)", value: p3.photos, text: bytes(p3.photos) }] : [],
+        ...p3.space.length ? [{ name: "App data", value: p3.space.reduce((n3, b) => n3 + b.value, 0), text: bytes(p3.space.reduce((n3, b) => n3 + b.value, 0)) }] : []
+      ], kind: "storage" }),
+      /* @__PURE__ */ a3(Bars, { title: "Biggest app data folders", list: p3.space, kind: "storage" }),
+      (p3.photos > 0 || p3.space.length > 0) && /* @__PURE__ */ a3("p", { class: "muted", children: [
         "Measured ",
         p3.spaceWhen,
-        ". Photos, media and everything else on the disk are not in this list."
+        ". Media, Docker’s images and everything else on the disk are not measured."
       ] })
     ] });
     if (kind === "memory") return /* @__PURE__ */ a3($2, { children: [
@@ -10097,10 +10101,16 @@
   var day3 = null;
   var week = null;
   var readAt = 0;
+  var photos = 0;
   async function readMachine() {
     if (Date.now() - readAt < every2) return false;
     readAt = Date.now();
-    const [d3, w3] = await Promise.all([go().UsageHistory(1).catch(() => null), go().UsageHistory(7).catch(() => null)]);
+    const [d3, w3, kept5] = await Promise.all([
+      go().UsageHistory(1).catch(() => null),
+      go().UsageHistory(7).catch(() => null),
+      go().Storage().then((r3) => (r3?.photos || []).reduce((n3, p3) => n3 + p3.bytes, 0), () => null)
+    ]);
+    if (kept5 !== null) photos = kept5;
     day3 = d3 || day3;
     week = w3 || week;
     return true;
@@ -10134,6 +10144,7 @@
     const backups = health2.checks.find((c4) => ["restore-tested", "offsite", "backups"].includes(c4.id) && (c4.state === "warn" || c4.state === "bad"));
     mountMachine($("statusMachines"), {
       disk: f4.total ? { free: f4.free, total: f4.total, low: f4.low } : null,
+      photos,
       space: (ctx.storage?.apps || []).filter((a4) => a4.bytes > 0).sort((a4, b) => b.bytes - a4.bytes).map((a4) => ({ name: name(a4.app), value: a4.bytes, text: bytes(a4.bytes) })),
       spaceWhen: ago(ctx.storage?.when),
       memory: f4.memory,

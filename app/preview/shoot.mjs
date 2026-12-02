@@ -1220,6 +1220,21 @@ const smokes = [
     await page.waitForSelector('#factBackups', { timeout: 5000 });
     if ((await page.innerText('#factMachine')).includes('Time zone')) throw new Error('a time zone nobody read');
   } },
+  { name: 'Machine cards: Storage lists the photos together, and Activity is small', screen: 'status', phone: changes, mock: { ...machineMock, history: undefined, storage: { when: hoursAgo(9), apps: [{ app: 'vikunja', bytes: 9e6 }, { app: 'mealie', bytes: 4e6 }], photos: [{ name: 'Alex Example', email: 'alex@example.com', bytes: 300e9 }, { name: 'Sam', email: 'sam@example.com', bytes: 54e9 }] } }, run: async (page) => {
+    await page.waitForSelector('#statusMachines .machinecard', { timeout: 8000 });
+    await openMachine(page, 'Storage');
+    await page.waitForSelector('#machineSheet li:has-text("Photos (Immich)")', { timeout: 5000 });
+    const said = await page.innerText('body');
+    if (/Alex|Sam\b|@example/.test(said)) throw new Error('it says whose photos');
+    await assertStackSheet(page, 'machineSheet');
+    if (process.env.SMOKE_SHOTS) { mkdirSync(process.env.SMOKE_SHOTS, { recursive: true }); await page.screenshot({ path: join(process.env.SMOKE_SHOTS, 'storage.png') }); }
+    await page.click('#machineSheet button:text-is("Close")');
+    await page.waitForSelector('.actrow', { timeout: 5000 });
+    const size = await page.$$eval('.actrow .checklabel, .actrow .checkvalue', (l) => l.map((e) => parseFloat(getComputedStyle(e).fontSize)));
+    if (!size.length || size.some((n) => n > 12.5)) throw new Error('Activity text: ' + size);
+    await page.locator('.activity').scrollIntoViewIfNeeded();
+    if (process.env.SMOKE_SHOTS) await page.screenshot({ path: join(process.env.SMOKE_SHOTS, 'activity.png') });
+  } },
   { name: 'One page: the top row is in place of the side menu, and More leads where it did', screen: 'status', phone: changes, mock: machineMock, run: async (page) => {
     for (const [w, h] of [[1280, 800], [1024, 720], [390, 844]]) {
       await page.setViewportSize({ width: w, height: h });
