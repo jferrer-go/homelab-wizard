@@ -469,13 +469,14 @@ export function moreItems(): MoreItem[] {
 }
 function drawVerdict() {
   drawTop();
-  if (health && lastStatus) homeAnswered();
   setHealthVerdict(health && { text: health.headline, tone: ({ good: 'ok', look: 'warn', down: 'bad' } as const)[health.verdict] });
   generalChanged();
   mountVerdict($('verdict'), $('healthBox'), { answer: health, canChange: canChangeHere(), fix: healthFix });
   // The Stack takes the app list's place; without an answer, or while Status can't be read, the list is there as before.
   drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), cores: phoneMachine?.cores, watch: lastWatch, copies: backupsData.value?.copies, page: (id) => pageOpener.open(id), check: showCheck, find: (text) => pickStatusPart('find', text) } : null);
   drawMachine(health && lastStatus ? { health, facts: phoneMachine, stats: lastStats, storage: lastStorage, catalog, check: showCheck, paused: !!lastStatus.updates?.paused, onPause: pauseFrom } : null);
+  // Last: the machine's cards take the old ones' place only with its facts (or without them, once they can't be read).
+  if (health && lastStatus && machineIn) homeAnswered();
 }
 // Only the companion serves it: the desktop app has no Verdict.
 const verdictOn = () => onPhone() && !!(hostData.value?.i as any)?.verdict;
@@ -522,6 +523,7 @@ export function loadStatus() { return statusData.load(); }
 let boardNo = 0; // the latest board asked for
 /** The computer's free space and power, on a phone (the machine card), for This machine; null until read, or from a computer that doesn't send it. */
 let phoneMachine: MachineFacts | null = null;
+let machineIn = false; // its facts have come, or could not be read
 let machineAt = 0; // when the computer last asked for the machine card
 let boardStatus: api.Status | null = null; // its Status, once in
 let boardFailed = false; // its Status could not be read
@@ -578,6 +580,7 @@ function showCard(c) {
     case 'storage': lastStorage = err ? null : data; if (statusHere === 'analytics') drawStatusPart(); break;
     case 'machine':
       phoneMachine = err ? null : data;
+      machineIn = true;
       // The web page's foot says what the computer's does: its free space and power, with how it is.
       if (onPhone() && phoneMachine?.total) {
         const m = phoneMachine;

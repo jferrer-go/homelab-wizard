@@ -1253,13 +1253,16 @@ const smokes = [
       localStorage.setItem('homelab.onepage', '1');
       const app = window.go.main.App;
       for (const m of ['Host', 'Verdict']) { const was = app[m]; app[m] = async (...a) => { await new Promise((r) => setTimeout(r, 700)); return was(...a); }; }
+      // The machine's facts come last, as they can from a real computer.
+      const on = window.runtime.EventsOn;
+      window.runtime.EventsOn = (name, fn) => on(name, name === 'status:card' ? (c) => (c.name === 'machine' ? setTimeout(() => fn(c), 1500) : fn(c)) : fn);
       window.__old = []; window.__frames = 0; window.__top = 0;
       const seen = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; };
       const look = () => {
         if (document.querySelector('main')) {
           window.__frames++;
           if (seen('#topRow')) window.__top++;
-          for (const q of ['body > nav', '#shellNav', '#statusChips', '#status > .row.header', '#statusPanel', '#statusAppsHead']) if (seen(q) && !window.__old.includes(q)) window.__old.push(q);
+          for (const q of ['body > nav', '#shellNav', '#statusChips', '#status > .row.header', '#statusPanel', '#statusRows', '#statusAppsHead', '#tiles .ovcard', '#statusOutside']) if (seen(q) && !window.__old.includes(q)) window.__old.push(q);
         }
         requestAnimationFrame(look);
       };
@@ -1273,6 +1276,7 @@ const smokes = [
       return;
     }
     await page.waitForSelector('#statusStack .stackhead', { timeout: 8000 });
+    await page.waitForSelector('#statusMachines .machinecard', { timeout: 8000 });
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => ({ old: window.__old, frames: window.__frames, top: window.__top, kept: localStorage.getItem('homelab.onepage'), wait: document.documentElement.classList.contains('homewait') }));
     if (r.frames < 5) throw new Error(`only ${r.frames} frames looked at`);
