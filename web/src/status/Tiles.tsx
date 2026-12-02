@@ -21,7 +21,7 @@ function Square({ tone, words }: { tone: string; words?: string }) {
 
 /** A strip of squares, oldest first, with what it spans under it: padded at the start to `slots` with empty outlines (a
  * night not had yet), so two weeks are fourteen squares of one size whatever the days so far (the owner, Nov 28). */
-function Strip({ squares, slots, label, from, to }: { squares: { key: string; tone: string; words?: string }[]; slots: number; label: string; from: string; to: string }) {
+export function Strip({ squares, slots, label, from, to }: { squares: { key: string; tone: string; words?: string }[]; slots: number; label: string; from: string; to: string }) {
   const pad = Math.max(0, slots - squares.length);
   return (
     <span class="ovstrip">

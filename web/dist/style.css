@@ -3606,3 +3606,14 @@ html.companion main > .screen { max-width:100%; overflow-x:clip; }
   .machinepill { min-height:44px; }
   html.companion #status:not([data-part]) > #machinePill { order:-3; }
 }
+
+/* How an app has been, in its drawer (status/AppTiles.tsx). */
+.apppast { display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+.apppast .machineline { height:56px; }
+.apppast .machinepeak { margin:4px 0 0; }
+.apppast .seg { align-self:flex-start; }
+.appup p { margin:0 0 6px; }
+.appfacts { margin:4px 0 0; }
+.appfacts > div { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--line); }
+.appfacts dd { margin:0; text-align:right; }
+@media (max-width:760px) { #stackSheet .seg button { min-height:44px; } }

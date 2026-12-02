@@ -9794,6 +9794,50 @@
     return null;
   }
 
+  // web/src/status/Plot.tsx
+  var share2 = (v3) => v3 >= 10 ? `${Math.round(v3)}%` : v3 >= 0.1 || v3 === 0 ? `${v3.toFixed(1)}%` : "under 0.1%";
+  function Line({ values, kind, w: w3, h: h3, top, label }) {
+    if (values.length < 2) return null;
+    const max = top || Math.max(...values) * 1.15 || 1;
+    const pts = values.map((v3, i3) => `${(i3 / (values.length - 1) * w3).toFixed(1)},${(h3 - 1 - Math.min(v3, max) / max * (h3 - 2)).toFixed(1)}`).join(" ");
+    return /* @__PURE__ */ a3("svg", { class: "machineline " + kind, viewBox: `0 0 ${w3} ${h3}`, preserveAspectRatio: "none", role: label ? "img" : void 0, "aria-label": label, "aria-hidden": label ? void 0 : "true", children: [
+      /* @__PURE__ */ a3("polygon", { class: "area", points: `0,${h3} ${pts} ${w3},${h3}` }),
+      /* @__PURE__ */ a3("polyline", { class: "line", points: pts, "vector-effect": "non-scaling-stroke" })
+    ] });
+  }
+  var useSpan = () => d2("day");
+  var Spans = ({ span: span2, pick }) => /* @__PURE__ */ a3(Segmented, { label: "How far back", value: span2, options: [["day", "24 hours"], ["week", "7 days"]], pick });
+  function Plot({ kind, h: h3, title: title2 }) {
+    const values = (kind === "cpu" ? h3?.cpu : h3?.mem) || [];
+    const text2 = (v3) => kind === "cpu" ? share2(v3) : bytes(v3);
+    const [at2, setAt] = d2(null);
+    const on2 = at2 !== null && at2 < values.length ? at2 : null;
+    const move = (e3) => {
+      const r3 = e3.currentTarget.getBoundingClientRect();
+      setAt(Math.max(0, Math.min(values.length - 1, Math.round((e3.clientX - r3.left) / r3.width * (values.length - 1)))));
+    };
+    const when3 = (t3) => new Date(t3).toLocaleString(void 0, { weekday: "short", hour: "numeric", minute: "2-digit" });
+    if (values.length < 2) return /* @__PURE__ */ a3("p", { class: "muted", children: [
+      title2 ? `${title2}: nothing` : "Nothing",
+      " recorded yet."
+    ] });
+    return /* @__PURE__ */ a3($2, { children: [
+      /* @__PURE__ */ a3("p", { class: "machinepeak", children: [
+        title2 && /* @__PURE__ */ a3("span", { children: [
+          title2,
+          " "
+        ] }),
+        /* @__PURE__ */ a3("strong", { children: text2(on2 === null ? Math.max(...values) : values[on2]) }),
+        " ",
+        /* @__PURE__ */ a3("span", { class: "muted", children: on2 === null ? "at most" : when3(h3.at[on2]) })
+      ] }),
+      /* @__PURE__ */ a3("div", { class: "machineplot", onPointerMove: move, onPointerDown: move, onPointerLeave: () => setAt(null), children: [
+        /* @__PURE__ */ a3(Line, { values, kind, w: 420, h: 80, label: `${title2 ? title2 + ": " : ""}${text2(values[values.length - 1])} last, ${text2(Math.max(...values))} at most` }),
+        on2 !== null && /* @__PURE__ */ a3("span", { class: "machinehair", style: { left: `${on2 / (values.length - 1) * 100}%` } })
+      ] })
+    ] });
+  }
+
   // web/src/status/AppTiles.tsx
   var sheetId2 = "stackSheet";
   var sheet = (hidden3) => {
@@ -9807,6 +9851,44 @@
       /* @__PURE__ */ a3("span", { class: "waytag", children: w3.tag }),
       w3.here ? /* @__PURE__ */ a3("button", { type: "button", class: "linkbtn wayurl", onClick: () => open5(w3.url), children: /* @__PURE__ */ a3(Address, { text: w3.text }) }) : /* @__PURE__ */ a3("span", { class: "wayurl muted", children: /* @__PURE__ */ a3(Address, { text: w3.text }) }),
       /* @__PURE__ */ a3("button", { type: "button", class: "btn", "aria-label": `Copy ${w3.text}`, onClick: () => copy(w3.url).then(() => setDone("Copied"), () => setDone("Couldn't copy")), children: done2 || "Copy" })
+    ] });
+  }
+  var dayTone = (d3) => !d3.all ? "none" : d3.ok === d3.all ? "ok" : d3.ok ? "warn" : "bad";
+  var dayName = (date) => (/* @__PURE__ */ new Date(`${date}T12:00:00`)).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" });
+  function Past({ t: t3, p: p3 }) {
+    const [span2, pick] = useSpan();
+    const use = t3.use(), h3 = span2 === "day" ? use.day : use.week;
+    const ok = (t3.up?.days || []).reduce((n3, d3) => n3 + d3.ok, 0), all = (t3.up?.days || []).reduce((n3, d3) => n3 + d3.all, 0);
+    return /* @__PURE__ */ a3("div", { class: "apppast", children: [
+      t3.up && all > 0 && /* @__PURE__ */ a3("div", { class: "appup", children: [
+        /* @__PURE__ */ a3("p", { children: [
+          "Passed ",
+          ok === all ? "all" : ok.toLocaleString(),
+          " ",
+          ok === all ? "" : "of ",
+          all.toLocaleString(),
+          " checks"
+        ] }),
+        /* @__PURE__ */ a3(
+          Strip,
+          {
+            slots: 14,
+            from: "14 days ago",
+            to: "Today",
+            label: `The last two weeks: passed ${ok} of ${all} checks`,
+            squares: t3.up.days.map((d3) => ({ key: d3.date, tone: dayTone(d3), words: `${dayName(d3.date)}: ${d3.all ? `${d3.ok} of ${d3.all} checks passed` : "not checked"}` }))
+          }
+        )
+      ] }),
+      use.mixed ? /* @__PURE__ */ a3("p", { class: "muted", children: "Its processor and memory are recorded together with another app of the same name, so they aren’t shown." }) : (use.day || use.week) && /* @__PURE__ */ a3($2, { children: [
+        /* @__PURE__ */ a3(Spans, { span: span2, pick }),
+        /* @__PURE__ */ a3(Plot, { kind: "cpu", title: p3.cores ? "Processor, of all cores" : "Processor, of one core", h: h3 }, "c" + span2),
+        /* @__PURE__ */ a3(Plot, { kind: "memory", title: "Memory", h: h3 }, "m" + span2)
+      ] }),
+      t3.facts.length > 0 && /* @__PURE__ */ a3("dl", { class: "appfacts", children: t3.facts.map((f4) => /* @__PURE__ */ a3("div", { children: [
+        /* @__PURE__ */ a3("dt", { class: "muted", children: f4.label }),
+        /* @__PURE__ */ a3("dd", { children: f4.value })
+      ] }, f4.label)) })
     ] });
   }
   function AppDrawer({ t: t3, p: p3 }) {
@@ -9833,6 +9915,7 @@
       ] }),
       t3.what && /* @__PURE__ */ a3("p", { children: t3.what }),
       t3.ways.length ? /* @__PURE__ */ a3("ul", { class: "ways", children: t3.ways.map((w3) => /* @__PURE__ */ a3(WayRow, { w: w3, copy: p3.copy, open: p3.open }, w3.url)) }) : !t3.watched && /* @__PURE__ */ a3("p", { class: "muted", children: "No web page. It works in the background." }),
+      /* @__PURE__ */ a3(Past, { t: t3, p: p3 }),
       going ? /* @__PURE__ */ a3("div", { class: "checkmore", children: /* @__PURE__ */ a3(FlowPanel, { g: going, start: () => void runFlow(going.flow, setGoing), undo: (f4) => void runFlow(f4, setGoing), close: () => setGoing(void 0) }) }) : /* @__PURE__ */ a3("div", { class: "flowend stackacts", children: [
         best && /* @__PURE__ */ a3("button", { type: "button", class: "primary small", onClick: () => p3.open(best.url), children: "Open" }),
         t3.act && p3.canChange && /* @__PURE__ */ a3("button", { type: "button", class: "btn", onClick: () => setGoing({ flow: t3.act.flow(), at: "preview", step: 0 }), children: t3.act.label }),
@@ -9881,114 +9964,13 @@
   }
   var sinceText = (since) => since ? `Started ${startedText(since)}` : "Running";
 
-  // web/src/screens/apptiles.ts
-  var local = (host2) => ["localhost", "127.0.0.1", "[::1]", "::1"].includes(host2);
-  function wayTag(host2, machine, away2) {
-    const n3 = host2.split(".").map(Number);
-    if (local(host2)) return machine;
-    if (host2.endsWith(".ts.net") || n3[0] === 100 && n3[1] >= 64 && n3[1] <= 127) return "Tailscale";
-    if (n3[0] === 10 || n3[0] === 192 && n3[1] === 168 || n3[0] === 172 && n3[1] >= 16 && n3[1] <= 31 || host2.endsWith(".local")) return "Home network";
-    return away2 ? "Public" : "Web address";
-  }
-  function waysOf(a4, word, viewer = location.hostname) {
-    const machine = word.charAt(0).toUpperCase() + word.slice(1);
-    const urls = [a4.address ? "https://" + a4.address : "", a4.url || ""].filter(Boolean);
-    return urls.map((url) => {
-      let host2;
-      try {
-        host2 = new URL(url).hostname;
-      } catch {
-        return null;
-      }
-      return { url, text: url.replace(/^https?:\/\//, ""), tag: wayTag(host2, machine, a4.reach === "away"), here: !local(host2) || local(viewer) };
-    }).filter((w3) => !!w3).sort((x2, y3) => Number(y3.here) - Number(x2.here));
-  }
-  var title = (s3) => s3.charAt(0).toUpperCase() + s3.slice(1);
-  function tilesOf(ctx) {
-    const { status, catalog: catalog2, health: health2 } = ctx;
-    const failing = health2.checks.filter((c4) => c4.state === "bad" || c4.state === "warn");
-    const about = (id2) => failing.find((c4) => c4.apps?.includes(id2));
-    const label = (id2) => catalog2?.categories.find((c4) => c4.id === id2)?.label || "Your own apps";
-    const own2 = status.apps.filter((a4) => !a4.coveredBy || a4.state === "running").map((a4) => {
-      const entry2 = catalog2?.apps.find((x2) => x2.id === a4.id), c4 = about(a4.id);
-      const runs2 = a4.state === "running" || a4.state === "elsewhere";
-      const tone2 = c4?.state === "bad" ? "bad" : !runs2 ? "off" : c4 ? "warn" : "ok";
-      return {
-        key: "app:" + a4.id,
-        id: a4.id,
-        name: a4.name,
-        group: label(entry2?.category),
-        tone: tone2,
-        note: tone2 === "bad" ? "Down" : runs2 ? "" : "Stopped",
-        status: runs2 ? sinceText(a4.since) : status.stopped?.[a4.id] ? "Stopped by you" : "Not running",
-        what: entry2?.description || "",
-        ways: waysOf(a4, health2.machine.word),
-        check: c4 && { id: c4.id, text: `${c4.label}: ${c4.value}` },
-        // A program of the computer's own isn't started or stopped from here.
-        act: a4.health === "native" || a4.state === "elsewhere" ? void 0 : runs2 ? { label: "Stop", flow: () => stopOne({ status, catalog: catalog2 }, a4.id) } : { label: "Start", flow: () => startAgain({ status, catalog: catalog2 }, a4.id) }
-      };
-    });
-    const apps2 = health2.checks.find((c4) => c4.id === "apps");
-    const watched = (status.outside || []).flatMap((v3) => v3.containers.map((c4) => {
-      const down = !!apps2?.outside?.includes(`${v3.project}/${c4.service}`), kept5 = c4.state === "kept stopped";
-      return {
-        key: `outside:${v3.project}/${c4.service}`,
-        name: title(c4.service),
-        group: v3.name,
-        watched: v3.name,
-        tone: down ? "bad" : kept5 ? "off" : "ok",
-        note: down ? "Down" : kept5 ? "Stopped" : "",
-        status: down ? title(c4.problem || "Down") : kept5 ? "Stopped on purpose" : c4.state === "starting" ? "Starting" : sinceText(c4.since),
-        what: "",
-        ways: [],
-        check: down ? { id: "apps", text: `${apps2.label}: ${apps2.value}` } : void 0
-      };
-    }));
-    return [...own2, ...watched];
-  }
-  function groupCounts(ctx) {
-    const order2 = [...(ctx.catalog?.categories || []).map((c4) => c4.label), "Your own apps"], by = /* @__PURE__ */ new Map();
-    for (const t3 of tilesOf(ctx)) if (!t3.watched) by.set(t3.group, (by.get(t3.group) || 0) + 1);
-    return [...by].map(([label, count3]) => ({ label, count: count3 })).sort((a4, b) => order2.indexOf(a4.label) - order2.indexOf(b.label));
-  }
-  function drawStack(ctx) {
-    const tiles2 = ctx && tilesOf(ctx);
-    $("status").classList.toggle("newhome", !!tiles2);
-    const order2 = [...(ctx?.catalog?.categories || []).map((c4) => c4.label), "Your own apps"];
-    const groups4 = [...new Set((tiles2 || []).filter((t3) => !t3.watched).map((t3) => t3.group))].sort((a4, b) => order2.indexOf(a4) - order2.indexOf(b)).map((g3) => ({ key: g3, label: g3 })).concat([...new Set((tiles2 || []).filter((t3) => t3.watched).map((t3) => t3.group))].map((g3) => ({ key: g3, label: `${g3} (watched)` })));
-    mountStack($("statusStack"), {
-      tiles: tiles2,
-      groups: groups4,
-      canChange: !!ctx?.canChange,
-      page: (id2) => ctx?.page(id2),
-      check: (id2) => ctx?.check(id2),
-      open: (url) => {
-        void go().Open(url);
-      },
-      copy: async (text2) => {
-        if (window.runtime.ClipboardSetText) await window.runtime.ClipboardSetText(text2);
-        else await navigator.clipboard.writeText(text2);
-      }
-    });
-  }
-
   // web/src/status/MachineCards.tsx
   var sheetId3 = "machineSheet";
   var sheet2 = (hidden3) => {
     const el3 = document.getElementById(sheetId3);
     if (el3) el3.hidden = hidden3;
   };
-  var share2 = (v3) => v3 >= 10 ? `${Math.round(v3)}%` : v3 >= 0.1 || v3 === 0 ? `${v3.toFixed(1)}%` : "under 0.1%";
   var coresText = (cores) => cores ? cores === 1 ? "of one core" : "of all cores" : "of one core";
-  function Line({ values, kind, w: w3, h: h3, top, label }) {
-    if (values.length < 2) return null;
-    const max = top || Math.max(...values) * 1.15 || 1;
-    const pts = values.map((v3, i3) => `${(i3 / (values.length - 1) * w3).toFixed(1)},${(h3 - 1 - Math.min(v3, max) / max * (h3 - 2)).toFixed(1)}`).join(" ");
-    return /* @__PURE__ */ a3("svg", { class: "machineline " + kind, viewBox: `0 0 ${w3} ${h3}`, preserveAspectRatio: "none", role: label ? "img" : void 0, "aria-label": label, "aria-hidden": label ? void 0 : "true", children: [
-      /* @__PURE__ */ a3("polygon", { class: "area", points: `0,${h3} ${pts} ${w3},${h3}` }),
-      /* @__PURE__ */ a3("polyline", { class: "line", points: pts, "vector-effect": "non-scaling-stroke" })
-    ] });
-  }
   var Meter = ({ part, kind }) => /* @__PURE__ */ a3("span", { class: "machinebar " + kind, "aria-hidden": "true", children: /* @__PURE__ */ a3("span", { style: { width: `${Math.max(1, Math.min(100, part * 100))}%` } }) });
   function MachineCard2({ kind, label, big, small, note, warn, children, pick }) {
     return /* @__PURE__ */ a3("button", { type: "button", class: "machinecard", onClick: () => {
@@ -10017,30 +9999,10 @@
     ] }) : null;
   }
   function Over({ kind, p: p3 }) {
-    const [span2, setSpan] = d2("day");
-    const h3 = span2 === "day" ? p3.day : p3.week;
-    const values = (kind === "cpu" ? h3?.cpu : h3?.mem) || [];
-    const text2 = (v3) => kind === "cpu" ? share2(v3) : bytes(v3);
-    const [at2, setAt] = d2(null);
-    const on2 = at2 !== null && at2 < values.length ? at2 : null;
-    const move = (e3) => {
-      const r3 = e3.currentTarget.getBoundingClientRect();
-      setAt(Math.max(0, Math.min(values.length - 1, Math.round((e3.clientX - r3.left) / r3.width * (values.length - 1)))));
-    };
-    const when3 = (t3) => new Date(t3).toLocaleString(void 0, { weekday: "short", hour: "numeric", minute: "2-digit" });
+    const [span2, pick] = useSpan();
     return /* @__PURE__ */ a3($2, { children: [
-      /* @__PURE__ */ a3(Segmented, { label: "How far back", value: span2, options: [["day", "24 hours"], ["week", "7 days"]], pick: setSpan }),
-      values.length > 1 ? /* @__PURE__ */ a3($2, { children: [
-        /* @__PURE__ */ a3("p", { class: "machinepeak", children: [
-          /* @__PURE__ */ a3("strong", { children: text2(on2 === null ? Math.max(...values) : values[on2]) }),
-          " ",
-          /* @__PURE__ */ a3("span", { class: "muted", children: on2 === null ? "at most" : when3(h3.at[on2]) })
-        ] }),
-        /* @__PURE__ */ a3("div", { class: "machineplot", onPointerMove: move, onPointerDown: move, onPointerLeave: () => setAt(null), children: [
-          /* @__PURE__ */ a3(Line, { values, kind, w: 420, h: 80, label: `${text2(values[values.length - 1])} last, ${text2(Math.max(...values))} at most` }),
-          on2 !== null && /* @__PURE__ */ a3("span", { class: "machinehair", style: { left: `${on2 / (values.length - 1) * 100}%` } })
-        ] })
-      ] }) : /* @__PURE__ */ a3("p", { class: "muted", children: "Nothing recorded yet." })
+      /* @__PURE__ */ a3(Spans, { span: span2, pick }),
+      /* @__PURE__ */ a3(Plot, { kind, h: span2 === "day" ? p3.day : p3.week })
     ] });
   }
   function Details({ kind, p: p3 }) {
@@ -10125,6 +10087,15 @@
     return true;
   }
   var span = (h3, cores) => h3 && { at: h3.at || [], cpu: (h3.cpu || []).map((v3) => v3 / cores), mem: h3.mem || [] };
+  function useOf(ids, cores) {
+    const of = (h3) => {
+      const got = ids.map((id2) => h3?.apps?.[id2]).filter((s3) => !!s3);
+      if (!h3 || !got.length) return null;
+      const sum = (k3, by) => h3.at.map((_3, i3) => got.reduce((n3, s3) => n3 + (s3[k3][i3] || 0), 0) / by);
+      return { at: h3.at, cpu: sum("cpu", cores), mem: sum("mem", 1) };
+    };
+    return { day: of(day3), week: of(week) };
+  }
   function drawMachine(ctx) {
     $("status").classList.toggle("newmachine", !!ctx?.facts);
     if (!ctx?.facts) {
@@ -10159,6 +10130,130 @@
       check: ctx.check,
       paused: ctx.paused,
       onPause: ctx.onPause
+    });
+  }
+
+  // web/src/screens/apptiles.ts
+  var local = (host2) => ["localhost", "127.0.0.1", "[::1]", "::1"].includes(host2);
+  function wayTag(host2, machine, away2) {
+    const n3 = host2.split(".").map(Number);
+    if (local(host2)) return machine;
+    if (host2.endsWith(".ts.net") || n3[0] === 100 && n3[1] >= 64 && n3[1] <= 127) return "Tailscale";
+    if (n3[0] === 10 || n3[0] === 192 && n3[1] === 168 || n3[0] === 172 && n3[1] >= 16 && n3[1] <= 31 || host2.endsWith(".local")) return "Home network";
+    return away2 ? "Public" : "Web address";
+  }
+  function waysOf(a4, word, viewer = location.hostname) {
+    const machine = word.charAt(0).toUpperCase() + word.slice(1);
+    const urls = [a4.address ? "https://" + a4.address : "", a4.url || ""].filter(Boolean);
+    return urls.map((url) => {
+      let host2;
+      try {
+        host2 = new URL(url).hostname;
+      } catch {
+        return null;
+      }
+      return { url, text: url.replace(/^https?:\/\//, ""), tag: wayTag(host2, machine, a4.reach === "away"), here: !local(host2) || local(viewer) };
+    }).filter((w3) => !!w3).sort((x2, y3) => Number(y3.here) - Number(x2.here));
+  }
+  var title = (s3) => s3.charAt(0).toUpperCase() + s3.slice(1);
+  function containersOf(catalog2) {
+    const kind = new Map((catalog2?.apps || []).map((a4) => [a4.id, a4.kind])), claimed = /* @__PURE__ */ new Set(), by = /* @__PURE__ */ new Map();
+    for (const a4 of catalog2?.apps || []) {
+      if (a4.kind === "helper") continue;
+      const helpers = (a4.dependsOn || []).filter((d3) => kind.get(d3) === "helper" && !claimed.has(d3));
+      helpers.forEach((d3) => claimed.add(d3));
+      by.set(a4.id, [a4.id, ...helpers]);
+    }
+    return (id2) => by.get(id2) || [id2];
+  }
+  function factsOf(a4, copies) {
+    const newest4 = (copies || []).filter((c4) => (c4.app || c4.id) === a4.id && !never(c4.newest)).map((c4) => c4.newest).sort((x2, y3) => Date.parse(y3) - Date.parse(x2))[0];
+    return [...never(a4.updatedAt) ? [] : [{ label: "Last update", value: ago(a4.updatedAt) }], ...newest4 ? [{ label: "Last nightly copy", value: ago(newest4) }] : []];
+  }
+  function upOf(watch2, name) {
+    const runs2 = watch2?.days?.[name];
+    if (!runs2 || never(watch2.lastRun)) return void 0;
+    const last3 = (/* @__PURE__ */ new Date(`${watch2.lastRun.slice(0, 10)}T12:00:00Z`)).getTime();
+    return { days: Array.from({ length: 14 }, (_3, i3) => new Date(last3 - (13 - i3) * 864e5).toISOString().slice(0, 10)).map((date) => ({ date, ok: runs2[date]?.[0] || 0, all: runs2[date]?.[1] || 0 })) };
+  }
+  function tilesOf(ctx) {
+    const { status, catalog: catalog2, health: health2 } = ctx, cores = ctx.cores || 1;
+    const theirs = new Set((status.outside || []).flatMap((v3) => v3.containers.filter((c4) => c4.since).map((c4) => c4.service)));
+    const mine = new Set(status.apps.filter((a4) => a4.state === "running").map((a4) => a4.id));
+    const containers = containersOf(catalog2);
+    const failing = health2.checks.filter((c4) => c4.state === "bad" || c4.state === "warn");
+    const about = (id2) => failing.find((c4) => c4.apps?.includes(id2));
+    const label = (id2) => catalog2?.categories.find((c4) => c4.id === id2)?.label || "Your own apps";
+    const own2 = status.apps.filter((a4) => !a4.coveredBy || a4.state === "running").map((a4) => {
+      const entry2 = catalog2?.apps.find((x2) => x2.id === a4.id), c4 = about(a4.id);
+      const runs2 = a4.state === "running" || a4.state === "elsewhere";
+      const tone2 = c4?.state === "bad" ? "bad" : !runs2 ? "off" : c4 ? "warn" : "ok";
+      return {
+        key: "app:" + a4.id,
+        id: a4.id,
+        name: a4.name,
+        group: label(entry2?.category),
+        tone: tone2,
+        note: tone2 === "bad" ? "Down" : runs2 ? "" : "Stopped",
+        status: runs2 ? sinceText(a4.since) : status.stopped?.[a4.id] ? "Stopped by you" : "Not running",
+        what: entry2?.description || "",
+        ways: waysOf(a4, health2.machine.word),
+        check: c4 && { id: c4.id, text: `${c4.label}: ${c4.value}` },
+        use: () => {
+          const ids = containers(a4.id);
+          return { ...useOf(ids, cores), mixed: ids.some((x2) => theirs.has(x2)) };
+        },
+        up: upOf(ctx.watch, a4.id),
+        facts: factsOf(a4, ctx.copies),
+        // A program of the computer's own isn't started or stopped from here.
+        act: a4.health === "native" || a4.state === "elsewhere" ? void 0 : runs2 ? { label: "Stop", flow: () => stopOne({ status, catalog: catalog2 }, a4.id) } : { label: "Start", flow: () => startAgain({ status, catalog: catalog2 }, a4.id) }
+      };
+    });
+    const apps2 = health2.checks.find((c4) => c4.id === "apps");
+    const watched = (status.outside || []).flatMap((v3) => v3.containers.map((c4) => {
+      const down = !!apps2?.outside?.includes(`${v3.project}/${c4.service}`), kept5 = c4.state === "kept stopped";
+      return {
+        key: `outside:${v3.project}/${c4.service}`,
+        name: title(c4.service),
+        group: v3.name,
+        watched: v3.name,
+        tone: down ? "bad" : kept5 ? "off" : "ok",
+        note: down ? "Down" : kept5 ? "Stopped" : "",
+        status: down ? title(c4.problem || "Down") : kept5 ? "Stopped on purpose" : c4.state === "starting" ? "Starting" : sinceText(c4.since),
+        what: "",
+        ways: [],
+        use: () => ({ ...useOf([c4.service], cores), mixed: mine.has(c4.service) }),
+        up: upOf(ctx.watch, `${v3.name}: ${c4.service}`),
+        facts: [],
+        check: down ? { id: "apps", text: `${apps2.label}: ${apps2.value}` } : void 0
+      };
+    }));
+    return [...own2, ...watched];
+  }
+  function groupCounts(ctx) {
+    const order2 = [...(ctx.catalog?.categories || []).map((c4) => c4.label), "Your own apps"], by = /* @__PURE__ */ new Map();
+    for (const t3 of tilesOf(ctx)) if (!t3.watched) by.set(t3.group, (by.get(t3.group) || 0) + 1);
+    return [...by].map(([label, count3]) => ({ label, count: count3 })).sort((a4, b) => order2.indexOf(a4.label) - order2.indexOf(b.label));
+  }
+  function drawStack(ctx) {
+    const tiles2 = ctx && tilesOf(ctx);
+    $("status").classList.toggle("newhome", !!tiles2);
+    const order2 = [...(ctx?.catalog?.categories || []).map((c4) => c4.label), "Your own apps"];
+    const groups4 = [...new Set((tiles2 || []).filter((t3) => !t3.watched).map((t3) => t3.group))].sort((a4, b) => order2.indexOf(a4) - order2.indexOf(b)).map((g3) => ({ key: g3, label: g3 })).concat([...new Set((tiles2 || []).filter((t3) => t3.watched).map((t3) => t3.group))].map((g3) => ({ key: g3, label: `${g3} (watched)` })));
+    mountStack($("statusStack"), {
+      tiles: tiles2,
+      groups: groups4,
+      canChange: !!ctx?.canChange,
+      cores: ctx?.cores,
+      page: (id2) => ctx?.page(id2),
+      check: (id2) => ctx?.check(id2),
+      open: (url) => {
+        void go().Open(url);
+      },
+      copy: async (text2) => {
+        if (window.runtime.ClipboardSetText) await window.runtime.ClipboardSetText(text2);
+        else await navigator.clipboard.writeText(text2);
+      }
     });
   }
 
@@ -10843,7 +10938,7 @@
     setHealthVerdict(health && { text: health.headline, tone: { good: "ok", look: "warn", down: "bad" }[health.verdict] });
     generalChanged();
     mountVerdict($("verdict"), $("healthBox"), { answer: health, canChange: canChangeHere(), fix: healthFix });
-    drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), page: (id2) => pageOpener.open(id2), check: showCheck } : null);
+    drawStack(health && lastStatus ? { status: lastStatus, catalog, health, canChange: canChangeHere(), cores: phoneMachine?.cores, watch: lastWatch, copies: backupsData.value?.copies, page: (id2) => pageOpener.open(id2), check: showCheck } : null);
     drawMachine(health && lastStatus ? { health, facts: phoneMachine, stats: lastStats, storage: lastStorage, catalog, check: showCheck, paused: !!lastStatus.updates?.paused, onPause: pauseFrom } : null);
   }
   var verdictOn = () => onPhone() && !!hostData.value?.i?.verdict;
@@ -11793,7 +11888,7 @@
     if (days === 1) return `Yesterday, ${clock3}`;
     return dayText(d3, { weekday: "short", day: "numeric", month: "short" });
   }
-  var dayTone = (d3) => !d3.all ? "" : d3.ok === d3.all ? "ok" : d3.ok ? "warn" : "bad";
+  var dayTone2 = (d3) => !d3.all ? "" : d3.ok === d3.all ? "ok" : d3.ok ? "warn" : "bad";
   function weekShare(days) {
     const ok = days.reduce((n3, d3) => n3 + d3.ok, 0), all = days.reduce((n3, d3) => n3 + d3.all, 0);
     return all ? ok / all : 1;
@@ -11827,7 +11922,7 @@
     const said4 = days.map((d3) => `${d3.name}: ${!d3.all ? "not checked" : d3.ok === d3.all ? "up" : `${d3.ok} of ${d3.all} checks passed`}`).join("; ");
     return /* @__PURE__ */ a3($2, { children: [
       /* @__PURE__ */ a3("div", { class: "weekbars", role: "img", "aria-label": said4, children: days.map((d3) => /* @__PURE__ */ a3("span", { class: "day" + (d3.today ? " today" : ""), title: said4.split("; ")[days.indexOf(d3)], children: [
-        /* @__PURE__ */ a3("span", { class: "bar " + dayTone(d3) }),
+        /* @__PURE__ */ a3("span", { class: "bar " + dayTone2(d3) }),
         d3.letter
       ] }, d3.name)) }),
       /* @__PURE__ */ a3("span", { title: outages2?.length ? outages2.reduce((x2, y3) => new Date(y3.from) > new Date(x2.from) ? y3 : x2).problem : void 0, children: line })
@@ -24336,7 +24431,7 @@ ${pays}
     }
     return void 0;
   }
-  function factsOf(l3) {
+  function factsOf2(l3) {
     const c4 = l3.counts || {};
     const many2 = l3.kind === "music" ? n2(last2(l3, "run")?.result?.in_library) || n2(last2(l3, "scan")?.result?.files) : l3.kind === "movies" || l3.kind === "tv" ? n2(c4.lean) + n2(c4.bloated) + n2(c4.queued) + n2(l3.waiting) : l3.kind === "books" ? n2(last2(l3, "review")?.result?.books) : 0;
     return [many2 ? things(l3.kind, many2) : "", l3.size ? size(l3.size) : ""].filter(Boolean).join(" · ");
@@ -24350,7 +24445,7 @@ ${pays}
         const todos = l3.found ? todosFor(l3, d3, act2, review2, pick) : [];
         const next = todos.find((t3) => t3.go && !t3.go.risky) || todos[0];
         const m3 = l3.found ? meterOf(l3) : void 0;
-        const facts2 = l3.found ? factsOf(l3) : "";
+        const facts2 = l3.found ? factsOf2(l3) : "";
         const pct2 = m3 ? Math.round(m3.share * 100) : 0;
         return /* @__PURE__ */ a3("li", { children: /* @__PURE__ */ a3("button", { type: "button", class: "tidytile " + hue(looks[k3].hue) + (l3.found ? "" : " away"), onClick: () => pick(k3), children: [
           /* @__PURE__ */ a3(LibIcon, { kind: k3 }),

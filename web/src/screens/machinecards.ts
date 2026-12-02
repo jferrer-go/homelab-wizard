@@ -2,7 +2,8 @@
 // processor is a share of the whole machine: docker stats and internal/usage count a percent of one core, so each
 // figure is divided by the cores the computer says it has.
 import type { HealthAnswer } from '../status/Verdict';
-import { type Bar, mountMachine, share, type Span } from '../status/MachineCards';
+import { type Bar, mountMachine } from '../status/MachineCards';
+import { share, type Span } from '../status/Plot';
 import type { MachineFacts } from '../status/Tiles';
 import { parseMem } from '../status/memory';
 import { ago, bytes } from '../format';
@@ -33,6 +34,17 @@ export async function readMachine(): Promise<boolean> {
 }
 
 const span = (h: usage.History | null, cores: number): Span | null => h && { at: h.at || [], cpu: (h.cpu || []).map((v) => v / cores), mem: h.mem || [] };
+
+/** The containers' use together, by service name; null with nothing recorded of them. */
+export function useOf(ids: string[], cores: number): { day: Span | null; week: Span | null } {
+  const of = (h: usage.History | null): Span | null => {
+    const got = ids.map((id) => h?.apps?.[id]).filter((s): s is usage.Series => !!s);
+    if (!h || !got.length) return null;
+    const sum = (k: 'cpu' | 'mem', by: number) => h.at.map((_, i) => got.reduce((n, s) => n + (s[k][i] || 0), 0) / by);
+    return { at: h.at, cpu: sum('cpu', cores), mem: sum('mem', 1) };
+  };
+  return { day: of(day), week: of(week) };
+}
 
 export function drawMachine(ctx: MachineContext | null) {
   $('status').classList.toggle('newmachine', !!ctx?.facts);

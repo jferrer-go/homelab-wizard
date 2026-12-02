@@ -1,12 +1,10 @@
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import { bytes } from '../format';
-import { Segmented } from '../parts/Segmented';
 import { Sheet } from '../parts/Sheet';
 import { PauseButton } from './Tiles';
+import { Line, Plot, share, type Span, Spans, useSpan } from './Plot';
 
-/** The apps' use over a span, oldest first (internal/usage): processor already a share of all cores, memory in bytes. */
-export interface Span { at: string[]; cpu: number[]; mem: number[] }
 export interface Bar { name: string; value: number; text: string }
 
 export interface MachineProps {
@@ -38,22 +36,7 @@ export interface MachineProps {
 type Kind = 'storage' | 'memory' | 'cpu' | 'power';
 const sheetId = 'machineSheet';
 const sheet = (hidden: boolean) => { const el = document.getElementById(sheetId); if (el) el.hidden = hidden; };
-/** "7.5%", "12%", "under 0.1%". */
-export const share = (v: number) => (v >= 10 ? `${Math.round(v)}%` : v >= 0.1 || v === 0 ? `${v.toFixed(1)}%` : 'under 0.1%');
 const coresText = (cores?: number) => (cores ? (cores === 1 ? 'of one core' : 'of all cores') : 'of one core');
-
-/** A filled line, left to right; nothing for fewer than 2 points. */
-function Line({ values, kind, w, h, top, label }: { values: number[]; kind: Kind; w: number; h: number; top?: number; label?: string }) {
-  if (values.length < 2) return null;
-  const max = top || Math.max(...values) * 1.15 || 1;
-  const pts = values.map((v, i) => `${((i / (values.length - 1)) * w).toFixed(1)},${(h - 1 - (Math.min(v, max) / max) * (h - 2)).toFixed(1)}`).join(' ');
-  return (
-    <svg class={'machineline ' + kind} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
-      <polygon class="area" points={`0,${h} ${pts} ${w},${h}`} />
-      <polyline class="line" points={pts} vector-effect="non-scaling-stroke" />
-    </svg>
-  );
-}
 
 const Meter = ({ part, kind }: { part: number; kind: Kind }) => <span class={'machinebar ' + kind} aria-hidden="true"><span style={{ width: `${Math.max(1, Math.min(100, part * 100))}%` }} /></span>;
 
@@ -79,32 +62,8 @@ function Bars({ title, list, kind }: { title: string; list: Bar[]; kind: Kind })
 }
 
 function Over({ kind, p }: { kind: 'cpu' | 'memory'; p: MachineProps }) {
-  const [span, setSpan] = useState('day');
-  const h = span === 'day' ? p.day : p.week;
-  const values = (kind === 'cpu' ? h?.cpu : h?.mem) || [];
-  const text = (v: number) => (kind === 'cpu' ? share(v) : bytes(v));
-  // The sample under the pointer, said above the line; none: the most it was.
-  const [at, setAt] = useState<number | null>(null);
-  const on = at !== null && at < values.length ? at : null;
-  const move = (e: PointerEvent) => {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    setAt(Math.max(0, Math.min(values.length - 1, Math.round(((e.clientX - r.left) / r.width) * (values.length - 1)))));
-  };
-  const when = (t: string) => new Date(t).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-  return (
-    <>
-      <Segmented label="How far back" value={span} options={[['day', '24 hours'], ['week', '7 days']]} pick={setSpan} />
-      {values.length > 1 ? (
-        <>
-          <p class="machinepeak"><strong>{text(on === null ? Math.max(...values) : values[on])}</strong> <span class="muted">{on === null ? 'at most' : when(h!.at[on])}</span></p>
-          <div class="machineplot" onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)}>
-          <Line values={values} kind={kind} w={420} h={80} label={`${text(values[values.length - 1])} last, ${text(Math.max(...values))} at most`} />
-            {on !== null && <span class="machinehair" style={{ left: `${(on / (values.length - 1)) * 100}%` }} />}
-          </div>
-        </>
-      ) : <p class="muted">Nothing recorded yet.</p>}
-    </>
-  );
+  const [span, pick] = useSpan();
+  return <><Spans span={span} pick={pick} /><Plot kind={kind} h={span === 'day' ? p.day : p.week} /></>;
 }
 
 function Details({ kind, p }: { kind: Kind; p: MachineProps }) {
