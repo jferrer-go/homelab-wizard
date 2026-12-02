@@ -839,6 +839,10 @@ const healthDown = { ...healthLook, verdict: 'down', headline: 'Vikunja is down'
   ...healthLook.checks.filter((c) => c.id !== 'apps')] };
 const openHealth = async (page) => { await page.click('#verdict .verdict'); await page.waitForSelector('#healthSheet:not([hidden]) .checkrow', { timeout: 5000 }); await page.waitForTimeout(250); };
 const changes = ['companion', 'can-change'];
+const rowOf = (page, label) => page.locator(`#healthSheet .checkrow:has(.checklabel:text("${label}"))`).first();
+const openRow = async (page, label) => { await openHealth(page); await rowOf(page, label).click(); await page.waitForSelector('#healthSheet .checkmore', { timeout: 2000 }); };
+/** The same with the page's clock held (page.clock). */
+const openHealthRowNow = async (page, label) => { await page.click('#verdict .verdict'); await page.clock.runFor(300); await rowOf(page, label).click(); await page.clock.runFor(100); };
 /** The drawer inside the window, nothing past its sides, each row and button tall enough; from the bottom when narrow. */
 async function assertHealthSheet(page) {
   const out = await page.evaluate(() => {
@@ -938,22 +942,90 @@ const smokes = [
     await page.waitForSelector('#healthSheet .checkmore:has-text("This device can only look.")', { timeout: 2000 });
     if (await page.locator('#healthSheet .checkmore button').count()) throw new Error('a button that changes things');
   } },
-  // A button that only goes somewhere says where, and takes no action; one that restarts asks again after.
+  // A button that only goes somewhere says where, and takes no action.
   { name: 'Verdict: a button that opens Backups says so', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthLook }, run: async (page) => {
-    await openHealth(page);
-    await page.locator('#healthSheet .checkrow').first().click();
-    if (await page.locator('#healthSheet button:text-is("Run a restore test")').count()) throw new Error('it names an action it does not take');
-    await page.click('#healthSheet button:text-is("Open Backups")');
+    await openRow(page, 'Offsite copy');
+    await page.click('#healthSheet .checkmore button:text-is("Open Backups")');
     await page.waitForSelector('#backups.active', { timeout: 3000 });
     if (await page.locator('#healthSheet').isVisible()) throw new Error('the list stayed open over Backups');
   } },
-  { name: 'Verdict: restarting an app reads the checks again', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthDown }, run: async (page) => {
-    await openHealth(page);
-    const before = await page.evaluate(() => window.__MOCK.verdictReads);
-    await page.locator('#healthSheet .checkrow').first().click();
-    await page.click('#healthSheet button:text-is("Restart Vikunja")');
-    await page.waitForFunction((n) => window.__MOCK.verdictReads > n, before, { timeout: 10000 });
+  // The action flow: say it, do it, look again, and what the homelab recorded.
+  { name: 'Verdict flow: nothing happens before the second press', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthDown }, run: async (page) => {
+    await openRow(page, 'Apps');
+    await page.click('#healthSheet .checkmore button:text-is("Restart Vikunja")');
+    await page.waitForSelector('#healthSheet .checkmore p:text-is("Restarts Vikunja.")', { timeout: 2000 });
+    await page.waitForTimeout(400);
+    if (await page.evaluate(() => (window.__MOCK.acted || []).length)) throw new Error('it acted on the preview');
+    if ((await page.locator('#healthSheet .checkmore button').count()) !== 1) throw new Error('more than one button on the preview');
+    await assertHealthSheet(page);
   } },
+  { name: 'Verdict flow: a restart is done when a fresh look says so', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthDown, history: [] }, run: async (page) => {
+    await page.evaluate(({ good }) => {
+      const M = window.__MOCK, was = window.go.main.App.AppAction;
+      window.go.main.App.AppAction = async (id, action) => {
+        await was(id, action);
+        M.status = { ...M.status, apps: M.status.apps.map((a) => (a.id === id ? { ...a, state: 'running', health: 'healthy', since: new Date().toISOString() } : a)) };
+        M.verdict = good;
+        M.history = [{ id: 9, at: new Date().toISOString(), kind: 'restart', app: id, who: 'a phone', text: 'Restarted Vikunja' }];
+      };
+    }, { good: healthGood });
+    await openRow(page, 'Apps');
+    await page.click('#healthSheet .checkmore button:text-is("Restart Vikunja")');
+    await page.click('#healthSheet .checkmore button:text-is("Restart Vikunja")');
+    await page.waitForSelector('#healthSheet .checkmore .ok:has-text("Done and checked")', { timeout: 8000 });
+    const text = await page.textContent('#healthSheet .checkmore');
+    for (const want of ['Vikunja is running', 'Recorded: Restarted Vikunja']) if (!text.includes(want)) throw new Error(text);
+    await page.waitForSelector('#verdict strong.ok:text-is("All good")', { timeout: 5000 });
+    await assertHealthSheet(page);
+  } },
+  // The command ended well and the app never came back: that is not done, and nothing is claimed as recorded.
+  { name: 'Verdict flow: a command that ended well is not proof', screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthDown, history: [] }, run: async (page) => {
+    await page.clock.install();
+    await openHealthRowNow(page, 'Apps');
+    await page.locator('#healthSheet .checkmore button:text-is("Restart Vikunja")').click();
+    await page.clock.runFor(100);
+    await page.locator('#healthSheet .checkmore button:text-is("Restart Vikunja")').click();
+    for (let i = 0; i < 40; i++) await page.clock.runFor(3500);
+    const text = await page.textContent('#healthSheet .checkmore');
+    if (!text.includes("It didn't work") || !text.includes("Vikunja isn't running well yet") || text.includes('Done and checked') || text.includes('Recorded')) throw new Error(text);
+  } },
+  { name: 'Verdict flow: hiding copies stops them, checks the other stack, and undoes', screen: 'status', phone: changes, mock: { host: verdictHost, history: [], verdict: { ...healthLook, checks: [{ id: 'duplicates', label: 'No duplicates', state: 'warn', value: 'Installed twice', why: ['Vikunja runs here and in Rusty.'], fix: { label: 'Hide copies', kind: 'flow', target: 'stop-duplicates' }, counts: true, apps: ['vikunja'] }] },
+    status: { ...status, outside: [rustyWell], apps: status.apps.map((a) => (a.id === 'vikunja' ? { ...a, state: 'running', health: 'healthy', coveredBy: 'Rusty' } : a)) } }, run: async (page) => {
+    await page.evaluate(() => {
+      const M = window.__MOCK, was = window.go.main.App.AppAction;
+      window.go.main.App.AppAction = async (id, action) => { await was(id, action); if (action === 'stop') M.status = { ...M.status, apps: M.status.apps.map((a) => (a.id === id ? { ...a, state: 'stopped', health: '' } : a)) }; };
+    });
+    await openRow(page, 'No duplicates');
+    await page.click('#healthSheet .checkmore button:text-is("Hide copies")');
+    const before = await page.textContent('#healthSheet .checkmore');
+    for (const want of ['Stops Vikunja.', 'Nothing is uninstalled, and the data stays.', 'Rusty is not touched.']) if (!before.includes(want)) throw new Error(before);
+    await page.click('#healthSheet .checkmore button:text-is("Stop Vikunja")');
+    await page.waitForSelector('#healthSheet .checkmore .ok:has-text("Done and checked")', { timeout: 8000 });
+    const text = await page.textContent('#healthSheet .checkmore');
+    for (const want of ['Vikunja is stopped', 'Rusty: 8 of 8 running']) if (!text.includes(want)) throw new Error(text);
+    await page.click('#healthSheet .checkmore button:text-is("Undo")');
+    await page.waitForSelector('#healthSheet .checkmore:has-text("Vikunja is running")', { timeout: 8000 });
+    const acted = JSON.stringify(await page.evaluate(() => window.__MOCK.acted));
+    if (acted !== '[["vikunja","stop"],["vikunja","start"]]') throw new Error(acted);
+  } },
+  ...[['passed', true, 'Done and checked'], ['failed', false, "It didn't work"], ['left no record', null, 'The test left no result, so it does not count']].map(([how, passed, want]) => (
+    { name: `Verdict flow: a restore test that ${how}`, screen: 'status', phone: changes, mock: { host: verdictHost, verdict: healthLook }, run: async (page) => {
+      await page.evaluate((ok) => {
+        const M = window.__MOCK;
+        window.go.main.App.Homelab = async (action) => {
+          M.homelabAsked = action;
+          if (ok !== null) M.backups = { ...M.backups, restoreTest: { ...M.backups.restoreTest, history: [...(M.backups.restoreTest?.history || []), { when: new Date().toISOString(), passed: ok, summary: ok ? '12 of 12 files match' : '1 file differs', job: 'Homelab AppData' }] } };
+        };
+      }, passed);
+      await openRow(page, 'Backups tested');
+      await page.click('#healthSheet .checkmore button:text-is("Run a restore test")');
+      if (await page.evaluate(() => window.__MOCK.homelabAsked)) throw new Error('it started on the preview');
+      await page.click('#healthSheet .checkmore button:text-is("Start")');
+      await page.waitForSelector(`#healthSheet .checkmore:has-text("${want}")`, { timeout: 8000 });
+      const text = await page.textContent('#healthSheet .checkmore');
+      if (text.includes('Recorded in Backups') !== (passed !== null) || (passed !== true && text.includes('Done and checked'))) throw new Error(text);
+      if ((await page.evaluate(() => window.__MOCK.homelabAsked)) !== 'restore-test') throw new Error('another action');
+    } })),
   // A read that fails, or a computer without Verdict, leaves no old answer up.
   { name: 'Verdict: one that cannot be read shows nothing', screen: 'status', phone: changes, mock: { host: verdictHost, verdictFails: 'the computer did not answer' }, run: async (page) => {
     await page.waitForFunction(() => window.__MOCK.verdictReads > 0, null, { timeout: 5000 });
