@@ -126,6 +126,7 @@ declare namespace api {
     batteryPaused?: string[];
     stopped?: Record<string, stopped.Stop>;
     checking?: boolean;
+    outside?: outside.View[];
   }
 }
 
@@ -1248,6 +1249,24 @@ declare namespace notify {
     message: string;
     priority?: number;
     tags?: string[];
+  }
+}
+
+declare namespace outside {
+  interface ContainerView {
+    service: string;
+    container?: string;
+    state: string;
+    problem?: string;
+    since?: string;
+    stoppedAt?: string;
+    restarts?: number;
+  }
+  interface View {
+    name: string;
+    project: string;
+    containers: outside.ContainerView[];
+    checks?: string[];
   }
 }
 

@@ -9135,6 +9135,98 @@
     Q(/* @__PURE__ */ a3(CrashNote, { ...props }), el3);
   }
 
+  // web/src/status/Outside.tsx
+  var serviceLabel = (s3) => s3.charAt(0).toUpperCase() + s3.slice(1);
+  function upFor2(since, now2 = Date.now()) {
+    const mins = Math.max(0, Math.round((now2 - new Date(since).getTime()) / 6e4)), hours = Math.round(mins / 60);
+    return mins < 60 ? mins <= 1 ? "up a minute" : `up ${mins} minutes` : hours < 48 ? hours === 1 ? "up an hour" : `up ${hours} hours` : `up ${Math.round(hours / 24)} days`;
+  }
+  var stopReason = (problem) => (problem || "").replace(/^stopped:?\s*/, "").replace(/^\((.*)\)$/, "$1");
+  function containerWords(c4) {
+    switch (c4.state) {
+      case "running":
+        return ["ok", "Running", c4.since ? upFor2(c4.since) : ""];
+      case "starting":
+        return ["warn", "Starting", ""];
+      case "unhealthy":
+        return ["bad", "Unhealthy", c4.since ? upFor2(c4.since) : ""];
+      case "restarting":
+        return ["bad", "Keeps restarting", ""];
+      case "stopped":
+        return ["bad", "Stopped", [stopReason(c4.problem), c4.stoppedAt ? ago(c4.stoppedAt) : ""].filter(Boolean).join(", ")];
+      case "kept stopped":
+        return ["", "Stopped on purpose", c4.stoppedAt ? `ran ${ago(c4.stoppedAt)}` : ""];
+      case "gone":
+        return ["bad", "Container gone", ""];
+    }
+    return ["", c4.state, c4.problem || ""];
+  }
+  function checkWords(name, watch2) {
+    const failing = (watch2?.failing || []).find((f4) => f4.name === name);
+    if (failing) return ["bad", "Failing", failing.problem];
+    if (!watch2 || !watch2.lastRun || watch2.lastRun.startsWith("0001")) return ["", "Not checked yet", ""];
+    return ["ok", "Passed", ""];
+  }
+  function troubles(v3, watch2) {
+    return v3.containers.filter((c4) => containerWords(c4)[0] === "bad").length + (v3.checks || []).filter((n3) => checkWords(n3, watch2)[0] === "bad").length;
+  }
+  function Row4({ name, words: words5, detail }) {
+    const [cls, head, rest] = words5;
+    return /* @__PURE__ */ a3("tr", { children: [
+      /* @__PURE__ */ a3("td", { children: [
+        /* @__PURE__ */ a3("strong", { children: name }),
+        detail && /* @__PURE__ */ a3("span", { class: "local", children: detail })
+      ] }),
+      /* @__PURE__ */ a3("td", { class: "state", children: [
+        /* @__PURE__ */ a3("span", { class: "statehead", children: [
+          /* @__PURE__ */ a3("span", { class: "dot " + cls }),
+          head
+        ] }),
+        rest && /* @__PURE__ */ a3("span", { class: "local", children: rest })
+      ] })
+    ] });
+  }
+  function Stack({ v: v3, watch: watch2 }) {
+    const n3 = troubles(v3, watch2);
+    const running5 = v3.containers.filter((c4) => c4.state === "running").length;
+    const counted2 = v3.containers.filter((c4) => c4.state !== "kept stopped").length;
+    const prefix = v3.name + ": ";
+    const checked = watch2?.lastRun && !watch2.lastRun.startsWith("0001") ? `checked ${ago(watch2.lastRun)}` : "";
+    const summary3 = n3 ? n3 === 1 ? "1 needs a look" : `${n3} need a look` : `${running5} of ${counted2} running${checked ? ", " + checked : ""}`;
+    return /* @__PURE__ */ a3("section", { class: "outsidestack", "aria-label": v3.name, "data-project": v3.project, children: [
+      /* @__PURE__ */ a3("div", { class: "statusbar", children: [
+        /* @__PURE__ */ a3("h2", { class: "statushead", children: v3.name }),
+        /* @__PURE__ */ a3("div", { class: "muted statusline" + (n3 ? " bad" : ""), children: [
+          summary3,
+          ". Watched only: the homelab never starts, stops or updates it."
+        ] })
+      ] }),
+      /* @__PURE__ */ a3("table", { class: "grouped outside", children: [
+        /* @__PURE__ */ a3("thead", { children: /* @__PURE__ */ a3("tr", { children: [
+          /* @__PURE__ */ a3("th", { children: "App" }),
+          /* @__PURE__ */ a3("th", { children: "State" })
+        ] }) }),
+        /* @__PURE__ */ a3("tbody", { children: [
+          v3.containers.length === 0 && !(v3.checks || []).length && /* @__PURE__ */ a3("tr", { class: "nomatch", children: /* @__PURE__ */ a3("td", { colSpan: 2, children: [
+            "No containers in its Compose project (",
+            v3.project,
+            ")."
+          ] }) }),
+          v3.containers.map((c4) => /* @__PURE__ */ a3(Row4, { name: serviceLabel(c4.service), words: containerWords(c4), detail: c4.restarts ? c4.restarts === 1 ? "restarted once" : `restarted ${c4.restarts} times` : void 0 }, "c:" + c4.service)),
+          (v3.checks || []).map((name) => /* @__PURE__ */ a3(Row4, { name: serviceLabel(name.startsWith(prefix) ? name.slice(prefix.length) : name), words: checkWords(name, watch2) }, "k:" + name))
+        ] })
+      ] })
+    ] });
+  }
+  function Outside({ stacks, watch: watch2 }) {
+    if (!stacks.length) return null;
+    return /* @__PURE__ */ a3($2, { children: stacks.map((v3) => /* @__PURE__ */ a3(Stack, { v: v3, watch: watch2 }, v3.project)) });
+  }
+  function mountOutside(el3, props) {
+    el3.hidden = !props.stacks.length;
+    Q(/* @__PURE__ */ a3(Outside, { ...props }), el3);
+  }
+
   // web/src/status/Usage.tsx
   var keep2 = 30;
   function record(history2, stats) {
@@ -9908,6 +10000,7 @@
       appList = lastStatus = null;
       clearAppList($("statusRows"));
       $("statusRows").closest("table").hidden = true;
+      mountOutside($("statusOutside"), { stacks: [], watch: lastWatch });
       $("tiles").replaceChildren();
       const e3 = statusData.error;
       mountStatusNote($("statusNote"), { text: "", down: String(e3 && e3.message || e3), runtime: hostData.value?.i.runtime, start: onPhone() ? void 0 : startRuntime });
@@ -9924,6 +10017,7 @@
     $("statusRows").closest("table").hidden = false;
     lastStatus = st;
     renderAppList(st);
+    mountOutside($("statusOutside"), { stacks: st.outside || [], watch: lastWatch });
     if (st.checking && !kept5) {
       if (st !== boardStatus) answerPages(st);
       else if (boardAnswers) applyAnswers(st, boardAnswers);
@@ -9973,6 +10067,7 @@
     weekUp = w3.week || {};
     outages = w3.outages || {};
     if (appList && lastStatus) renderAppList(lastStatus);
+    if (lastStatus) mountOutside($("statusOutside"), { stacks: lastStatus.outside || [], watch: w3 });
     if (statusHere === "analytics") drawStatusPart();
   }
   var lastStorage = null;

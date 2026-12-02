@@ -273,13 +273,20 @@ The one backlog during the stop-the-line reliability reset (`CLAUDE.md`, `lanes.
 - **Tests:** `cmd/homelab/heal_test.go` (`TestRestartAppliesChangedSettings`); `app/preview/shoot.mjs`: the × test and the Apply test (new), two layout cases (new), and the checks that expected the removed words now say the new ones and that the old ones are gone.
 - **Next:** Part 3: the tunnel off, UPnP, the relay's future (`owner.md`, *Parked*).
 
-
 ### PR 40: the owner's details out of the public repository (the owner, Dec 1: "remove the secrets from the repo … fine to have the code be public")
 
 - **Owner notice:** the repository on GitHub no longer shows your domain, your Mac's home and Tailscale addresses, your internet provider or your first name in its current files.
 - **Found:** no secret in any of the 1,013 commits (a scan for GitHub, Tailscale, AWS, Slack and API tokens, private keys and tunnel tokens matched only the tests' made-up values). Personal details were in the notes and docs: the domain, `10.0.0.x` home addresses and `100.x` Tailscale ones, the provider, the owner's first name, a car and two subscriptions; and a contributor's full name.
 - **Changed:** the domain becomes `example.com` (`example.org` and `our-family-homelab.com` where a preview check types one); home and Tailscale addresses in prose and code comments become `192.168.1.x` and `100.64.0.x`; the provider becomes "the router"; the first name, car and subscriptions become generic; Javi is Javi. Test data keeps its generic private addresses; the demo's bank and brand names stay (they are the demo's, throughout its data and tests).
 - **Not changed:** git history keeps older versions; the owner chose a public repository knowing it (Dec 1).
+
+### Outside stacks on Home, read only (Javi, Dec 1)
+
+- **Owner notice:** with a stack in `data/outside.json`, Home's Overview shows it below the apps, on the computer and the companion's web page: each container's state and uptime, and its mounts, jobs and addresses as the watchdog last found them. Before, only an alert said anything, and only when something failed.
+- **Found:** the watchdog checked outside stacks (`internal/outside`), but no screen showed them; their containers were counted as *other containers on this machine*.
+- **Changed:** `internal/outside/view.go` (new: `Views`, and `judge`, now shared with the watchdog's container check in `check.go`), `internal/api/{api,status}.go` (`Status.Outside`, add-only; outside containers left out of `Unmatched`), `web/src/status/Outside.tsx` (new), `web/src/screens/status.ts`, `web/dist/{index.html,style.css,app.js}`, `web/types/backend.d.ts` (regenerated), `docs/Monitoring.md`, `CHANGELOG.md`. A member's phone doesn't get it (`onlyTheirs` keeps only the fields it lists).
+- **Tests:** `internal/outside/view_test.go` (new: every state, order, a gone service, other projects left out, and the view and the watchdog agreeing on each container), `internal/api/status_test.go` (`TestStatusOutside`), `cmd/homelab/member_test.go` (a member's phone gets none); `app/preview/shoot.mjs`: four checks (all well, trouble, no stacks, stays on Overview) and a layout case at 1280×800 and 1024×720, light and dark.
+- **Next:** nothing planned.
 
 ## Open risks
 

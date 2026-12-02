@@ -27,6 +27,7 @@ import { Buttons, mountSheet, mountSheets, PhoneCode, type SheetButton, type Sig
 import { bgEnd, bgHide, bgProgress, bgStart, waitForBg } from '../job/Background';
 import { inTurn, waitWords } from '../job/queue';
 import { mountCrashNote } from '../status/CrashNote';
+import { mountOutside } from '../status/Outside';
 import { type History as UsageHistory, record as recordUsage } from '../status/Usage';
 import { memoryByApp, parseMem } from '../status/memory';
 import { fitMenu } from '../parts/place';
@@ -513,6 +514,7 @@ function drawStatus() {
     appList = lastStatus = null;
     clearAppList($('statusRows'));
     $('statusRows').closest('table').hidden = true;
+    mountOutside($('statusOutside'), { stacks: [], watch: lastWatch });
     $('tiles').replaceChildren();
     const e: any = statusData.error;
     mountStatusNote($('statusNote'), { text: '', down: String((e && e.message) || e), runtime: hostData.value?.i.runtime, start: onPhone() ? undefined : startRuntime });
@@ -529,6 +531,8 @@ function drawStatus() {
   $('statusRows').closest('table').hidden = false;
   lastStatus = st;
   renderAppList(st);
+  // The stacks run outside the homelab, read only (data/outside.json).
+  mountOutside($('statusOutside'), { stacks: st.outside || [], watch: lastWatch });
   if (st.checking && !kept) {
     if (st !== boardStatus) answerPages(st);
     else if (boardAnswers) applyAnswers(st, boardAnswers);
@@ -571,6 +575,7 @@ function showWatchdog(w: health.Summary | null) {
   weekUp = w.week || {};
   outages = w.outages || {};
   if (appList && lastStatus) renderAppList(lastStatus); // the week on the rows
+  if (lastStatus) mountOutside($('statusOutside'), { stacks: lastStatus.outside || [], watch: w }); // their checks' results
   if (statusHere === 'analytics') drawStatusPart(); // Memory nearly full
 }
 

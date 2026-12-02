@@ -16,6 +16,7 @@ import (
 	"github.com/Snooper42/homelab-wizard/internal/companion"
 	"github.com/Snooper42/homelab-wizard/internal/engine"
 	"github.com/Snooper42/homelab-wizard/internal/finance"
+	"github.com/Snooper42/homelab-wizard/internal/outside"
 	"github.com/Snooper42/homelab-wizard/internal/people"
 	"github.com/Snooper42/homelab-wizard/internal/stopped"
 	"github.com/Snooper42/homelab-wizard/internal/ui"
@@ -44,12 +45,13 @@ func TestAMemberSeesOnlyTheirApps(t *testing.T) {
 		BatteryPaused: []string{"vaultwarden"},
 		Stopped:       stopped.Record{"vaultwarden": {}, "audiobookshelf": {}},
 		Missing:       2,
+		Outside:       []outside.View{{Name: "Rusty", Project: "rusty", Containers: []outside.ContainerView{{Service: "plex", State: outside.Running}}}},
 	}
 	got := onlyTheirs(st, sam)
 	if len(got.Apps) != 2 || got.Apps[0].ID != "immich-server" || got.Apps[1].ID != "audiobookshelf" {
 		t.Errorf("apps: %+v", got.Apps)
 	}
-	if got.Savings != 0 || got.Missing != 0 || len(got.BatteryPaused) != 0 {
+	if got.Savings != 0 || got.Missing != 0 || len(got.BatteryPaused) != 0 || got.Outside != nil {
 		t.Errorf("the rest leaked: %+v", got)
 	}
 	if len(got.Pinned) != 1 || got.Pinned[0] != "immich-server" {

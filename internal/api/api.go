@@ -11,6 +11,7 @@ import (
 	"github.com/Snooper42/homelab-wizard/internal/catalog"
 	"github.com/Snooper42/homelab-wizard/internal/compose"
 	"github.com/Snooper42/homelab-wizard/internal/install"
+	"github.com/Snooper42/homelab-wizard/internal/outside"
 	"github.com/Snooper42/homelab-wizard/internal/ports"
 	"github.com/Snooper42/homelab-wizard/internal/savings"
 	"github.com/Snooper42/homelab-wizard/internal/stopped"
@@ -287,6 +288,13 @@ type Status struct {
 	// without waiting for them (StatusRemembered) has only the answers kept
 	// from the last few seconds; Probe asks the rest.
 	Checking bool `json:"checking,omitempty"`
+	// Outside are the stacks run outside the homelab (data/outside.json),
+	// read only: each container's state, judged as the watchdog judges it,
+	// and the names of the stack's other checks, whose results are the
+	// watchdog's last run. The homelab never starts, stops, restarts or
+	// updates any of them. None when the file is missing or can't be read
+	// (the watchdog says what is wrong with it).
+	Outside []outside.View `json:"outside,omitempty"`
 }
 
 // Reading is a Status and when it was read. The agent keeps its last one,
