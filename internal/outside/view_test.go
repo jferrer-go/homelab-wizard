@@ -2,6 +2,8 @@ package outside
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -92,5 +94,47 @@ func TestViewsEmpty(t *testing.T) {
 	v := Views([]Stack{{Name: "Rusty", Project: "rusty"}}, nil)
 	if len(v) != 1 || v[0].Containers == nil || len(v[0].Containers) != 0 || v[0].Checks != nil {
 		t.Errorf("a stack with nothing: %+v", v)
+	}
+}
+
+// A stack's about gives each container, running or gone, its few words; one not in it has none.
+func TestViewsAbout(t *testing.T) {
+	s := Stack{Name: "Rusty", Project: "rusty", Services: []string{"plex", "seerr"},
+		About: map[string]string{"plex": "Plays the movies and shows", "seerr": "Where the family asks for a film"}}
+	v := Views([]Stack{s}, []docker.Container{ctr("rusty", "plex", true), ctr("rusty", "kometa", true)})[0]
+	got := map[string]string{}
+	for _, c := range v.Containers {
+		got[c.Service] = c.About
+	}
+	want := map[string]string{"kometa": "", "plex": "Plays the movies and shows", "seerr": "Where the family asks for a film"}
+	if len(got) != len(want) {
+		t.Fatalf("containers: %+v", v.Containers)
+	}
+	for k, w := range want {
+		if got[k] != w {
+			t.Errorf("%s: about %q, want %q", k, got[k], w)
+		}
+	}
+}
+
+// outside.json may carry about; Load still refuses a key it doesn't know.
+func TestLoadAbout(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "data"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(body string) {
+		if err := os.WriteFile(File(root), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(`{"stacks":[{"name":"Rusty","project":"rusty","about":{"plex":"Plays the movies and shows"}}]}`)
+	st, err := Load(root)
+	if err != nil || len(st) != 1 || st[0].About["plex"] != "Plays the movies and shows" {
+		t.Fatalf("Load: %+v, %v", st, err)
+	}
+	write(`{"stacks":[{"name":"Rusty","project":"rusty","abuot":{}}]}`)
+	if _, err := Load(root); err == nil {
+		t.Error("an unknown key was taken")
 	}
 }

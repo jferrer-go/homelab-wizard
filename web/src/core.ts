@@ -2,6 +2,9 @@
 // saying an error, and which system this is.
 
 export const go = () => window.go.main.App;
+/** The settings, as Settings answers: the list itself on the computer, {settings, computerOnly} on a phone. */
+export const settingList = (r: unknown): settings.Setting[] =>
+  Array.isArray(r) ? r : ((r as { settings?: settings.Setting[] } | null)?.settings || []);
 /** Whether this page is the phone companion (homelab serve marks it). */
 export const onPhone = () => document.documentElement.classList.contains('companion');
 /** A method the phone's computer does not serve (companion.js names its 404 so): an older computer's, or one of the desktop app's own. */

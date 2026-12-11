@@ -1271,6 +1271,7 @@ declare namespace outside {
     since?: string;
     stoppedAt?: string;
     restarts?: number;
+    about?: string;
   }
   interface Unwatched {
     name: string;

@@ -44,6 +44,9 @@ type Stack struct {
 	// Covers are the homelab's own apps (by ID, "seerr") whose job this
 	// stack does: the homelab's copy isn't counted as missing. Optional.
 	Covers []string `json:"covers,omitempty"`
+	// About says in a few words what each service does ("plex": "Plays the
+	// movies and shows"), under its name on Home's tiles. Optional.
+	About map[string]string `json:"about,omitempty"`
 }
 
 // Mount is a folder that must be a mounted file system (not the empty
