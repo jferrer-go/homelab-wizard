@@ -10,7 +10,7 @@ import { hostOS } from './setup';
 import { settingLabel, settingsData, showSettings } from './settings';
 import { cliProgress, startJob } from '../jobs';
 import { inTurn, waitWords } from '../job/queue';
-import { $, go, minute, onPhone, osName, showError } from '../core';
+import { $, go, minute, onPhone, osName, settingList, showError } from '../core';
 import { mountCustomSheet, mountStore } from '../choose/InstallSheet';
 import type { Crumb } from '../parts/Crumbs';
 import { goBack, navigate } from '../app';
@@ -258,7 +258,7 @@ async function renderInputs(p: api.Plan) {
   // The plain questions for the chosen apps (questions.ts), after what they need.
   for (const [k, q] of Object.entries(questions)) if (q.apps.some((id) => ids.has(id)) && !keys.includes(k)) keys.push(k);
   if (keys.length && !settingHelp) {
-    try { settingHelp = Object.fromEntries((await go().Settings()).map((s) => [s.key, s])); } catch { settingHelp = {}; }
+    try { settingHelp = Object.fromEntries(settingList(await go().Settings()).map((s) => [s.key, s])); } catch { settingHelp = {}; }
   }
   mountInputs($('inputs'), { keys, meta: settingHelp || {}, values: settings, label: settingLabel, input: (k, v) => { settings[k] = v; replan(); }, open: (url) => go().Open(url) });
 }

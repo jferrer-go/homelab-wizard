@@ -1,6 +1,7 @@
 (() => {
   // web/src/core.ts
   var go = () => window.go.main.App;
+  var settingList = (r3) => Array.isArray(r3) ? r3 : r3?.settings || [];
   var onPhone = () => document.documentElement.classList.contains("companion");
   var notOnPhone = (e3) => e3?.name === "NotOnPhone";
   var $ = (id2) => document.getElementById(id2);
@@ -4497,7 +4498,7 @@
     for (const [k3, q2] of Object.entries(questions)) if (q2.apps.some((id2) => ids.has(id2)) && !keys2.includes(k3)) keys2.push(k3);
     if (keys2.length && !settingHelp) {
       try {
-        settingHelp = Object.fromEntries((await go().Settings()).map((s3) => [s3.key, s3]));
+        settingHelp = Object.fromEntries(settingList(await go().Settings()).map((s3) => [s3.key, s3]));
       } catch {
         settingHelp = {};
       }
@@ -9963,12 +9964,15 @@
         } })
       ] }),
       p3.groups.length > 1 && /* @__PURE__ */ a3("div", { class: "stackchips", role: "group", "aria-label": "Filter your apps", children: [{ key: "", label: "All" }, ...p3.groups].map((g3) => /* @__PURE__ */ a3("button", { type: "button", class: "chip" + (g3.key === now2 ? " on" : ""), "aria-pressed": g3.key === now2, onClick: () => setGroup(g3.key), children: g3.label }, g3.key)) }),
-      shown9.length ? /* @__PURE__ */ a3("ul", { class: "stacktiles", children: shown9.map((t3) => /* @__PURE__ */ a3("li", { children: /* @__PURE__ */ a3("button", { type: "button", class: "stacktile", title: t3.name, onClick: () => {
+      shown9.length ? /* @__PURE__ */ a3("ul", { class: "stacktiles", children: shown9.map((t3) => /* @__PURE__ */ a3("li", { children: /* @__PURE__ */ a3("button", { type: "button", class: "stacktile", title: t3.what ? `${t3.name}: ${t3.what}` : t3.name, onClick: () => {
         setPick(t3.key);
         sheet(false);
       }, children: [
         /* @__PURE__ */ a3("span", { class: "dot " + (t3.tone === "off" ? "" : t3.tone), "aria-hidden": "true" }),
-        /* @__PURE__ */ a3("span", { class: "stackname", children: t3.name }),
+        /* @__PURE__ */ a3("span", { class: "stacktext", children: [
+          /* @__PURE__ */ a3("span", { class: "stackname", children: t3.name }),
+          t3.what && /* @__PURE__ */ a3("span", { class: "stackwhat", children: t3.what })
+        ] }),
         t3.note ? /* @__PURE__ */ a3("span", { class: "muted", children: t3.note }) : /* @__PURE__ */ a3("span", { class: "sr", children: [
           ", ",
           said2[t3.tone]
@@ -10285,7 +10289,7 @@
         tone: down ? "bad" : kept5 ? "off" : "ok",
         note: down ? "Down" : kept5 ? "Stopped" : "",
         status: down ? title(c4.problem || "Down") : kept5 ? "Stopped on purpose" : c4.state === "starting" ? "Starting" : sinceText(c4.since),
-        what: "",
+        what: c4.about || "",
         ways: [],
         use: () => ({ ...useOf([c4.service], cores), mixed: mine.has(c4.service) }),
         up: upOf(ctx.watch, `${v3.name}: ${c4.service}`),
@@ -11503,7 +11507,7 @@
     let list2 = [];
     if (wanted.length) {
       try {
-        list2 = await go().Settings();
+        list2 = settingList(await go().Settings());
       } catch (e3) {
         return showError(e3);
       }

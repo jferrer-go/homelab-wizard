@@ -142,9 +142,9 @@ function Stack(p: StackProps) {
         <ul class="stacktiles">
           {shown.map((t) => (
             <li key={t.key}>
-              <button type="button" class="stacktile" title={t.name} onClick={() => { setPick(t.key); sheet(false); }}>
+              <button type="button" class="stacktile" title={t.what ? `${t.name}: ${t.what}` : t.name} onClick={() => { setPick(t.key); sheet(false); }}>
                 <span class={'dot ' + (t.tone === 'off' ? '' : t.tone)} aria-hidden="true" />
-                <span class="stackname">{t.name}</span>
+                <span class="stacktext"><span class="stackname">{t.name}</span>{t.what && <span class="stackwhat">{t.what}</span>}</span>
                 {t.note ? <span class="muted">{t.note}</span> : <span class="sr">, {said[t.tone]}</span>}
               </button>
             </li>

@@ -48,7 +48,7 @@ import { focusScreen, navigate } from '../app';
 import { setHealthApps, setHealthChecks, setHealthVerdict } from '../status/healthLine';
 import { backupsData, redrawBackups } from './backups';
 import { loadSeen, saveSeen } from '../status/changed';
-import { $, errorText, go, notOnPhone, onPhone, osName, showError, thisMachine } from '../core';
+import { $, errorText, go, notOnPhone, onPhone, osName, settingList, showError, thisMachine } from '../core';
 
 // Status
 export let statusById: Record<string, api.AppStatus> = {}; // the latest status, best effort: empty while the runtime is down
@@ -867,7 +867,7 @@ async function showSignIn(a: api.AppStatus) {
   const entry = catalog?.apps.find((x) => x.id === a.id);
   const wanted = [...(entry?.login || []), ...(entry?.keys || []), ...(entry?.recovery || [])];
   let list: settings.Setting[] = [];
-  if (wanted.length) { try { list = await go().Settings(); } catch (e) { return showError(e); } }
+  if (wanted.length) { try { list = settingList(await go().Settings()); } catch (e) { return showError(e); } }
   let keptNow: Record<string, boolean> = {};
   try { keptNow = (await go().Kept()) || {}; } catch { /* no ticks shown */ }
   // Saved in the password manager, by name: the dot on its ⚙ follows.

@@ -104,7 +104,7 @@ function tilesOf(ctx: StackContext): Tile[] {
     const down = !!apps?.outside?.includes(`${v.project}/${c.service}`), kept = c.state === 'kept stopped';
     return {
       key: `outside:${v.project}/${c.service}`, name: title(c.service), group: v.name, watched: v.name, tone: down ? 'bad' : kept ? 'off' : 'ok', note: down ? 'Down' : kept ? 'Stopped' : '',
-      status: down ? title(c.problem || 'Down') : kept ? 'Stopped on purpose' : c.state === 'starting' ? 'Starting' : sinceText(c.since), what: '', ways: [],
+      status: down ? title(c.problem || 'Down') : kept ? 'Stopped on purpose' : c.state === 'starting' ? 'Starting' : sinceText(c.since), what: c.about || '', ways: [],
       use: () => ({ ...useOf([c.service], cores), mixed: mine.has(c.service) }), up: upOf(ctx.watch, `${v.name}: ${c.service}`), facts: [],
       check: down ? { id: 'apps', text: `${apps!.label}: ${apps!.value}` } : undefined,
     };

@@ -45,6 +45,8 @@ type ContainerView struct {
 	Since     string `json:"since,omitempty"`     // when it last started (RFC 3339), while running
 	StoppedAt string `json:"stoppedAt,omitempty"` // when it stopped (RFC 3339), while stopped
 	Restarts  int    `json:"restarts,omitempty"`  // restarts by its restart policy since it was created
+	// About is what it does, from the stack's about (outside.json); "" when not said.
+	About string `json:"about,omitempty"`
 }
 
 // Views are the stacks as a screen shows them, from the containers on the
@@ -61,7 +63,7 @@ func Views(stacks []Stack, all []docker.Container) []View {
 			}
 			have[c.Service()] = true
 			state, problem := s.judge(c)
-			cv := ContainerView{Service: c.Service(), Container: c.Name, State: state, Problem: problem, Restarts: c.Restarts}
+			cv := ContainerView{Service: c.Service(), Container: c.Name, State: state, Problem: problem, Restarts: c.Restarts, About: s.About[c.Service()]}
 			if c.Running && !c.StartedAt.IsZero() {
 				cv.Since = c.StartedAt.UTC().Format(time.RFC3339)
 			}
@@ -73,7 +75,7 @@ func Views(stacks []Stack, all []docker.Container) []View {
 		sort.SliceStable(v.Containers, func(i, j int) bool { return v.Containers[i].Service < v.Containers[j].Service })
 		for _, svc := range s.Services {
 			if !have[svc] {
-				v.Containers = append(v.Containers, ContainerView{Service: svc, State: Gone, Problem: "its container is gone"})
+				v.Containers = append(v.Containers, ContainerView{Service: svc, State: Gone, Problem: "its container is gone", About: s.About[svc]})
 			}
 		}
 		for _, m := range s.Mounts {
